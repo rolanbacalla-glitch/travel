@@ -14,7 +14,8 @@ import {
   Waves,
   Mountain,
   TreePine,
-  Sparkles
+  Sparkles,
+  X
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
@@ -41,7 +42,10 @@ export default function DestinationsPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [sortBy, setSortBy] = useState("popularity");
   const [sortOpen, setSortOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const [dbDestinations, setDbDestinations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,6 +115,9 @@ export default function DestinationsPage() {
       if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
         setFilterOpen(false);
       }
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -118,14 +125,43 @@ export default function DestinationsPage() {
 
   const parsePrice = (p: string) => parseInt(p.replace(/[^0-9]/g, ""), 10);
 
-  const filteredDestinations = activeDestinations
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const matchesDestinationQuery = (dest: any, query: string) => {
+    if (!query) return true;
+    const categoryLabel =
+      CATEGORIES.find((c) => c.id === (dest.tag || "").toLowerCase())?.label ?? "";
+    const searchable = [
+      dest.title,
+      dest.subtitle,
+      dest.tagline,
+      dest.description,
+      dest.tag,
+      categoryLabel,
+      dest.region,
+      dest.vibe,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    // Support multi-word queries and simple singular/plural matching (e.g. "island" matches "islands")
+    return query.split(/\s+/).every((term) => {
+      const singular = term.length > 3 && term.endsWith("s") ? term.slice(0, -1) : term;
+      return searchable.includes(term) || searchable.includes(singular);
+    });
+  };
+
+  const allQueryMatches = normalizedQuery
+    ? activeDestinations.filter((dest) => matchesDestinationQuery(dest, normalizedQuery))
+    : activeDestinations;
+
+  const filteredDestinations = allQueryMatches
     .filter((dest) => {
-      const matchesSearch = dest.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        dest.tagline.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = activeCategory === "all" || (dest.tag && dest.tag.toLowerCase() === activeCategory.toLowerCase());
       const matchesRegion = activeRegion === "all" || dest.region === activeRegion;
-      const matchesVibe = activeVibe === "all" || dest.vibe.toLowerCase().includes(activeVibe.toLowerCase());
-      return matchesSearch && matchesCategory && matchesRegion && matchesVibe;
+      const matchesVibe = activeVibe === "all" || (dest.vibe && dest.vibe.toLowerCase().includes(activeVibe.toLowerCase()));
+      return matchesCategory && matchesRegion && matchesVibe;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -136,6 +172,23 @@ export default function DestinationsPage() {
         default: return b.reviews - a.reviews; // popularity
       }
     });
+
+  const liveSearchMatches = normalizedQuery ? allQueryMatches.slice(0, 5) : [];
+
+  const scrollToResults = () => {
+    if (normalizedQuery && filteredDestinations.length === 0 && allQueryMatches.length > 0) {
+      setActiveCategory("all");
+      setActiveRegion("all");
+      setActiveVibe("all");
+    }
+    setSearchFocused(false);
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    scrollToResults();
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -183,7 +236,7 @@ export default function DestinationsPage() {
             <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent z-20" />
           </div>
 
-          <div className="relative z-10 max-w-5xl mx-auto px-6 text-center pt-24">
+          <div className="relative z-30 max-w-5xl mx-auto px-6 text-center pt-24 pb-20">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -218,32 +271,153 @@ export default function DestinationsPage() {
             </motion.p>
 
             <motion.div
+              ref={searchContainerRef}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="relative max-w-xl mx-auto"
+              className="relative max-w-2xl mx-auto z-30"
             >
-              <div className="relative group">
+              <form onSubmit={handleSearchSubmit} className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
                   <Search className="w-5 h-5 text-white/75 group-focus-within:text-sunset transition-colors" />
                 </div>
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by island, mountain, or vibe..."
-                  className="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-full py-6 pl-16 pr-8 text-white placeholder:text-white/70 focus:outline-none focus:ring-4 focus:ring-sunset/20 focus:border-sunset/40 transition-all text-lg font-medium"
+                  onFocus={() => setSearchFocused(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setSearchFocused(false);
+                  }}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  placeholder="Search by island, mountain, region, or vibe..."
+                  aria-label="Search destinations by island, mountain, region, or vibe"
+                  className="w-full bg-white/10 backdrop-blur-md border border-white/25 rounded-full py-5 pl-14 pr-36 sm:pr-44 text-white placeholder:text-white/70 focus:outline-none focus:ring-4 focus:ring-sunset/25 focus:border-sunset/50 transition-all text-base sm:text-lg font-medium"
                 />
-              </div>
+                <div className="absolute inset-y-2 right-2 flex items-center gap-1.5">
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="h-full px-5 sm:px-6 rounded-full bg-sunset hover:bg-sunset-dark text-white text-sm font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-lg"
+                  >
+                    <span>Search</span>
+                    <ArrowRight className="w-4 h-4 hidden sm:block" />
+                  </button>
+                </div>
+              </form>
+
+              {/* Live Instant Search Suggestions */}
+              <AnimatePresence>
+                {searchFocused && normalizedQuery.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.16 }}
+                    className="absolute left-0 right-0 mt-3 bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden text-left z-40"
+                  >
+                    {liveSearchMatches.length > 0 ? (
+                      <>
+                        <div className="divide-y divide-slate/5">
+                          {liveSearchMatches.map((dest) => (
+                            <Link
+                              key={dest.id}
+                              href={`/destinations/${dest.id}`}
+                              onClick={() => setSearchFocused(false)}
+                              className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate/[0.03] transition-colors group"
+                            >
+                              <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-slate/10">
+                                <Image
+                                  src={dest.image}
+                                  alt={dest.title}
+                                  fill
+                                  sizes="48px"
+                                  referrerPolicy="no-referrer"
+                                  className="object-cover"
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-bold text-slate text-sm truncate group-hover:text-sunset transition-colors">
+                                  {dest.title}
+                                </p>
+                                <p className="text-xs text-slate/60 truncate">
+                                  {dest.region} · {dest.vibe}
+                                </p>
+                              </div>
+                              <span className="text-xs font-bold text-slate/70 tabular-nums shrink-0">
+                                {dest.price}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={scrollToResults}
+                          className="w-full px-5 py-3 bg-slate/[0.03] hover:bg-slate/[0.06] text-xs font-bold text-sunset flex items-center justify-between transition-colors border-t border-slate/10"
+                        >
+                          <span>
+                            View all {allQueryMatches.length}{" "}
+                            {allQueryMatches.length === 1 ? "destination" : "destinations"} matching &ldquo;{searchQuery.trim()}&rdquo;
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <div className="px-5 py-5 flex items-center justify-between gap-4">
+                        <p className="text-sm text-slate/70">
+                          No destinations matching <span className="font-semibold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery("")}
+                          className="text-xs font-bold text-sunset hover:underline shrink-0"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           </div>
 
           {/* Bottom wave fade */}
-          <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-background to-transparent z-20" />
+          <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-background to-transparent z-20 pointer-events-none" />
         </section>
 
         {/* Filters & Grid */}
-        <div className="max-w-7xl mx-auto px-6 pt-8 pb-32">
+        <div ref={resultsRef} className="max-w-7xl mx-auto px-6 pt-8 pb-32 scroll-mt-24">
+          {normalizedQuery && (
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate/10">
+              <p className="text-sm font-medium text-slate/75">
+                Showing{" "}
+                <span className="font-bold text-slate tabular-nums">
+                  {filteredDestinations.length}
+                </span>{" "}
+                {filteredDestinations.length === 1 ? "destination" : "destinations"} for{" "}
+                <span className="font-bold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="text-xs font-bold text-sunset hover:underline"
+              >
+                Clear search
+              </button>
+            </div>
+          )}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-16">
             <div className="flex flex-wrap items-center gap-2">
               {CATEGORIES.map((cat) => (
