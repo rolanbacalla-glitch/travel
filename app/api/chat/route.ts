@@ -1,7 +1,21 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+
+const ChatHistoryItemSchema = z.object({
+  fromMe: z.boolean().optional(),
+  text: z.string().max(1000).default(""),
+});
+
+const ChatRequestSchema = z.object({
+  userText: z.string().trim().max(1000).optional().default(""),
+  kinName: z.string().trim().min(1).max(80).optional().default("Suki"),
+  kinVibe: z.string().trim().min(1).max(120).optional().default("Island Explorer"),
+  location: z.string().trim().min(1).max(120).optional().default("General Luna, Siargao"),
+  history: z.array(ChatHistoryItemSchema).max(20).optional().default([]),
+});
 
 function buildFallbackReply(kinName: string, location: string, userText: string): string {
   const lower = userText.toLowerCase();
@@ -23,12 +37,19 @@ export async function POST(req: Request) {
   let userText = "";
 
   try {
-    const body = await req.json();
-    userText = String(body?.userText || "").trim();
-    kinName = String(body?.kinName || "Suki");
-    const kinVibe = String(body?.kinVibe || "Island Explorer");
-    location = String(body?.location || "General Luna, Siargao");
-    const history = Array.isArray(body?.history) ? body.history : [];
+    const rawBody = await req.json();
+    const parsed = ChatRequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid chat request payload." },
+        { status: 400 }
+      );
+    }
+
+    const { kinVibe, history } = parsed.data;
+    userText = parsed.data.userText;
+    kinName = parsed.data.kinName;
+    location = parsed.data.location;
 
     if (!userText) {
       return NextResponse.json({ text: "Hey! Let me know where you're heading on the island today." });
@@ -48,7 +69,7 @@ Rules:
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
         const prompt = `${systemContent}\n\nRecent chat:\n${history
           .slice(-4)
-          .map((m: any) => `${m.fromMe ? "Traveller" : kinName}: ${m.text}`)
+          .map((m) => `${m.fromMe ? "Traveller" : kinName}: ${m.text}`)
           .join("\n")}\nTraveller: ${userText}\n${kinName}:`;
         const result = await model.generateContent(prompt);
         const reply = result.response.text().trim();
@@ -63,9 +84,9 @@ Rules:
     // 2. Pollinations AI with strict 6-second AbortController timeout for Vercel Hobby compatibility
     const messages = [
       { role: "system", content: systemContent },
-      ...history.slice(-4).map((m: any) => ({
+      ...history.slice(-4).map((m) => ({
         role: m.fromMe ? "user" : "assistant",
-        content: String(m.text || ""),
+        content: m.text,
       })),
       { role: "user", content: userText },
     ];
