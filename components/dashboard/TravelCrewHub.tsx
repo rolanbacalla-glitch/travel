@@ -251,13 +251,13 @@ export function TravelCrewHub({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
-                label: "Travellers Nearby",
-                val: `${filteredKins.length * 14 + 16}`,
+                label: "Sample Profiles",
+                val: `${filteredKins.length} shown`,
                 icon: Users,
               },
               {
-                label: "Trusted Boat Guides",
-                val: "6",
+                label: "Group Format",
+                val: "Small Crews",
                 icon: Star,
               },
               {

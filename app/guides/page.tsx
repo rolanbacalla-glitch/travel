@@ -285,15 +285,15 @@ export default function GuidesPage() {
               We picked these places for solo safety, easy transport, and how friendly it is to meet other travellers.
             </p>
           </div>
-          <div className="flex gap-4">
+          <div className="flex gap-6 shrink-0">
             <div className="text-right">
-              <p className="text-3xl font-bold text-slate tabular-nums">12k+</p>
-              <p className="text-xs text-slate-400 uppercase font-bold tracking-widest">Verified Travellers</p>
+              <p className="text-xl font-bold text-slate">ID-Checked</p>
+              <p className="text-xs text-slate/60 uppercase font-bold tracking-widest">Before Chat</p>
             </div>
-            <div className="w-[1px] h-12 bg-slate-200" />
+            <div className="w-[1px] h-11 bg-slate/15" />
             <div className="text-right">
-              <p className="text-3xl font-bold text-slate tabular-nums">98%</p>
-              <p className="text-xs text-slate-400 uppercase font-bold tracking-widest">Safety Rating</p>
+              <p className="text-xl font-bold text-slate">Plain Advice</p>
+              <p className="text-xs text-slate/60 uppercase font-bold tracking-widest">Zero Fluff</p>
             </div>
           </div>
         </div>
@@ -428,7 +428,7 @@ export default function GuidesPage() {
               Weekly <span className="text-sunset">Travel Tips</span>.
             </h2>
             <p className="text-slate-mid text-xl mb-12 max-w-xl mx-auto font-medium">
-              Join 12,000+ solo travellers getting local tips, safety updates, and flight deals every Sunday.
+              Get weekly local tips, ferry updates, and honest solo travel advice delivered every Sunday.
             </p>
             <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">
               <input

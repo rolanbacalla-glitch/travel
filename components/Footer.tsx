@@ -29,7 +29,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-white/75 text-base max-w-sm mb-8 leading-relaxed">
-              A safety-first community for solo travellers in the Philippines and Southeast Asia. Join 12,000+ verified members.
+              A safety-first community for solo travellers across the Philippines and Southeast Asia — built around real ID checks and small, friendly crews.
             </p>
             <div className="flex gap-3">
               {socialLinks.map((social, i) => (

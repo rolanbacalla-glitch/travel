@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useParams, notFound } from "next/navigation";
 import {
   ArrowLeft,
-  Star,
   MapPin,
   ShieldCheck,
   Users,
@@ -111,10 +110,10 @@ export default function DestinationDetail() {
   ];
 
   const soloStats = destination.soloStats || {
-    soloRatio: "94% Solo Travellers",
+    soloRatio: "Solo-First Vibe",
     avgAge: "25 – 38 yrs",
     crewChemistry: "Balanced · Golden-Hour Social & Daytime Autonomy",
-    activeKinsCount: 18,
+    activeKinsCount: 0,
   };
 
   const localGuide = destination.localGuide || {
@@ -275,7 +274,7 @@ export default function DestinationDetail() {
                 <ul className="space-y-2.5 text-sm text-slate/80 font-medium">
                   <li><strong>eSIM / 4G:</strong> Strong coverage in town centres; download offline maps before island-hopping.</li>
                   <li><strong>Cash &amp; ATMs:</strong> Keep small local notes for ferries, tricycles, and street stalls.</li>
-                  <li><strong>Verified Crew Nearby:</strong> {soloStats.activeKinsCount} ID-verified Kins active this week.</li>
+                  <li><strong>Meet Before You Book:</strong> Say hello to ID-verified travellers in group chat before splitting a boat.</li>
                 </ul>
               </div>
 
@@ -326,7 +325,7 @@ export default function DestinationDetail() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-lagoon-light">Crew Chemistry</span>
                     <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold uppercase tracking-widest text-white/80">
-                      {soloStats.soloRatio}
+                      Solo-First Vibe
                     </span>
                   </div>
                   <div>
@@ -339,8 +338,8 @@ export default function DestinationDetail() {
                       <p className="text-lg font-bold text-white">{soloStats.avgAge}</p>
                     </div>
                     <div>
-                      <p className="text-xs uppercase tracking-widest text-white/75 font-bold">Active Solo Kins</p>
-                      <p className="text-lg font-bold text-lagoon-light">{soloStats.activeKinsCount} on island</p>
+                      <p className="text-xs uppercase tracking-widest text-white/75 font-bold">Crew Style</p>
+                      <p className="text-lg font-bold text-lagoon-light">Flexible &amp; Small</p>
                     </div>
                   </div>
                 </div>
@@ -348,10 +347,7 @@ export default function DestinationDetail() {
                 <div className="p-8 rounded-2xl bg-white border border-slate/10 shadow-xl shadow-slate/5 flex flex-col justify-between space-y-6">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-ocean">Vetted Local Skipper</span>
-                    <div className="flex items-center gap-1 text-sunset">
-                      <Star className="w-3.5 h-3.5 fill-current" />
-                      <span className="text-xs font-bold text-slate">{localGuide.rating}</span>
-                    </div>
+                    <span className="text-xs font-bold text-slate/65">Local Resident</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-ocean/20 shrink-0">
@@ -366,7 +362,7 @@ export default function DestinationDetail() {
                     </div>
                   </div>
                   <p className="text-xs text-slate/60 font-medium leading-relaxed">
-                    Specialty: <span className="text-slate font-bold">{localGuide.specialty}</span> · {localGuide.tripsLed} verified loops led.
+                    Specialty: <span className="text-slate font-bold">{localGuide.specialty}</span>
                   </p>
                 </div>
               </div>

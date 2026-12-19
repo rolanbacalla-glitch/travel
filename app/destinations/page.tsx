@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Search,
   MapPin,
-  Star,
   ArrowRight,
   Filter,
   ChevronDown,
@@ -624,16 +623,10 @@ export default function DestinationsPage() {
                     </div>
 
                     <div className="absolute bottom-6 left-6 right-6 text-left">
-                      <div className="flex items-center gap-2 mb-2.5">
-                        <div className="flex items-center gap-1 text-lagoon-light">
-                          <Star className="w-3.5 h-3.5 fill-current" />
-                          <span className="text-xs font-bold text-white tabular-nums">
-                            {dest.rating}
-                          </span>
-                        </div>
-                        <span className="text-xs text-white/80 tabular-nums">
-                          · {dest.reviews.toLocaleString()} reviews
-                        </span>
+                      <div className="flex items-center gap-2 mb-2.5 text-xs font-semibold text-white/85">
+                        <span>{dest.region}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-lagoon-light">{dest.vibe}</span>
                       </div>
 
                       <h3 className="text-2xl font-bold tracking-tight text-white mb-1.5 leading-tight">

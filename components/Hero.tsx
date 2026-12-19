@@ -287,7 +287,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.15 }}
           >
             <p className="text-white/90 text-xs sm:text-sm font-semibold tracking-wide mb-5">
-              12,000+ ID-Verified Solo Travellers · Safety-First Community
+              ID-Checked Before Chat · Built for Solo Travellers
             </p>
 
             <h1 className="text-[34px] sm:text-5xl lg:text-[60px] font-bold text-white mb-6 leading-[1.12] tracking-tight drop-shadow-sm [text-wrap:balance]">

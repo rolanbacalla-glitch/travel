@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { destinations } from "@/lib/data";
 import { logFirebaseEvent } from "@/lib/firebase";
 
@@ -148,16 +148,10 @@ export function DestinationsSection() {
                   </div>
 
                   <div className="absolute bottom-6 left-6 right-6">
-                    <div className="flex items-center gap-2 mb-2.5">
-                      <div className="flex items-center gap-1 text-lagoon-light">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        <span className="text-xs font-bold text-white tabular-nums">
-                          {place.rating}
-                        </span>
-                      </div>
-                      <span className="text-xs text-white/80 tabular-nums">
-                        · {place.reviews.toLocaleString()} reviews
-                      </span>
+                    <div className="flex items-center gap-2 mb-2.5 text-xs font-semibold text-white/85">
+                      <span>{place.region}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-lagoon-light">{place.vibe}</span>
                     </div>
 
                     <h3 className="text-2xl font-bold tracking-tight text-white mb-1.5 leading-tight">

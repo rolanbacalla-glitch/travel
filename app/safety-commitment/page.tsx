@@ -161,13 +161,13 @@ export default function SafetyCommitmentPage() {
           <div className="container mx-auto px-6 py-10">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-white">
               {[
-                { label: "Emergency Response", value: "< 5 Mins" },
-                { label: "Verified to Message", value: "100%" },
-                { label: "Local Safety Zones", value: "1,200+" },
-                { label: "Global Coverage", value: "24/7" },
+                { label: "Required Before Chat", value: "ID Check" },
+                { label: "Photo GPS Stripped", value: "Auto-Clean" },
+                { label: "Public First Meets", value: "Safe Spots" },
+                { label: "SOS & Trusted Alerts", value: "One-Tap Help" },
               ].map((stat, i) => (
                 <div key={i} className="text-center md:text-left">
-                  <p className="text-lagoon-light text-2xl font-bold tabular-nums mb-1">{stat.value}</p>
+                  <p className="text-lagoon-light text-2xl font-bold mb-1">{stat.value}</p>
                   <p className="text-white/70 text-xs font-bold uppercase tracking-widest">{stat.label}</p>
                 </div>
               ))}
@@ -356,7 +356,7 @@ export default function SafetyCommitmentPage() {
             <ShieldCheck className="w-20 h-20 mx-auto mb-8 text-white drop-shadow-xl" />
             <h2 className="text-4xl md:text-6xl font-bold mb-8">Ready to travel with confidence?</h2>
             <p className="text-xl text-white/90 max-w-2xl mx-auto mb-12">
-              Join 12,000+ solo travellers who feel safe meeting new people with Travel Kin.
+              Verify once and explore knowing everyone you message is a real, checked traveller.
             </p>
             <Link
               href="/verify"

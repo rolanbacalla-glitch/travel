@@ -328,13 +328,13 @@ export default function CrewPage() {
         <div className="relative z-10 border-t border-white/10 bg-slate/70 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-6 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-white">
             {[
-              { value: "4–6", label: "Travellers per group" },
-              { value: "100%", label: "ID checked before messaging" },
-              { value: "4 areas", label: "Active Philippines routes" },
-              { value: "24/7", label: "Safety support team" },
+              { value: "Small Groups", label: "Never a crowded tour bus" },
+              { value: "ID First", label: "Verify before you message" },
+              { value: "Fair Splits", label: "Share boats & rides equally" },
+              { value: "Your Pace", label: "Join a day or a whole leg" },
             ].map((stat) => (
               <div key={stat.label}>
-                <p className="text-2xl sm:text-3xl font-bold text-lagoon-light tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-lagoon-light">
                   {stat.value}
                 </p>
                 <p className="text-xs sm:text-sm text-white/75 mt-1">{stat.label}</p>

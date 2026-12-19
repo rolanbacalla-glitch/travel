@@ -490,27 +490,27 @@ export const testimonials = [
 
 export const stats = [
   {
-    value: "12K+",
-    label: "Verified Travellers",
-    description: "ID-checked solo explorers sharing routes safely across the Philippines & SE Asia.",
-    href: "/onboarding"
+    value: "ID-First",
+    label: "Verify Before Chat",
+    description: "Nobody sends a direct message until they pass our photo ID and selfie check.",
+    href: "/verify"
   },
   {
-    value: "16",
-    label: "Curated Hubs",
-    description: "Islands, highlands, and surf towns with active solo crews and vetted skippers.",
+    value: "Solo Pace",
+    label: "Join When You Want",
+    description: "Keep your own route and downtime. Hop into a small group only for the days that suit you.",
+    href: "/crew"
+  },
+  {
+    value: "Small Crews",
+    label: "Never a Tour Bus",
+    description: "Built around intimate island-hopping groups so splitting boats feels easy, not crowded.",
     href: "/destinations"
   },
   {
-    value: "24/7",
-    label: "Emergency Support",
-    description: "Real-time safety check-ins and local rapid response whenever you need backup.",
-    href: "/safety-commitment"
-  },
-  {
-    value: "180+",
-    label: "Local Skippers",
-    description: "Vetted, community-rated boat captains and local guides on every route.",
+    value: "Local Roots",
+    label: "Real Island Hosts",
+    description: "Meet local residents and boat captains who know the quiet coves, fair prices, and safe ports.",
     href: "/guides"
   },
 ];

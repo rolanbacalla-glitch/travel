@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { BookOpen, ArrowRight, Clock, Star, Sparkles } from "lucide-react";
+import { BookOpen, ArrowRight, Clock } from "lucide-react";
 
 const GUIDES = [
   {
@@ -13,7 +13,6 @@ const GUIDES = [
     description: "Everything you need to know about navigating the surfing capital of the Philippines solo—from Cloud 9 boards to vetted crew hangouts.",
     image: "https://images.unsplash.com/photo-1540979388789-6cee28a1cdc9?q=80&w=800&auto=format&fit=crop",
     duration: "15 min read",
-    rating: 4.9,
     category: "Solo Travel",
   },
   {
@@ -22,7 +21,6 @@ const GUIDES = [
     description: "How to split private boat charters with verified solo travellers, skip the crowds, and find quiet limestone coves.",
     image: "https://images.pexels.com/photos/13874296/pexels-photo-13874296.jpeg?auto=compress&cs=tinysrgb&w=800",
     duration: "12 min read",
-    rating: 4.8,
     category: "Adventure",
   },
   {
@@ -31,7 +29,6 @@ const GUIDES = [
     description: "Practical transit routes, verified canyoneering guides, and safety essentials for exploring the Visayas solo.",
     image: "https://images.pexels.com/photos/4175000/pexels-photo-4175000.jpeg?auto=compress&cs=tinysrgb&w=800",
     duration: "10 min read",
-    rating: 5.0,
     category: "Safety",
   },
 ];
@@ -115,10 +112,6 @@ export function GuidesSection() {
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" />
                       {guide.duration}
-                    </div>
-                    <div className="flex items-center gap-1.5 text-ocean tabular-nums">
-                      <Star className="w-3.5 h-3.5 fill-current" />
-                      {guide.rating}
                     </div>
                   </div>
 
