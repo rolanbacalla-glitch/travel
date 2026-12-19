@@ -138,6 +138,7 @@ export default function DashboardPage() {
         const { signOut } = await import("firebase/auth");
         await signOut(auth);
       }
+      useProfileStore.getState().resetProfile();
       if (typeof window !== "undefined") {
         if ((window as any).__setTravelKinMockUser) {
           (window as any).__setTravelKinMockUser(null);

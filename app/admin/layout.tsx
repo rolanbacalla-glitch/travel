@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink } from "lucide-react";
-import { auth, db } from "@/lib/firebase";
-import { onAuthStateChanged } from "firebase/auth";
+import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert } from "lucide-react";
+import { db, isBootstrappedAdminEmail } from "@/lib/firebase";
+import { useAuthContext } from "@/components/providers/AuthProvider";
 import { doc, getDoc } from "firebase/firestore";
 import { cn } from "@/lib/utils";
 
@@ -16,52 +16,63 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading, signOutUser } = useAuthContext();
+  const [roleLoading, setRoleLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.push("/");
-        return;
-      }
+    if (authLoading) return;
 
+    if (!user) {
+      setIsAuthorized(false);
+      setRoleLoading(false);
+      const nextTarget = encodeURIComponent(pathname || "/admin");
+      router.replace(`/login?next=${nextTarget}`);
+      return;
+    }
+
+    let cancelled = false;
+    setRoleLoading(true);
+    setIsAuthorized(false);
+
+    const checkRole = async () => {
       try {
-        if (!db || !db.doc) {
-          console.error("Firestore not initialized");
-          if (user.email === "rolan.bacalla@gmail.com") {
-            setIsAuthorized(true);
-            setLoading(false);
-          } else {
-            router.push("/");
-          }
+        if (isBootstrappedAdminEmail(user.email)) {
+          if (!cancelled) setIsAuthorized(true);
+          return;
+        }
+
+        if (!db) {
+          if (!cancelled) setIsAuthorized(false);
           return;
         }
 
         const userDoc = await getDoc(doc(db, "users", user.uid));
-        if (user.email === "rolan.bacalla@gmail.com" || (userDoc.exists() && userDoc.data()?.role === "admin")) {
-          setIsAuthorized(true);
-        } else {
-          console.warn("User is not an admin.");
-          router.push("/");
+        if (!cancelled) {
+          setIsAuthorized(userDoc.exists() && userDoc.data()?.role === "admin");
         }
       } catch (error) {
         console.error("Error checking user role:", error);
-        // Fallback for the super admin in case Firestore rules block the read
-        if (user.email === "rolan.bacalla@gmail.com") {
-          setIsAuthorized(true);
-        } else {
-          router.push("/");
+        if (!cancelled) {
+          setIsAuthorized(isBootstrappedAdminEmail(user.email));
         }
       } finally {
-        setLoading(false);
+        if (!cancelled) setRoleLoading(false);
       }
-    });
+    };
 
-    return () => unsubscribe();
-  }, [router]);
+    checkRole();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, pathname, router]);
 
-  if (loading) {
+  const handleSignOut = async () => {
+    await signOutUser();
+    router.replace("/login");
+  };
+
+  if (authLoading || (user && roleLoading)) {
     return (
       <div className="flex h-screen items-center justify-center bg-slate-50">
         <Loader2 className="w-8 h-8 animate-spin text-sunset" />
@@ -69,8 +80,41 @@ export default function AdminLayout({
     );
   }
 
+  if (!user) {
+    return null; // Redirecting to /login?next=...
+  }
+
   if (!isAuthorized) {
-    return null; // Will redirect in useEffect
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="w-full max-w-md rounded-2xl border border-slate/10 bg-white p-8 text-center shadow-xl space-y-5">
+          <div className="mx-auto inline-flex rounded-2xl bg-red-50 p-4 text-red-600">
+            <ShieldAlert className="w-8 h-8" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold text-slate">Access Restricted</h1>
+            <p className="text-sm text-slate/70">
+              Your current account does not have administrator permissions for this portal.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 pt-2">
+            <Link
+              href="/dashboard"
+              className="w-full rounded-xl bg-sunset px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-sunset-dark"
+            >
+              Back to Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="w-full rounded-xl border border-slate/15 px-4 py-3 text-sm font-semibold text-slate transition-colors hover:bg-slate/5"
+            >
+              Switch Account
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -134,7 +178,8 @@ export default function AdminLayout({
             <span>View Live Site</span>
           </Link>
           <button 
-            onClick={() => auth.signOut()}
+            type="button"
+            onClick={handleSignOut}
             className="flex items-center gap-3 px-4 py-2.5 w-full rounded-xl text-red-300 hover:bg-red-500/20 hover:text-red-200 transition-colors text-left"
           >
             <LogOut className="w-4 h-4" />

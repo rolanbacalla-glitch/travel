@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   User,
   onAuthStateChanged,
@@ -19,10 +19,13 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
+  emailVerified: boolean;
   signInWithGoogle: () => Promise<User>;
   signInWithApple: () => Promise<User>;
   signInWithEmail: (email: string, password: string) => Promise<User>;
   registerWithEmail: (email: string, password: string) => Promise<User>;
+  resendVerificationEmail: (targetUser?: User) => Promise<void>;
+  refreshUser: () => Promise<User | null>;
   sendResetPassword: (email: string) => Promise<void>;
   signOutUser: () => Promise<void>;
 }
@@ -31,6 +34,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   isAdmin: false,
+  emailVerified: false,
   signInWithGoogle: async () => {
     throw new Error("AuthProvider not mounted");
   },
@@ -43,6 +47,12 @@ const AuthContext = createContext<AuthContextType>({
   registerWithEmail: async () => {
     throw new Error("AuthProvider not mounted");
   },
+  resendVerificationEmail: async () => {
+    throw new Error("AuthProvider not mounted");
+  },
+  refreshUser: async () => {
+    throw new Error("AuthProvider not mounted");
+  },
   sendResetPassword: async () => {
     throw new Error("AuthProvider not mounted");
   },
@@ -50,6 +60,23 @@ const AuthContext = createContext<AuthContextType>({
     throw new Error("AuthProvider not mounted");
   },
 });
+
+function clearLocalAuthArtifacts() {
+  useProfileStore.getState().resetProfile();
+  if (typeof window !== "undefined") {
+    const win = window as unknown as {
+      __setTravelKinMockUser?: (u: null) => void;
+    };
+    if (typeof win.__setTravelKinMockUser === "function") {
+      win.__setTravelKinMockUser(null);
+    }
+    try {
+      localStorage.removeItem("travelkin-mock-user");
+    } catch {
+      // Ignore storage access errors in private contexts
+    }
+  }
+}
 
 function syncProfileStore(firebaseUser: User) {
   const providerPhoto = firebaseUser.providerData?.find((p) => p?.photoURL)?.photoURL;
@@ -67,12 +94,19 @@ function syncProfileStore(firebaseUser: User) {
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const wasSignedInRef = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
+      setEmailVerified(Boolean(nextUser?.emailVerified));
       if (nextUser) {
+        wasSignedInRef.current = true;
         syncProfileStore(nextUser);
+      } else if (wasSignedInRef.current) {
+        wasSignedInRef.current = false;
+        clearLocalAuthArtifacts();
       }
       setLoading(false);
     });
@@ -87,41 +121,79 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signInWithGoogle = useCallback(async () => {
     const cred = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
-    if (cred.user) syncProfileStore(cred.user);
+    if (cred.user) {
+      syncProfileStore(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
+    }
     return cred.user;
   }, []);
 
   const signInWithApple = useCallback(async () => {
     const cred = await signInWithPopup(auth, appleProvider, browserPopupRedirectResolver);
-    if (cred.user) syncProfileStore(cred.user);
+    if (cred.user) {
+      syncProfileStore(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
+    }
     return cred.user;
   }, []);
 
   const signInWithEmail = useCallback(async (email: string, password: string) => {
-    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-    if (cred.user) syncProfileStore(cred.user);
+    const cred = await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+    if (cred.user) {
+      syncProfileStore(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
+    }
     return cred.user;
   }, []);
 
   const registerWithEmail = useCallback(async (email: string, password: string) => {
-    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    const cred = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
     if (cred.user) {
       syncProfileStore(cred.user);
+      setEmailVerified(Boolean(cred.user.emailVerified));
       try {
         await sendEmailVerification(cred.user);
       } catch (err) {
-        console.warn("Verification email skipped:", err);
+        console.warn("Initial verification email failed; user can resend from verification view:", err);
       }
     }
     return cred.user;
   }, []);
 
+  const resendVerificationEmail = useCallback(async (targetUser?: User) => {
+    const activeUser = targetUser || auth.currentUser;
+    if (!activeUser) {
+      throw Object.assign(new Error("No signed-in user"), { code: "auth/requires-recent-login" });
+    }
+    await sendEmailVerification(activeUser);
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    const activeUser = auth.currentUser;
+    if (!activeUser) {
+      setUser(null);
+      setEmailVerified(false);
+      return null;
+    }
+    await activeUser.reload();
+    const updatedUser = auth.currentUser;
+    setUser(updatedUser);
+    setEmailVerified(Boolean(updatedUser?.emailVerified));
+    if (updatedUser) {
+      syncProfileStore(updatedUser);
+    }
+    return updatedUser;
+  }, []);
+
   const sendResetPassword = useCallback(async (email: string) => {
-    await sendPasswordResetEmail(auth, email.trim());
+    await sendPasswordResetEmail(auth, email.trim().toLowerCase());
   }, []);
 
   const signOutUser = useCallback(async () => {
     await signOut(auth);
+    wasSignedInRef.current = false;
+    setEmailVerified(false);
+    clearLocalAuthArtifacts();
   }, []);
 
   const value = useMemo<AuthContextType>(
@@ -129,10 +201,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       user,
       loading,
       isAdmin,
+      emailVerified,
       signInWithGoogle,
       signInWithApple,
       signInWithEmail,
       registerWithEmail,
+      resendVerificationEmail,
+      refreshUser,
       sendResetPassword,
       signOutUser,
     }),
@@ -140,10 +215,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       user,
       loading,
       isAdmin,
+      emailVerified,
       signInWithGoogle,
       signInWithApple,
       signInWithEmail,
       registerWithEmail,
+      resendVerificationEmail,
+      refreshUser,
       sendResetPassword,
       signOutUser,
     ]

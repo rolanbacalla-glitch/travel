@@ -217,23 +217,6 @@ export default function VerificationPage() {
         trackEvent("verify_complete", { doc_type: docType, mode: docMode });
         store.setVerified(true);
         useProfileStore.getState().updateProfile({ isVerified: true });
-        if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
-          const mockUser = {
-            uid: "mock-uid-123",
-            email: "mia@example.com",
-            displayName: "Mia Reyes",
-          };
-          if (typeof window !== "undefined") {
-            const win = window as unknown as {
-              __setTravelKinMockUser?: (u: typeof mockUser) => void;
-            };
-            if (win.__setTravelKinMockUser) {
-              win.__setTravelKinMockUser(mockUser);
-            } else {
-              localStorage.setItem("travelkin-mock-user", JSON.stringify(mockUser));
-            }
-          }
-        }
       }, 3800),
     ];
 
