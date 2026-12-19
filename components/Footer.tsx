@@ -73,6 +73,7 @@ export function Footer() {
               {[
                 { label: "Build Your Crew Profile", href: "/onboarding" },
                 { label: "ID Verification", href: "/verify" },
+                { label: "Become a Local Guide", href: "/become-a-guide" },
                 { label: "Member Dashboard", href: "/dashboard" },
                 { label: "Sign In", href: "/login" },
               ].map((item) => (

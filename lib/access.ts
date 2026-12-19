@@ -1,4 +1,4 @@
-export type UserTier = "guest" | "member" | "verified";
+export type UserTier = "guest" | "member" | "verified" | "host";
 
 export interface TierPermissions {
   tier: UserTier;
@@ -10,21 +10,23 @@ export interface TierPermissions {
   canUpvote: boolean;
   canPostUpdate: boolean;
   canEditProfile: boolean;
-  // Verified Kin-only safety capabilities (UK Online Safety Act & Verified-Only Contact Policy)
+  // ID-verified safety capabilities (UK Online Safety Act & Verified-Only Contact Policy)
   canMessage: boolean;
   canEditItinerary: boolean;
   canJoinTripSplits: boolean;
   canShareExactLocation: boolean;
   canTriggerSOS: boolean;
   canUploadMemories: boolean;
+  // Approved Local Guide capability
+  canHostTrips: boolean;
 }
 
 export function getTierPermissions(tier: UserTier): TierPermissions {
-  if (tier === "verified") {
+  if (tier === "host") {
     return {
-      tier: "verified",
-      label: "Verified Kin",
-      shortLabel: "Verified Kin",
+      tier: "host",
+      label: "Local Guide",
+      shortLabel: "Local Guide",
       verificationLevel: "id_liveness",
       canViewTrustPassport: true,
       canBookmark: true,
@@ -37,6 +39,28 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
       canShareExactLocation: true,
       canTriggerSOS: true,
       canUploadMemories: true,
+      canHostTrips: true,
+    };
+  }
+
+  if (tier === "verified") {
+    return {
+      tier: "verified",
+      label: "ID Verified",
+      shortLabel: "ID Verified",
+      verificationLevel: "id_liveness",
+      canViewTrustPassport: true,
+      canBookmark: true,
+      canUpvote: true,
+      canPostUpdate: true,
+      canEditProfile: true,
+      canMessage: true,
+      canEditItinerary: true,
+      canJoinTripSplits: true,
+      canShareExactLocation: true,
+      canTriggerSOS: true,
+      canUploadMemories: true,
+      canHostTrips: false,
     };
   }
 
@@ -51,13 +75,14 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
       canUpvote: true,
       canPostUpdate: true,
       canEditProfile: true,
-      // Safety-first policy: direct messaging and trip joins require ID + Liveness check
+      // Safety-first policy: direct messaging and trip joins require ID + live selfie check
       canMessage: false,
       canEditItinerary: false,
       canJoinTripSplits: false,
       canShareExactLocation: false,
       canTriggerSOS: false,
       canUploadMemories: false,
+      canHostTrips: false,
     };
   }
 
@@ -77,5 +102,6 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
     canShareExactLocation: false,
     canTriggerSOS: false,
     canUploadMemories: false,
+    canHostTrips: false,
   };
 }

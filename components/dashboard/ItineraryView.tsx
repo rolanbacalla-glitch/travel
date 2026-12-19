@@ -143,7 +143,7 @@ const TOMORROW_TRIP = {
   departure: "Del Carmen Pier, Siargao",
   costPerPerson: "£24 / person",
   costIncludes: "Private outrigger boat, environmental lagoon fee, snorkel gear, and fresh lunch",
-  safetyNote: "Licensed Coast Guard-registered boat with life vests and live GPS check-in.",
+  safetyNote: "Registered local boat with life vests and live check-ins.",
   schedule: [
     { time: "07:30 AM", label: "Meet at Del Carmen Pier & board private boat" },
     { time: "08:15 AM", label: "Sugba Lagoon — swimming, paddleboarding & wooden diving deck" },
@@ -306,7 +306,7 @@ export function ItineraryView({ tier = "verified" }: { tier?: UserTier }) {
   const handleAddActivity = (e: React.FormEvent) => {
     e.preventDefault();
     if (!perms.canEditItinerary) {
-      showNotice("Only Verified Kins can add new stops to shared group plans.");
+      showNotice("Verify your ID to add stops to shared group plans.");
       return;
     }
     if (!newItem.title || !newItem.location || !newItem.time) return;

@@ -24,8 +24,55 @@
         "email": { "type": "string", "maxLength": 200 },
         "role": { "type": "string", "enum": ["admin", "user"] },
         "status": { "type": "string", "enum": ["active", "banned"] },
-        "isVerified": { "type": "boolean" }
+        "isVerified": { "type": "boolean" },
+        "isLocalGuide": { "type": "boolean" }
       }
+    },
+    "GuideApplication": {
+      "title": "GuideApplication",
+      "description": "Application submitted by a solo traveller or local resident to host small-group meetups or licensed tours",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "applicantEmail": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "timeInDestination": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "bio": { "type": "string", "minLength": 20, "maxLength": 800 },
+        "languages": { "type": "array" },
+        "experienceType": { "type": "string", "enum": ["free_meetup", "paid_tour"] },
+        "hasPermitsOrInsurance": { "type": "boolean" },
+        "licenseNote": { "type": "string", "maxLength": 300 },
+        "introVideoUrl": { "type": "string", "maxLength": 300 },
+        "codeOfConductAccepted": { "type": "boolean" },
+        "sampleMeetupTitle": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "sampleMeetingPoint": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "sampleGroupCap": { "type": "number" },
+        "sampleDuration": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "sampleCostLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sampleSafetyNote": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "needs_changes", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 600 }
+      },
+      "required": [
+        "userId",
+        "applicantName",
+        "applicantEmail",
+        "destination",
+        "timeInDestination",
+        "bio",
+        "languages",
+        "experienceType",
+        "hasPermitsOrInsurance",
+        "codeOfConductAccepted",
+        "sampleMeetupTitle",
+        "sampleMeetingPoint",
+        "sampleGroupCap",
+        "sampleDuration",
+        "sampleCostLabel",
+        "sampleSafetyNote",
+        "status"
+      ]
     },
     "AnalyticsEvent": {
       "title": "AnalyticsEvent",
@@ -49,7 +96,11 @@
     },
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/User" },
-      "description": "User accounts with strict role/verification immutability for non-admins"
+      "description": "User accounts with strict role/verification/local-guide immutability for non-admins"
+    },
+    "/guide_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/GuideApplication" },
+      "description": "Local Guide applications readable only by the applicant or admins, reviewed inside /admin/guides"
     },
     "/analytics_events/{eventId}": {
       "schema": { "$ref": "#/entities/AnalyticsEvent" },

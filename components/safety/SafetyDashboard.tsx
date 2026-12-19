@@ -21,13 +21,15 @@ import {
   Eye,
   Radio
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMessagesStore } from "@/lib/stores/useMessages";
 import { UserTier, getTierPermissions } from "@/lib/access";
 import { trackEvent } from "@/lib/analytics";
+import { ArrivalTimerCard } from "@/components/safety/ArrivalTimerCard";
+import { OfflineVaultCard } from "@/components/safety/OfflineVaultCard";
+import { LocalCheatSheet } from "@/components/safety/LocalCheatSheet";
 
 const InteractiveMap = dynamic(() => import("@/components/map/InteractiveMap"), {
   ssr: false,
@@ -379,16 +381,21 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                   <section className="space-y-3">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate/65">
                       <Download className="w-4 h-4" />
-                      <h3>Saved Offline</h3>
+                      <h3>Available Without Signal</h3>
                     </div>
-                    <div className="p-4 bg-[#F9F8F6] border border-slate/10 rounded-xl flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <FileText className="w-5 h-5 text-slate/70" />
+                    <div className="p-4 bg-[#F9F8F6] border border-slate/10 rounded-xl space-y-2.5">
+                      <div className="flex items-start gap-3">
+                        <FileText className="w-4 h-4 text-slate/70 shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs font-bold text-slate">Medical Info</p>
-                          <p className="text-xs text-slate/65">Saved on your device</p>
+                          <p className="text-xs font-bold text-slate">Stay Address &amp; Document Notes</p>
+                          <p className="text-xs text-slate/65 leading-relaxed">
+                            Your driver address card, insurance hotline, embassy line, and medical note stay saved on this device even with no Wi-Fi or mobile data.
+                          </p>
                         </div>
                       </div>
+                      <p className="text-[11px] font-medium text-slate/60 pt-2 border-t border-slate/10">
+                        Live GPS sharing and SOS messages still need mobile signal or Wi-Fi to reach your contacts.
+                      </p>
                     </div>
                   </section>
                 </div>
@@ -441,7 +448,6 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
 
           <div className="flex items-center gap-2.5">
             <div className="px-3.5 py-2.5 bg-white border border-slate/10 rounded-xl hidden sm:flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-600" />
               <span className="text-xs font-bold text-slate">GPS Ready</span>
             </div>
             <div className="px-3.5 py-2.5 bg-white border border-slate/10 rounded-xl hidden sm:flex items-center gap-2">
@@ -542,7 +548,7 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                     Quiet Safety Watch Active (since {quietWatchStartedAt})
                   </p>
                   <p className="text-xs text-amber-900/80 font-medium mt-0.5">
-                    Your live GPS location is quietly shared with your 3 emergency contacts. No emergency siren or 911 call has been made.
+                    Your live GPS location is quietly shared with your 3 emergency contacts. No siren has sounded and no local emergency call (such as 911 in the Philippines) has been placed.
                   </p>
                 </div>
               </div>
@@ -602,7 +608,7 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                 <div className="p-4 rounded-2xl bg-red-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <Radio className="w-5 h-5 animate-pulse shrink-0" />
-                    <span className="text-sm font-bold">Emergency SOS is broadcasting your live location</span>
+                    <span className="text-sm font-bold">Emergency SOS is sending your live location</span>
                   </div>
                   <button
                     type="button"
@@ -684,9 +690,9 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                   <Eye className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white">Not a full emergency, but feel uneasy?</p>
+                  <p className="text-sm font-bold text-white">Not a full emergency, but feel unsafe or uncomfortable?</p>
                   <p className="text-xs text-white/70 font-medium">
-                    Quietly share your live GPS with your emergency contacts without calling 911.
+                    Quietly share your live GPS with your emergency contacts without calling local emergency services (for example, 911 in the Philippines).
                   </p>
                 </div>
               </div>
@@ -750,15 +756,30 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
           </div>
         </div>
 
+        {/* Arrival Timer (Dead-Man's Check-In Countdown) */}
+        <ArrivalTimerCard
+          canUseLiveAlerts={perms.canTriggerSOS || isPracticeMode}
+          onLockedAction={() =>
+            showLockedMsg(
+              tier === "guest"
+                ? "Sign up and verify your ID to start a live arrival timer."
+                : "Verify your ID to start a live arrival timer."
+            )
+          }
+        />
+
+        {/* Offline Stay Card & Key Document Notes */}
+        <OfflineVaultCard />
+
+        {/* Destination-Aware Scams, Etiquette & Emergency Numbers */}
+        <LocalCheatSheet />
+
         {/* Live Map & Contacts */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate/65">Local Safety Map</h3>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-600" />
-                <span className="text-xs font-semibold text-slate/70">General Luna, Siargao</span>
-              </div>
+              <span className="text-xs font-semibold text-slate/70">General Luna, Siargao</span>
             </div>
             <div className="rounded-2xl overflow-hidden border border-slate/10 shadow-sm relative z-0">
               <InteractiveMap />
@@ -774,21 +795,9 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                 </button>
               </div>
               <div className="space-y-3.5">
-                <CircleMember
-                  name="David (Dad)"
-                  role="Family"
-                  image="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&h=300&auto=format&fit=crop&crop=faces&facepad=2"
-                />
-                <CircleMember
-                  name="Sarah Miller"
-                  role="Travel Friend"
-                  image="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=300&h=300&auto=format&fit=crop&crop=faces&facepad=2"
-                />
-                <CircleMember
-                  name="Hotel Front Desk"
-                  role="Local Stay"
-                  image="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&h=300&auto=format&fit=crop&crop=faces&facepad=2"
-                />
+                <CircleMember name="David (Dad)" role="Family" initials="D" />
+                <CircleMember name="Sarah Miller" role="Travel Friend" initials="S" />
+                <CircleMember name="Hotel Front Desk" role="Local Stay" initials="H" />
               </div>
             </div>
 
@@ -797,17 +806,20 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                 <div className="p-2 bg-red-50 rounded-lg">
                   <Phone className="w-4 h-4 text-red-600" />
                 </div>
-                <h4 className="text-sm font-bold text-slate">Local Emergency</h4>
+                <div>
+                  <h4 className="text-sm font-bold text-slate">Local Emergency</h4>
+                  <p className="text-[11px] font-medium text-slate/60">Philippines numbers</p>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-3.5 bg-[#F9F8F6] rounded-xl text-center">
+                <a href="tel:911" className="p-3.5 bg-[#F9F8F6] hover:bg-slate/5 rounded-xl text-center transition-colors">
                   <span className="text-xs font-semibold text-slate/65 block">Emergency</span>
                   <span className="text-xl font-extrabold tabular-nums text-red-600">911</span>
-                </div>
-                <div className="p-3.5 bg-[#F9F8F6] rounded-xl text-center">
+                </a>
+                <a href="tel:8527" className="p-3.5 bg-[#F9F8F6] hover:bg-slate/5 rounded-xl text-center transition-colors">
                   <span className="text-xs font-semibold text-slate/65 block">Coast Guard</span>
                   <span className="text-xl font-extrabold tabular-nums text-slate">8527</span>
-                </div>
+                </a>
               </div>
             </div>
           </div>
@@ -817,11 +829,11 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
   );
 }
 
-function CircleMember({ name, role, image }: { name: string; role: string; image: string }) {
+function CircleMember({ name, role, initials }: { name: string; role: string; initials: string }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-full bg-slate/5 overflow-hidden shrink-0">
-        <Image src={image} alt={name} width={40} height={40} className="object-cover w-full h-full" />
+      <div className="w-10 h-10 rounded-full bg-slate/10 text-slate font-bold text-sm flex items-center justify-center shrink-0">
+        {initials}
       </div>
       <div>
         <p className="text-xs font-bold text-slate">{name}</p>

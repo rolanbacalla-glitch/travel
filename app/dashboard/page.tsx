@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { auth, db } from "@/lib/firebase";
+import { auth, db, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import {
@@ -19,7 +19,9 @@ import {
   Zap,
   Compass,
   User,
-  ArrowRight
+  ArrowRight,
+  Wallet,
+  MapPin
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -38,19 +40,22 @@ import { MemoriesView } from "@/components/dashboard/MemoriesView";
 import { CommunityFeed } from "@/components/dashboard/CommunityFeed";
 import MessagesView from "@/components/messages/MessagesView";
 import { ProfileSettings } from "@/components/dashboard/ProfileSettings";
+import { TripBudgetTools } from "@/components/dashboard/TripBudgetTools";
 import { KINS } from "@/lib/data/kins";
 
 type DashboardView = "explore" | "plans" | "messages" | "safety" | "memories" | "profile";
 type ExploreSubTab = "crew" | "pulse";
+type PlansSubTab = "schedule" | "budget";
 
 export default function DashboardPage() {
   const { user } = useAuthContext();
   const isGuestAccount = !user;
 
-  // For guests exploring the portfolio/demo, allow switching between Guest, Member, and Verified Kin
+  // For guests exploring the demo, allow switching between Guest, Member, ID Verified, and Local Guide
   const [previewTier, setPreviewTier] = useState<UserTier>("guest");
   const [activeTab, setActiveTab] = useState<DashboardView>("explore");
   const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTab>("crew");
+  const [plansSubTab, setPlansSubTab] = useState<PlansSubTab>("schedule");
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const profile = useProfileStore();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -59,6 +64,8 @@ export default function DashboardPage() {
 
   const effectiveTier: UserTier = isGuestAccount
     ? previewTier
+    : profile.isLocalGuide
+    ? "host"
     : profile.isVerified
     ? "verified"
     : "member";
@@ -75,8 +82,12 @@ export default function DashboardPage() {
       } else if (tab === "pulse") {
         setActiveTab("explore");
         setExploreSubTab("pulse");
+      } else if (tab === "budget") {
+        setActiveTab("plans");
+        setPlansSubTab("budget");
       } else if (tab === "itinerary" || tab === "plans") {
         setActiveTab("plans");
+        setPlansSubTab("schedule");
       } else if (tab === "messages" || tab === "safety" || tab === "memories" || tab === "profile") {
         setActiveTab(tab);
       }
@@ -88,22 +99,29 @@ export default function DashboardPage() {
         const providerName = authUser.providerData?.find((p) => p?.displayName)?.displayName;
         useProfileStore.getState().updateProfile({
           name: authUser.displayName || providerName || authUser.email?.split("@")[0] || "Traveller",
-          avatar: authUser.photoURL || providerPhoto || `https://api.dicebear.com/7.x/notionists/png?seed=${authUser.uid}`,
-          username: authUser.email?.split("@")[0] || "wanderer",
+          avatar: authUser.photoURL || providerPhoto || "",
+          username: authUser.email?.split("@")[0] || "",
         });
 
-        if (authUser.email === "rolan.bacalla@gmail.com") {
-          setIsAdmin(true);
-        } else if (db && db.doc) {
+        let adminFlag = isBootstrappedAdminEmail(authUser.email);
+        if (db) {
           try {
             const userDoc = await getDoc(doc(db, "users", authUser.uid));
-            if (userDoc.exists() && userDoc.data()?.role === "admin") {
-              setIsAdmin(true);
+            if (userDoc.exists()) {
+              const userData = userDoc.data();
+              if (userData?.role === "admin") {
+                adminFlag = true;
+              }
+              useProfileStore.getState().updateProfile({
+                isLocalGuide: userData?.isLocalGuide === true,
+                ...(userData?.isVerified === true ? { isVerified: true } : {}),
+              });
             }
           } catch (e) {
-            console.error("Failed to check admin status", e);
+            console.error("Failed to check user role status", e);
           }
         }
+        setIsAdmin(adminFlag);
       } else {
         setIsAdmin(false);
       }
@@ -152,19 +170,20 @@ export default function DashboardPage() {
     }
   };
 
-  const totalUnread = 3;
+  const totalUnread = Object.values(store.sessions).reduce(
+    (sum, session) =>
+      sum + session.messages.filter((msg) => !msg.fromMe && msg.read === false).length,
+    0
+  );
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col md:flex-row">
       {/* ── Desktop Sidebar ── */}
       <aside className="hidden md:flex w-64 bg-white border-r border-slate/10 flex-col p-6 space-y-8 fixed h-screen overflow-y-auto">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-slate tracking-tight">
+          <Link href="/" className="text-xl font-bold text-slate tracking-tight whitespace-nowrap shrink-0">
             Travel <span className="text-sunset">Kin</span>
           </Link>
-          <span className="px-2 py-0.5 rounded-full bg-slate/5 text-xs font-bold uppercase tracking-wider text-slate/65">
-            SEA
-          </span>
         </div>
 
         <nav className="flex-1 space-y-1.5" aria-label="Primary navigation">
@@ -205,6 +224,15 @@ export default function DashboardPage() {
               <span className="text-sm tracking-tight">Admin Portal</span>
             </Link>
           )}
+          <Link
+            href="/become-a-guide"
+            className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all"
+          >
+            <MapPin className="w-5 h-5 text-slate/65" strokeWidth={1.75} />
+            <span className="text-sm tracking-tight">
+              {profile.isLocalGuide ? "Local Guide Hub" : "Become a Guide"}
+            </span>
+          </Link>
           <SidebarItem
             active={activeTab === "memories"}
             onClick={() => handleTabChange("memories")}
@@ -261,8 +289,9 @@ export default function DashboardPage() {
                   {(
                     [
                       { id: "guest", label: "Guest" },
-                      { id: "member", label: "Standard Member" },
-                      { id: "verified", label: "Verified Kin" },
+                      { id: "member", label: "Member" },
+                      { id: "verified", label: "ID Verified" },
+                      { id: "host", label: "Local Guide" },
                     ] as const
                   ).map((role) => (
                     <button
@@ -270,7 +299,7 @@ export default function DashboardPage() {
                       type="button"
                       onClick={() => setPreviewTier(role.id)}
                       className={cn(
-                        "px-3 py-1 rounded-md text-xs font-bold transition-all",
+                        "px-3 py-1 rounded-md text-xs font-bold transition-all whitespace-nowrap",
                         previewTier === role.id
                           ? "bg-slate text-white shadow-sm"
                           : "text-slate/70 hover:text-slate"
@@ -283,7 +312,8 @@ export default function DashboardPage() {
                 <span className="hidden xl:inline text-slate/60">
                   {previewTier === "guest" && "Browse freely. Sign up to message or vote."}
                   {previewTier === "member" && "Can chat & vote. Verify ID for boat splits, editing & SOS."}
-                  {previewTier === "verified" && "Full Verified Kin access unlocked."}
+                  {previewTier === "verified" && "Full ID-verified access unlocked."}
+                  {previewTier === "host" && "Approved Local Guide hosting unlocked."}
                 </span>
               </div>
 
@@ -331,19 +361,21 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h1 className="text-xl md:text-2xl font-sans tracking-tight text-slate font-extrabold">
-                  {effectiveTier === "guest" ? "Explore Travel Kin" : `Welcome back, ${profile.name.split(" ")[0]}`}
+                  {effectiveTier === "guest"
+                    ? "Explore Travel Kin"
+                    : `Welcome back, ${(profile.name || "Traveller").split(" ")[0]}`}
                 </h1>
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border",
-                    effectiveTier === "verified"
+                    effectiveTier === "verified" || effectiveTier === "host"
                       ? "bg-green-50 text-green-700 border-green-200"
                       : effectiveTier === "member"
                       ? "bg-amber-50 text-amber-800 border-amber-200"
                       : "bg-slate/5 text-slate/70 border-slate/10"
                   )}
                 >
-                  {effectiveTier === "verified" && <ShieldCheck className="w-3.5 h-3.5" />}
+                  {(effectiveTier === "verified" || effectiveTier === "host") && <ShieldCheck className="w-3.5 h-3.5" />}
                   {tierInfo.label}
                 </span>
               </div>
@@ -381,21 +413,27 @@ export default function DashboardPage() {
                 aria-label="Account menu"
                 aria-expanded={isAccountMenuOpen}
                 className={cn(
-                  "w-10 h-10 relative rounded-xl overflow-hidden border transition-all flex-shrink-0",
+                  "w-10 h-10 relative rounded-xl overflow-hidden border transition-all flex-shrink-0 bg-slate/5 flex items-center justify-center",
                   activeTab === "profile" || activeTab === "memories" || isAccountMenuOpen
                     ? "border-sunset ring-2 ring-sunset/20"
                     : "border-slate/15 hover:border-slate/30"
                 )}
               >
-                <Image
-                  src={profile.avatar}
-                  alt="Profile"
-                  fill
-                  sizes="40px"
-                  referrerPolicy="no-referrer"
-                  unoptimized
-                  className="object-cover"
-                />
+                {profile.avatar ? (
+                  <Image
+                    src={profile.avatar}
+                    alt="Profile"
+                    fill
+                    sizes="40px"
+                    referrerPolicy="no-referrer"
+                    unoptimized
+                    className="object-cover"
+                  />
+                ) : (
+                  <span className="text-sm font-extrabold text-slate/60">
+                    {(profile.name || (isGuestAccount ? "G" : "T")).slice(0, 1).toUpperCase()}
+                  </span>
+                )}
               </button>
 
               <AnimatePresence>
@@ -409,7 +447,7 @@ export default function DashboardPage() {
                   >
                     <div className="px-3 py-2 border-b border-slate/10 mb-1">
                       <p className="text-sm font-bold text-slate truncate">
-                        {effectiveTier === "guest" ? "Guest Explorer" : profile.name}
+                        {effectiveTier === "guest" ? "Guest Preview" : (profile.name || "Traveller")}
                       </p>
                       <p className="text-xs text-slate/65 truncate">
                         {tierInfo.label}
@@ -526,8 +564,42 @@ export default function DashboardPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
+                className="space-y-8"
               >
-                <ItineraryView tier={effectiveTier} />
+                <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setPlansSubTab("schedule")}
+                    className={cn(
+                      "px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all whitespace-nowrap",
+                      plansSubTab === "schedule"
+                        ? "bg-slate text-white"
+                        : "text-slate/65 hover:text-slate"
+                    )}
+                  >
+                    <Calendar className="w-4 h-4" strokeWidth={1.75} />
+                    Day Plan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlansSubTab("budget")}
+                    className={cn(
+                      "px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all whitespace-nowrap",
+                      plansSubTab === "budget"
+                        ? "bg-slate text-white"
+                        : "text-slate/65 hover:text-slate"
+                    )}
+                  >
+                    <Wallet className="w-4 h-4" strokeWidth={1.75} />
+                    Currency &amp; Split
+                  </button>
+                </div>
+
+                {plansSubTab === "schedule" ? (
+                  <ItineraryView tier={effectiveTier} />
+                ) : (
+                  <TripBudgetTools />
+                )}
               </motion.div>
             )}
 
@@ -639,7 +711,7 @@ function MobileNavItem({ icon: Icon, label, active, onClick, badge }: {
     >
       <div className="relative">
         <Icon className="w-5 h-5" strokeWidth={1.75} />
-        {badge && (
+        {typeof badge === "number" && badge > 0 && (
           <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-sunset text-white text-xs font-bold tabular-nums flex items-center justify-center">
             {badge}
           </span>

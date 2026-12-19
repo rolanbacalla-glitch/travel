@@ -278,7 +278,7 @@ function ChatThread({
         {verifyPrompt && (
           <div className="w-full max-w-md p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <p className="text-xs font-bold text-amber-900">Verified Kin Feature</p>
+              <p className="text-xs font-bold text-amber-900">ID-Verified Feature</p>
               <p className="text-xs text-amber-900/80 font-medium">
                 {tier === "guest"
                   ? "Sign up and verify your ID to share exact 2-hour meet-up locations."

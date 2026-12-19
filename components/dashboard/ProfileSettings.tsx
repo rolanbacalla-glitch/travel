@@ -27,10 +27,10 @@ import Link from "next/link";
 import { UserTier, getTierPermissions } from "@/lib/access";
 
 const AVATAR_PRESETS = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=100&w=1600",
-  "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=100&w=1600",
-  "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=100&w=1600",
-  "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&q=100&w=1600",
+  "/images/community/mia.png",
+  "/images/community/elena.png",
+  "/images/community/leo.png",
+  "/images/community/marco.png",
 ];
 
 const STYLES_LIST = [
@@ -187,7 +187,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className="fixed top-8 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 bg-slate text-white rounded-xl shadow-xl text-sm font-semibold flex items-center gap-3 border border-white/10"
           >
-            <span className="w-2 h-2 rounded-full bg-green-400" />
+            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
             {toastMessage}
           </motion.div>
         )}
@@ -252,16 +252,22 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
         {/* Left Side: Avatar & Verification Status */}
         <div className="md:col-span-1 space-y-6">
           <div className="bg-white border border-slate/10 rounded-2xl p-7 shadow-sm flex flex-col items-center justify-center relative overflow-hidden group">
-            <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-slate/10">
-              <Image
-                src={avatar || AVATAR_PRESETS[0]}
-                alt="Avatar"
-                fill
-                sizes="128px"
-                referrerPolicy="no-referrer"
-                unoptimized
-                className="object-cover"
-              />
+            <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-slate/10 bg-slate/5 flex items-center justify-center">
+              {avatar ? (
+                <Image
+                  src={avatar}
+                  alt={name || "Profile photo"}
+                  fill
+                  sizes="128px"
+                  referrerPolicy="no-referrer"
+                  unoptimized
+                  className="object-cover"
+                />
+              ) : (
+                <span className="text-3xl font-extrabold text-slate/45 select-none">
+                  {(name || (tier === "guest" ? "G" : "T")).slice(0, 1).toUpperCase()}
+                </span>
+              )}
               {perms.canEditProfile && (
                 <button
                   type="button"
@@ -276,11 +282,17 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
 
             <div className="mt-4 text-center">
               <div className="flex items-center justify-center gap-1.5">
-                <h3 className="text-lg font-bold text-slate">{tier === "guest" ? "Guest Explorer" : (name || "Mia Reyes")}</h3>
-                {isVerifiedAccount && <ShieldCheck className="w-4 h-4 text-green-600" strokeWidth={2} />}
+                <h3 className="text-lg font-bold text-slate">
+                  {tier === "guest" ? "Guest Preview" : (name || "Traveller")}
+                </h3>
+                {(isVerifiedAccount || tier === "host") && <ShieldCheck className="w-4 h-4 text-green-600" strokeWidth={2} />}
               </div>
               <p className="text-xs font-medium text-slate/60 mt-0.5">
-                {tier === "guest" ? "Preview mode" : `@${username || "wanderer_mia"}`}
+                {tier === "guest"
+                  ? "Sample view"
+                  : username
+                  ? `@${username}`
+                  : "No username set"}
               </p>
             </div>
 
@@ -333,15 +345,19 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
           </div>
 
           {/* Account Tier & Verification Card */}
-          {isVerifiedAccount ? (
+          {isVerifiedAccount || tier === "host" ? (
             <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-green-50 text-green-700 rounded-xl">
                   <ShieldCheck className="w-5 h-5" strokeWidth={2} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate">Verified Kin</h4>
-                  <p className="text-xs text-green-700 font-semibold">ID Confirmed · Full Access</p>
+                  <h4 className="text-sm font-bold text-slate">
+                    {tier === "host" ? "Local Guide" : "ID Verified"}
+                  </h4>
+                  <p className="text-xs text-green-700 font-semibold">
+                    {tier === "host" ? "ID Confirmed · Approved Host" : "ID Confirmed · Full Access"}
+                  </p>
                 </div>
               </div>
               <ul className="text-xs text-slate/70 space-y-1.5 pt-2 border-t border-slate/10 font-medium">
@@ -375,6 +391,22 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
               </Link>
             </div>
           )}
+
+          {/* Local Guide Pathway Card */}
+          <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
+            <h4 className="text-sm font-bold text-slate">Local Guide Programme</h4>
+            <p className="text-xs text-slate/65 leading-relaxed font-medium">
+              {profile.isLocalGuide
+                ? "You are approved to host small-group meetups and local trips."
+                : "Know a destination well? Apply to host small-group meetups or licensed local tours."}
+            </p>
+            <Link
+              href="/become-a-guide"
+              className="block w-full py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
+            >
+              {profile.isLocalGuide ? "Manage Guide Profile" : "Become a Local Guide"}
+            </Link>
+          </div>
         </div>
 
         {/* Right Side: Settings Fields */}
@@ -396,7 +428,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                     <span>Name or Photo Changed</span>
                   </div>
                   <p className="text-amber-900/80 leading-relaxed">
-                    If you change your name or profile photo, you will need to check your ID again to keep your Verified Kin badge.
+                    If you change your name or profile photo, you will need to check your ID again to keep your verified badge.
                   </p>
                 </motion.div>
               )}

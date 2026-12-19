@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert } from "lucide-react";
+import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert, BadgeCheck } from "lucide-react";
 import { db, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { doc, getDoc } from "firebase/firestore";
@@ -151,6 +151,12 @@ export default function AdminLayout({
               <Link href="/admin/users" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/users" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
                 <Users className={cn("w-5 h-5", pathname === "/admin/users" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Users</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/guides" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/guides" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
+                <BadgeCheck className={cn("w-5 h-5", pathname === "/admin/guides" && "text-lagoon-light")} />
+                <span className="text-sm tracking-wide">Guide Reviews</span>
               </Link>
             </li>
             <li>

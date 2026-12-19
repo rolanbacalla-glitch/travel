@@ -604,9 +604,9 @@ export function TravelCrewHub({
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate/10 pb-4">
                   <div>
-                    <h3 className="text-lg font-bold text-slate">Active Island Hubs This Week</h3>
+                    <h3 className="text-lg font-bold text-slate">Active Destinations This Week</h3>
                     <p className="text-xs text-slate/65 font-medium">
-                      Jump into an island guide or switch your dashboard view to see who is there.
+                      Open a destination guide or switch your view to see who is there.
                     </p>
                   </div>
                   <Link
@@ -848,7 +848,7 @@ export function TravelCrewHub({
                       {activeTrustKin.verified ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-[11px] font-bold">
                           <ShieldCheck className="w-3 h-3" />
-                          Verified Kin
+                          ID Verified
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
@@ -966,7 +966,7 @@ export function TravelCrewHub({
                   <div className="p-3.5 rounded-xl bg-[#F9F8F6] border border-slate/10 flex items-center gap-2.5 text-xs font-medium text-slate/75">
                     <Users className="w-4 h-4 text-slate/60 shrink-0" />
                     <span>
-                      Travelled previously with Verified Kins:{" "}
+                      Travelled before with ID-verified members:{" "}
                       <strong className="text-slate">
                         {activeTrustKin.trustCheck.mutualKins.join(", ")}
                       </strong>
@@ -976,7 +976,7 @@ export function TravelCrewHub({
 
                 {/* UK Compliance Note */}
                 <p className="text-[11px] font-medium text-slate/55 leading-relaxed">
-                  Verified under UK GDPR &amp; Data Protection Act 2018 zero-retention rules. Raw identity documents are purged immediately after check; only verification status is shown here.
+                  We do not keep your ID documents. They are deleted right after your check finishes — only your verification status is shown here (UK GDPR &amp; Data Protection Act 2018).
                 </p>
 
                 {/* Actions */}

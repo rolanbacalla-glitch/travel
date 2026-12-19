@@ -1,35 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Check if the user is an admin by email or role
-    function isAdmin() {
-      return request.auth != null && (
-        request.auth.token.email == "rolan.bacalla@gmail.com" ||
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin"
-      );
+
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Destinations: Publicly readable, but only admins can write
-    match /destinations/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Users: Users can read their own or others (public profile info), Admins can write all
-    match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if isAdmin();
-      
-      allow create: if request.auth != null && request.auth.uid == userId
-                    && !request.resource.data.keys().hasAny(['role', 'isVerified', 'status']);
-                    
-      allow update: if request.auth != null && request.auth.uid == userId
-                    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isVerified', 'status']));
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email.lower() == "rolan.bacalla@gmail.com") ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin")
+      );
     }
 
     function isValidAnalyticsEvent(data) {
@@ -44,17 +35,166 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidGuideApplication(data) {
+      return data.keys().hasAll([
+          'userId',
+          'applicantName',
+          'applicantEmail',
+          'destination',
+          'timeInDestination',
+          'bio',
+          'languages',
+          'experienceType',
+          'hasPermitsOrInsurance',
+          'codeOfConductAccepted',
+          'sampleMeetupTitle',
+          'sampleMeetingPoint',
+          'sampleGroupCap',
+          'sampleDuration',
+          'sampleCostLabel',
+          'sampleSafetyNote',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'applicantName',
+          'applicantEmail',
+          'destination',
+          'timeInDestination',
+          'bio',
+          'languages',
+          'experienceType',
+          'hasPermitsOrInsurance',
+          'licenseNote',
+          'introVideoUrl',
+          'codeOfConductAccepted',
+          'sampleMeetupTitle',
+          'sampleMeetingPoint',
+          'sampleGroupCap',
+          'sampleDuration',
+          'sampleCostLabel',
+          'sampleSafetyNote',
+          'status',
+          'reviewerNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 100
+        && data.applicantEmail is string && data.applicantEmail.size() >= 3 && data.applicantEmail.size() <= 200
+        && data.destination is string && data.destination.size() >= 2 && data.destination.size() <= 100
+        && data.timeInDestination is string && data.timeInDestination.size() >= 2 && data.timeInDestination.size() <= 80
+        && data.bio is string && data.bio.size() >= 20 && data.bio.size() <= 800
+        && data.languages is list && data.languages.size() >= 1 && data.languages.size() <= 8 && data.languages[0] is string
+        && data.experienceType in ['free_meetup', 'paid_tour']
+        && data.hasPermitsOrInsurance is bool
+        && (!('licenseNote' in data) || (data.licenseNote is string && data.licenseNote.size() <= 300))
+        && (!('introVideoUrl' in data) || (data.introVideoUrl is string && data.introVideoUrl.size() <= 300))
+        && data.codeOfConductAccepted == true
+        && data.sampleMeetupTitle is string && data.sampleMeetupTitle.size() >= 4 && data.sampleMeetupTitle.size() <= 120
+        && data.sampleMeetingPoint is string && data.sampleMeetingPoint.size() >= 4 && data.sampleMeetingPoint.size() <= 200
+        && data.sampleGroupCap is int && data.sampleGroupCap >= 2 && data.sampleGroupCap <= 6
+        && data.sampleDuration is string && data.sampleDuration.size() >= 2 && data.sampleDuration.size() <= 40
+        && data.sampleCostLabel is string && data.sampleCostLabel.size() >= 2 && data.sampleCostLabel.size() <= 80
+        && data.sampleSafetyNote is string && data.sampleSafetyNote.size() >= 10 && data.sampleSafetyNote.size() <= 400
+        && data.status in ['pending', 'needs_changes', 'approved', 'rejected']
+        && (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Default deny for anything unmatched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Destinations: Publicly readable, only admins can write
+    match /destinations/{docId} {
+      allow read: if true;
+      allow write: if isValidId(docId) && isAdmin();
+    }
+
+    // Users: PII-isolated — owner or admin read, admin-only list, protected role/verification/guide flags
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow delete: if isValidId(userId) && isAdmin();
+
+      allow create: if isValidId(userId) && (
+        isAdmin() || (
+          isOwner(userId)
+          && !request.resource.data.keys().hasAny(['role', 'isVerified', 'status', 'isLocalGuide'])
+        )
+      );
+
+      allow update: if isValidId(userId) && (
+        isAdmin() || (
+          isOwner(userId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isVerified', 'status', 'isLocalGuide'])
+        )
+      );
+    }
+
+    // Local Guide Applications: owner-scoped PII, strict validation, admin review queue
+    match /guide_applications/{applicationId} {
+      allow get: if isValidId(applicationId) && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isValidId(applicationId)
+        && isSignedIn()
+        && applicationId == request.auth.uid
+        && isValidGuideApplication(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && !('reviewerNotes' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidId(applicationId)
+        && isValidGuideApplication(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          isAdmin() || (
+            isSignedIn()
+            && resource.data.userId == request.auth.uid
+            && resource.data.status == 'needs_changes'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'applicantName',
+              'destination',
+              'timeInDestination',
+              'bio',
+              'languages',
+              'experienceType',
+              'hasPermitsOrInsurance',
+              'licenseNote',
+              'introVideoUrl',
+              'codeOfConductAccepted',
+              'sampleMeetupTitle',
+              'sampleMeetingPoint',
+              'sampleGroupCap',
+              'sampleDuration',
+              'sampleCostLabel',
+              'sampleSafetyNote',
+              'status',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(applicationId) && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
+    }
+
     // Analytics events: strictly validated append-only creates, admin-only reads, no client edits or deletes
     match /analytics_events/{eventId} {
       allow create: if isValidId(eventId) && isValidAnalyticsEvent(request.resource.data);
       allow get: if isValidId(eventId) && isAdmin();
       allow list: if isAdmin();
       allow update, delete: if false;
-    }
-
-    // Default deny for anything else
-    match /{document=**} {
-      allow read, write: if false;
     }
   }
 }
