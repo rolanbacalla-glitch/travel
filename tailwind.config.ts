@@ -23,6 +23,7 @@ const config: Config = {
       fontFamily: {
         sans:  ["var(--font-jakarta)", "system-ui", "sans-serif"],
         serif: ["var(--font-jakarta)", "system-ui", "sans-serif"],
+        script: ["var(--font-allura)", "cursive"],
       },
       keyframes: {
         "fade-up": {

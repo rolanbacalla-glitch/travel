@@ -51,11 +51,12 @@ const STEPS = [
 ];
 
 export default function BecomeAGuidePage() {
-  const { user, loading: authLoading } = useAuthContext();
+  const { user, loading: authLoading, isAdmin } = useAuthContext();
   const profile = useProfileStore();
 
   const [loadingExisting, setLoadingExisting] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [adminPreviewForm, setAdminPreviewForm] = useState(false);
   const navLinks = ["Destinations", "Crew", "Guides", "Safety"];
   const [existingApp, setExistingApp] = useState<GuideApplicationRecord | null>(null);
   const [isEditingResubmit, setIsEditingResubmit] = useState(false);
@@ -260,7 +261,9 @@ export default function BecomeAGuidePage() {
   const showForm =
     Boolean(user) &&
     !loadingExisting &&
-    (!existingApp || (existingApp.status === "needs_changes" && isEditingResubmit));
+    (isAdmin
+      ? adminPreviewForm
+      : !existingApp || (existingApp.status === "needs_changes" && isEditingResubmit));
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col">
@@ -390,8 +393,51 @@ export default function BecomeAGuidePage() {
                   </div>
                 )}
 
+                {/* Creator / Admin Unrestricted Bypass */}
+                {isAdmin && !adminPreviewForm && (
+                  <div className="space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate/10 pb-4">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-sunset-dark">
+                          Creator · Admin Access
+                        </p>
+                        <h2 className="text-2xl font-bold text-slate mt-0.5">
+                          Full Local Guide &amp; Admin Rights Active
+                        </h2>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-xs font-bold border bg-slate text-white border-slate self-start">
+                        No Approval Needed
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate/70 leading-relaxed">
+                      Signed in as <strong>{user.email}</strong>. You have unrestricted Local Guide hosting rights and full access to review or approve member applications.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Link
+                        href="/admin/guides"
+                        className="px-5 py-2.5 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-sm font-bold transition-colors"
+                      >
+                        Open Guide Review Queue
+                      </Link>
+                      <Link
+                        href="/admin"
+                        className="px-5 py-2.5 rounded-xl bg-slate hover:bg-slate/90 text-white text-sm font-bold transition-colors"
+                      >
+                        Open Admin Portal
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setAdminPreviewForm(true)}
+                        className="px-4 py-2.5 rounded-xl border border-slate/15 hover:bg-slate/5 text-slate text-sm font-semibold transition-colors"
+                      >
+                        Preview Applicant Form
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* ID Verification Reminder */}
-                {!profile.isVerified && !existingApp && (
+                {!isAdmin && !profile.isVerified && !existingApp && (
                   <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="text-xs sm:text-sm font-medium space-y-0.5">
                       <p className="font-bold">ID verification required before approval</p>
@@ -409,7 +455,7 @@ export default function BecomeAGuidePage() {
                 )}
 
                 {/* Existing Application Status Card */}
-                {existingApp && !showForm && (
+                {!isAdmin && existingApp && !showForm && (
                   <div className="space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate/10 pb-4">
                       <div>

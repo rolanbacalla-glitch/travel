@@ -289,13 +289,16 @@ export default function CrewPage() {
               Travel Kin Crews · Philippines &amp; Southeast Asia
             </p>
             <h1
-              className="text-4xl sm:text-6xl lg:text-[4rem] font-extrabold text-white leading-[1.06] tracking-tight mb-6"
+              className="text-[34px] sm:text-5xl lg:text-[58px] font-bold text-white leading-[1.2] tracking-tight mb-6 drop-shadow-sm"
               style={{ textWrap: "balance" }}
             >
               Travel solo, with a{" "}
-              <span className="text-lagoon-light">verified crew</span> when it counts.
+              <span className="font-script font-normal tracking-normal text-lagoon-light inline-block text-[1.32em] leading-[0.95] align-baseline px-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                verified crew
+              </span>{" "}
+              when it counts.
             </h1>
-            <p className="text-base sm:text-xl text-white/85 max-w-2xl leading-relaxed mb-10">
+            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl leading-relaxed mb-10">
               Skip crowded tour buses and unverified messages. Meet other solo travellers and
               trusted local hosts in small groups that travel the same route, share real costs,
               and verify their ID before meeting.

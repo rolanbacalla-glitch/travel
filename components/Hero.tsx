@@ -280,22 +280,24 @@ export function Hero() {
 
       {/* 4. Hero Content */}
       <div className="relative z-20 w-full max-w-7xl mx-auto px-6 pt-28 pb-32">
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-5xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
           >
-            <p className="text-white/90 text-xs sm:text-sm font-semibold tracking-wide mb-6">
+            <p className="text-white/90 text-xs sm:text-sm font-semibold tracking-wide mb-5">
               12,000+ ID-Verified Solo Travellers · Safety-First Community
             </p>
 
-            <h1 className="text-5xl md:text-8xl font-extrabold text-white mb-6 leading-[1.08] tracking-tight drop-shadow-sm [text-wrap:balance]">
-              Explore solo with confidence, <br />
-              <span className="text-lagoon-light">travel with your crew.</span>
+            <h1 className="text-[34px] sm:text-5xl lg:text-[60px] font-bold text-white mb-6 leading-[1.12] tracking-tight drop-shadow-sm [text-wrap:balance]">
+              Explore solo with confidence,
+              <span className="block font-script font-normal tracking-normal text-lagoon-light text-[46px] sm:text-[64px] lg:text-[82px] leading-[1.12] mt-1.5 sm:mt-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                travel with your crew.
+              </span>
             </h1>
 
-            <p className="text-lg md:text-2xl text-white/90 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+            <p className="text-base sm:text-lg md:text-xl text-white/90 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
               Travel on your own schedule, and join a small group when you want company.
               Meet verified travellers on the same dates, connect with trusted local hosts,
               and get 24/7 safety support.

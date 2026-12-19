@@ -142,14 +142,14 @@ export default function GuidesPage() {
               Solo Expedition 2026
             </span>
 
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight drop-shadow-sm">
-              Solo Travel <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
+            <h1 className="text-[40px] sm:text-5xl lg:text-[64px] font-bold text-white mb-6 leading-[1.1] tracking-tight drop-shadow-sm [text-wrap:balance]">
+              Solo Travel
+              <span className="block font-script font-normal tracking-normal text-lagoon-light text-[56px] sm:text-[76px] lg:text-[94px] leading-[1.08] mt-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
                 Essentials.
               </span>
             </h1>
 
-            <p className="text-lg sm:text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
+            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
               Simple, practical advice for travelling the Philippines on your own — what to pack, where to go, and how to stay safe.
             </p>
 

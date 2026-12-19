@@ -134,13 +134,13 @@ export default function SafetyCommitmentPage() {
               Global Safety Network Active
             </span>
 
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight drop-shadow-sm">
-              <span className="md:whitespace-nowrap">Your Safety is Our</span> <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient md:whitespace-nowrap">
+            <h1 className="text-[36px] sm:text-5xl lg:text-[62px] font-bold text-white mb-6 leading-[1.12] tracking-tight drop-shadow-sm [text-wrap:balance]">
+              <span className="md:whitespace-nowrap">Your Safety is Our</span>
+              <span className="block font-script font-normal tracking-normal text-lagoon-light text-[50px] sm:text-[68px] lg:text-[86px] leading-[1.1] mt-1.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] md:whitespace-nowrap">
                 Top Priority.
               </span>
             </h1>
-            <p className="text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
               We designed clear, simple safety tools for solo travellers — so you can explore freely and always know who you are meeting.
             </p>
             <div className="flex flex-wrap gap-6 justify-center">

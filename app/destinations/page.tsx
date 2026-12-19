@@ -261,10 +261,10 @@ export default function DestinationsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-6xl md:text-9xl font-bold text-white mb-8 leading-[1.15] tracking-tighter"
+              className="text-[42px] sm:text-5xl lg:text-[64px] font-bold text-white mb-6 leading-[1.1] tracking-tight drop-shadow-sm [text-wrap:balance]"
             >
-              Find your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
+              Find your
+              <span className="block font-script font-normal tracking-normal text-lagoon-light text-[60px] sm:text-[78px] lg:text-[96px] leading-[1.08] mt-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
                 paradise.
               </span>
             </motion.h1>
@@ -273,7 +273,7 @@ export default function DestinationsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-12 leading-relaxed font-medium"
+              className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
             >
               Explore {activeDestinations.length} destinations across the Philippines — selected for solo safety, easy transport, and friendly local hosts.
             </motion.p>

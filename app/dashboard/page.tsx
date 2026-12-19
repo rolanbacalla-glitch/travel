@@ -48,7 +48,7 @@ type ExploreSubTab = "crew" | "pulse";
 type PlansSubTab = "schedule" | "budget";
 
 export default function DashboardPage() {
-  const { user } = useAuthContext();
+  const { user, isAdmin: authIsAdmin } = useAuthContext();
   const isGuestAccount = !user;
 
   // For guests exploring the demo, allow switching between Guest, Member, ID Verified, and Local Guide
@@ -58,12 +58,15 @@ export default function DashboardPage() {
   const [plansSubTab, setPlansSubTab] = useState<PlansSubTab>("schedule");
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const profile = useProfileStore();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [firestoreIsAdmin, setFirestoreIsAdmin] = useState(false);
 
+  const isAdmin = authIsAdmin || firestoreIsAdmin;
   const store = useMessagesStore();
 
   const effectiveTier: UserTier = isGuestAccount
     ? previewTier
+    : isAdmin
+    ? "admin"
     : profile.isLocalGuide
     ? "host"
     : profile.isVerified
@@ -103,7 +106,13 @@ export default function DashboardPage() {
           username: authUser.email?.split("@")[0] || "",
         });
 
-        let adminFlag = isBootstrappedAdminEmail(authUser.email);
+        const bootstrappedAdmin = isBootstrappedAdminEmail(authUser.email);
+        let adminFlag = bootstrappedAdmin;
+        if (bootstrappedAdmin) {
+          setFirestoreIsAdmin(true);
+          useProfileStore.getState().updateProfile({ isVerified: true, isLocalGuide: true });
+          useMessagesStore.getState().setVerified(true);
+        }
         if (db) {
           try {
             const userDoc = await getDoc(doc(db, "users", authUser.uid));
@@ -113,17 +122,17 @@ export default function DashboardPage() {
                 adminFlag = true;
               }
               useProfileStore.getState().updateProfile({
-                isLocalGuide: userData?.isLocalGuide === true,
-                ...(userData?.isVerified === true ? { isVerified: true } : {}),
+                isLocalGuide: bootstrappedAdmin || userData?.isLocalGuide === true,
+                ...(bootstrappedAdmin || userData?.isVerified === true ? { isVerified: true } : {}),
               });
             }
           } catch (e) {
             console.error("Failed to check user role status", e);
           }
         }
-        setIsAdmin(adminFlag);
+        setFirestoreIsAdmin(adminFlag);
       } else {
-        setIsAdmin(false);
+        setFirestoreIsAdmin(false);
       }
     });
 
@@ -181,8 +190,11 @@ export default function DashboardPage() {
       {/* ── Desktop Sidebar ── */}
       <aside className="hidden md:flex w-64 bg-white border-r border-slate/10 flex-col p-6 space-y-8 fixed h-screen overflow-y-auto">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-slate tracking-tight whitespace-nowrap shrink-0">
-            Travel <span className="text-sunset">Kin</span>
+          <Link href="/" className="text-xl font-bold text-slate tracking-tight whitespace-nowrap shrink-0 inline-flex items-baseline leading-none">
+            <span>Travel</span>
+            <span className="font-script font-normal tracking-normal text-sunset text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+              Kin
+            </span>
           </Link>
         </div>
 
@@ -217,20 +229,20 @@ export default function DashboardPage() {
         <div className="pt-6 border-t border-slate/10 space-y-1.5">
           {isAdmin && (
             <Link
-              href="/admin/destinations"
-              className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate hover:bg-slate/5 transition-all"
+              href="/admin"
+              className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate bg-slate/5 hover:bg-slate/10 transition-all"
             >
-              <SlidersHorizontal className="w-5 h-5 text-slate/70" strokeWidth={1.75} />
+              <ShieldCheck className="w-5 h-5 text-sunset" strokeWidth={1.75} />
               <span className="text-sm tracking-tight">Admin Portal</span>
             </Link>
           )}
           <Link
-            href="/become-a-guide"
+            href={isAdmin ? "/admin/guides" : "/become-a-guide"}
             className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all"
           >
             <MapPin className="w-5 h-5 text-slate/65" strokeWidth={1.75} />
             <span className="text-sm tracking-tight">
-              {profile.isLocalGuide ? "Local Guide Hub" : "Become a Guide"}
+              {isAdmin ? "Guide Reviews" : profile.isLocalGuide ? "Local Guide Hub" : "Become a Guide"}
             </span>
           </Link>
           <SidebarItem
@@ -368,14 +380,18 @@ export default function DashboardPage() {
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border",
-                    effectiveTier === "verified" || effectiveTier === "host"
+                    effectiveTier === "admin"
+                      ? "bg-slate text-white border-slate"
+                      : effectiveTier === "verified" || effectiveTier === "host"
                       ? "bg-green-50 text-green-700 border-green-200"
                       : effectiveTier === "member"
                       ? "bg-amber-50 text-amber-800 border-amber-200"
                       : "bg-slate/5 text-slate/70 border-slate/10"
                   )}
                 >
-                  {(effectiveTier === "verified" || effectiveTier === "host") && <ShieldCheck className="w-3.5 h-3.5" />}
+                  {(effectiveTier === "admin" || effectiveTier === "verified" || effectiveTier === "host") && (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  )}
                   {tierInfo.label}
                 </span>
               </div>
@@ -453,6 +469,16 @@ export default function DashboardPage() {
                         {tierInfo.label}
                       </p>
                     </div>
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setIsAccountMenuOpen(false)}
+                        className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-bold text-slate hover:bg-slate/5 transition-colors"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-sunset" strokeWidth={1.75} />
+                        Admin Portal
+                      </Link>
+                    )}
                     <button
                       onClick={() => handleTabChange("memories")}
                       className={cn(

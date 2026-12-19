@@ -1,4 +1,4 @@
-export type UserTier = "guest" | "member" | "verified" | "host";
+export type UserTier = "guest" | "member" | "verified" | "host" | "admin";
 
 export interface TierPermissions {
   tier: UserTier;
@@ -19,9 +19,33 @@ export interface TierPermissions {
   canUploadMemories: boolean;
   // Approved Local Guide capability
   canHostTrips: boolean;
+  // Creator / Admin unrestricted capability
+  isAdmin: boolean;
 }
 
 export function getTierPermissions(tier: UserTier): TierPermissions {
+  if (tier === "admin") {
+    return {
+      tier: "admin",
+      label: "Creator · Admin",
+      shortLabel: "Admin",
+      verificationLevel: "id_liveness",
+      canViewTrustPassport: true,
+      canBookmark: true,
+      canUpvote: true,
+      canPostUpdate: true,
+      canEditProfile: true,
+      canMessage: true,
+      canEditItinerary: true,
+      canJoinTripSplits: true,
+      canShareExactLocation: true,
+      canTriggerSOS: true,
+      canUploadMemories: true,
+      canHostTrips: true,
+      isAdmin: true,
+    };
+  }
+
   if (tier === "host") {
     return {
       tier: "host",
@@ -40,6 +64,7 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
       canTriggerSOS: true,
       canUploadMemories: true,
       canHostTrips: true,
+      isAdmin: false,
     };
   }
 
@@ -61,6 +86,7 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
       canTriggerSOS: true,
       canUploadMemories: true,
       canHostTrips: false,
+      isAdmin: false,
     };
   }
 
@@ -83,6 +109,7 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
       canTriggerSOS: false,
       canUploadMemories: false,
       canHostTrips: false,
+      isAdmin: false,
     };
   }
 
@@ -103,5 +130,6 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
     canTriggerSOS: false,
     canUploadMemories: false,
     canHostTrips: false,
+    isAdmin: false,
   };
 }

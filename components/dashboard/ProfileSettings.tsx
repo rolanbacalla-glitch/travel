@@ -92,7 +92,8 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
     }
   };
 
-  const isIdentityChanged = perms.canEditProfile && (name !== profile.name || avatar !== profile.avatar);
+  const isAdminTier = tier === "admin";
+  const isIdentityChanged = !isAdminTier && perms.canEditProfile && (name !== profile.name || avatar !== profile.avatar);
 
   useEffect(() => {
     setName(profile.name);
@@ -138,7 +139,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
       return;
     }
 
-    const identityModified = name !== profile.name || avatar !== profile.avatar;
+    const identityModified = !isAdminTier && (name !== profile.name || avatar !== profile.avatar);
 
     profile.updateProfile({
       name,
@@ -148,7 +149,8 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
       styles,
       vibes,
       destinations,
-      isVerified: identityModified ? false : profile.isVerified
+      isVerified: isAdminTier ? true : identityModified ? false : profile.isVerified,
+      ...(isAdminTier ? { isLocalGuide: true } : {}),
     });
 
     if (identityModified) {
@@ -174,7 +176,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const isVerifiedAccount = tier === "verified";
+  const isVerifiedAccount = tier === "verified" || tier === "host" || tier === "admin";
 
   return (
     <div className="space-y-10 max-w-4xl mx-auto pb-24 relative">
@@ -285,7 +287,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 <h3 className="text-lg font-bold text-slate">
                   {tier === "guest" ? "Guest Preview" : (name || "Traveller")}
                 </h3>
-                {(isVerifiedAccount || tier === "host") && <ShieldCheck className="w-4 h-4 text-green-600" strokeWidth={2} />}
+                {isVerifiedAccount && <ShieldCheck className="w-4 h-4 text-green-600" strokeWidth={2} />}
               </div>
               <p className="text-xs font-medium text-slate/60 mt-0.5">
                 {tier === "guest"
@@ -345,7 +347,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
           </div>
 
           {/* Account Tier & Verification Card */}
-          {isVerifiedAccount || tier === "host" ? (
+          {isVerifiedAccount ? (
             <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-green-50 text-green-700 rounded-xl">
@@ -353,10 +355,14 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate">
-                    {tier === "host" ? "Local Guide" : "ID Verified"}
+                    {isAdminTier ? "Creator · Admin" : tier === "host" ? "Local Guide" : "ID Verified"}
                   </h4>
                   <p className="text-xs text-green-700 font-semibold">
-                    {tier === "host" ? "ID Confirmed · Approved Host" : "ID Confirmed · Full Access"}
+                    {isAdminTier
+                      ? "Unrestricted Creator & Admin Access"
+                      : tier === "host"
+                      ? "ID Confirmed · Approved Host"
+                      : "ID Confirmed · Full Access"}
                   </p>
                 </div>
               </div>
@@ -366,6 +372,14 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Share exact 2-hour meet-up location</li>
                 <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Live emergency SOS alerts</li>
               </ul>
+              {isAdminTier && (
+                <Link
+                  href="/admin"
+                  className="block w-full py-2.5 bg-slate hover:bg-slate/90 text-white font-bold rounded-xl text-xs transition-all text-center mt-2"
+                >
+                  Open Admin Portal
+                </Link>
+              )}
             </div>
           ) : (
             <div className="bg-white border border-amber-500/30 rounded-2xl p-6 shadow-sm space-y-3">
@@ -396,15 +410,21 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
           <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
             <h4 className="text-sm font-bold text-slate">Local Guide Programme</h4>
             <p className="text-xs text-slate/65 leading-relaxed font-medium">
-              {profile.isLocalGuide
+              {isAdminTier
+                ? "You have full Local Guide hosting and reviewer rights as Creator & Admin."
+                : profile.isLocalGuide
                 ? "You are approved to host small-group meetups and local trips."
                 : "Know a destination well? Apply to host small-group meetups or licensed local tours."}
             </p>
             <Link
-              href="/become-a-guide"
+              href={isAdminTier ? "/admin/guides" : "/become-a-guide"}
               className="block w-full py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
             >
-              {profile.isLocalGuide ? "Manage Guide Profile" : "Become a Local Guide"}
+              {isAdminTier
+                ? "Open Guide Review Queue"
+                : profile.isLocalGuide
+                ? "Manage Guide Profile"
+                : "Become a Local Guide"}
             </Link>
           </div>
         </div>

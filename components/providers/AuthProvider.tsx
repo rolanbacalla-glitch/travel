@@ -12,8 +12,10 @@ import {
   sendPasswordResetEmail,
   signOut,
 } from "firebase/auth";
-import { auth, googleProvider, appleProvider, isBootstrappedAdminEmail } from "@/lib/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { auth, db, googleProvider, appleProvider, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { useProfileStore } from "@/lib/stores/useProfile";
+import { useMessagesStore } from "@/lib/stores/useMessages";
 
 interface AuthContextType {
   user: User | null;
@@ -81,14 +83,36 @@ function clearLocalAuthArtifacts() {
 function syncProfileStore(firebaseUser: User) {
   const providerPhoto = firebaseUser.providerData?.find((p) => p?.photoURL)?.photoURL;
   const providerName = firebaseUser.providerData?.find((p) => p?.displayName)?.displayName;
+  const bootstrappedAdmin = isBootstrappedAdminEmail(firebaseUser.email);
+
   useProfileStore.getState().updateProfile({
     name: firebaseUser.displayName || providerName || firebaseUser.email?.split("@")[0] || "Traveller",
-    avatar:
-      firebaseUser.photoURL ||
-      providerPhoto ||
-      `https://api.dicebear.com/7.x/notionists/png?seed=${firebaseUser.uid}`,
-    username: firebaseUser.email?.split("@")[0] || "wanderer",
+    avatar: firebaseUser.photoURL || providerPhoto || "",
+    username: firebaseUser.email?.split("@")[0] || "",
+    ...(bootstrappedAdmin ? { isVerified: true, isLocalGuide: true } : {}),
   });
+
+  if (bootstrappedAdmin) {
+    useMessagesStore.getState().setVerified(true);
+
+    if (db) {
+      setDoc(
+        doc(db, "users", firebaseUser.uid),
+        {
+          displayName: firebaseUser.displayName || providerName || "Rolan Bacalla",
+          email: firebaseUser.email || "",
+          photoURL: firebaseUser.photoURL || providerPhoto || "",
+          role: "admin",
+          status: "active",
+          isVerified: true,
+          isLocalGuide: true,
+        },
+        { merge: true }
+      ).catch((err) => {
+        console.warn("Admin Firestore profile sync skipped:", err);
+      });
+    }
+  }
 }
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {

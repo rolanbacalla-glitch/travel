@@ -14,7 +14,7 @@ interface MobileMenuProps {
 }
 
 export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
-  const { user } = useAuthContext();
+  const { user, isAdmin } = useAuthContext();
   const profile = useProfileStore();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -38,8 +38,11 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
       className="fixed inset-0 z-[100] bg-slate text-white flex flex-col overscroll-contain"
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-        <span className="text-2xl font-bold">
-          Travel <span className="text-lagoon-light">Kin</span>
+        <span className="text-2xl font-bold tracking-tight whitespace-nowrap inline-flex items-baseline leading-none">
+          <span>Travel</span>
+          <span className="font-script font-normal tracking-normal text-lagoon-light text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+            Kin
+          </span>
         </span>
         <button
           aria-label="Close navigation menu"
@@ -95,6 +98,15 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
               )}
               <span>My Profile</span>
             </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                onClick={onClose}
+                className="w-full py-4 border border-lagoon-light/40 bg-white/10 rounded-xl text-white font-semibold hover:bg-white/15 transition-colors duration-200 focus-ring-white text-center"
+              >
+                Admin Portal
+              </Link>
+            )}
             <Link
               href="/dashboard"
               onClick={onClose}

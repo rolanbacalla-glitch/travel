@@ -16,7 +16,10 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        (request.auth.token.email_verified == true &&
+        ('email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         'email' in request.auth.token &&
+         request.auth.token.email is string &&
          request.auth.token.email.lower() == "rolan.bacalla@gmail.com") ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin")
@@ -105,42 +108,42 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Default deny for anything unmatched
+    // Default deny for anything unmatched (except creator/admin)
     match /{document=**} {
-      allow read, write: if false;
+      allow read, write: if isAdmin();
     }
 
-    // Destinations: Publicly readable, only admins can write
+    // Destinations: Publicly readable, unrestricted writes for admins
     match /destinations/{docId} {
       allow read: if true;
-      allow write: if isValidId(docId) && isAdmin();
+      allow write: if isAdmin();
     }
 
-    // Users: PII-isolated — owner or admin read, admin-only list, protected role/verification/guide flags
+    // Users: PII-isolated — owner or admin read, admin full control, protected role/verification/guide flags for regular users
     match /users/{userId} {
-      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow get: if isAdmin() || (isValidId(userId) && isOwner(userId));
       allow list: if isAdmin();
-      allow delete: if isValidId(userId) && isAdmin();
+      allow delete: if isAdmin();
 
-      allow create: if isValidId(userId) && (
-        isAdmin() || (
-          isOwner(userId)
-          && !request.resource.data.keys().hasAny(['role', 'isVerified', 'status', 'isLocalGuide'])
-        )
+      allow create: if isAdmin() || (
+        isValidId(userId)
+        && isOwner(userId)
+        && !request.resource.data.keys().hasAny(['role', 'isVerified', 'status', 'isLocalGuide'])
       );
 
-      allow update: if isValidId(userId) && (
-        isAdmin() || (
-          isOwner(userId)
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isVerified', 'status', 'isLocalGuide'])
-        )
+      allow update: if isAdmin() || (
+        isValidId(userId)
+        && isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isVerified', 'status', 'isLocalGuide'])
       );
     }
 
-    // Local Guide Applications: owner-scoped PII, strict validation, admin review queue
+    // Local Guide Applications: unrestricted for admin, strict owner-scoped validation for applicants
     match /guide_applications/{applicationId} {
-      allow get: if isValidId(applicationId) && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
-      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow read, write: if isAdmin();
+
+      allow get: if isValidId(applicationId) && isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
 
       allow create: if isValidId(applicationId)
         && isSignedIn()
@@ -157,44 +160,38 @@ service cloud.firestore {
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
-        && (
-          isAdmin() || (
-            isSignedIn()
-            && resource.data.userId == request.auth.uid
-            && resource.data.status == 'needs_changes'
-            && request.resource.data.status == 'pending'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'applicantName',
-              'destination',
-              'timeInDestination',
-              'bio',
-              'languages',
-              'experienceType',
-              'hasPermitsOrInsurance',
-              'licenseNote',
-              'introVideoUrl',
-              'codeOfConductAccepted',
-              'sampleMeetupTitle',
-              'sampleMeetingPoint',
-              'sampleGroupCap',
-              'sampleDuration',
-              'sampleCostLabel',
-              'sampleSafetyNote',
-              'status',
-              'updatedAt'
-            ])
-          )
-        );
+        && isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'needs_changes'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'applicantName',
+          'destination',
+          'timeInDestination',
+          'bio',
+          'languages',
+          'experienceType',
+          'hasPermitsOrInsurance',
+          'licenseNote',
+          'introVideoUrl',
+          'codeOfConductAccepted',
+          'sampleMeetupTitle',
+          'sampleMeetingPoint',
+          'sampleGroupCap',
+          'sampleDuration',
+          'sampleCostLabel',
+          'sampleSafetyNote',
+          'status',
+          'updatedAt'
+        ]);
 
-      allow delete: if isValidId(applicationId) && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
+      allow delete: if isValidId(applicationId) && isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // Analytics events: strictly validated append-only creates, admin-only reads, no client edits or deletes
+    // Analytics events: strictly validated append-only creates for visitors, full access for admin
     match /analytics_events/{eventId} {
-      allow create: if isValidId(eventId) && isValidAnalyticsEvent(request.resource.data);
-      allow get: if isValidId(eventId) && isAdmin();
-      allow list: if isAdmin();
-      allow update, delete: if false;
+      allow create: if isAdmin() || (isValidId(eventId) && isValidAnalyticsEvent(request.resource.data));
+      allow read, update, delete: if isAdmin();
     }
   }
 }

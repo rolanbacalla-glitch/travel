@@ -21,6 +21,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMessagesStore } from "@/lib/stores/useMessages";
 import { useProfileStore } from "@/lib/stores/useProfile";
+import { useAuthContext } from "@/components/providers/AuthProvider";
 import { trackEvent } from "@/lib/analytics";
 
 type VerifyStep =
@@ -48,6 +49,8 @@ const PROCESSING_STAGES = [
 
 export default function VerificationPage() {
   const store = useMessagesStore();
+  const { user, isAdmin } = useAuthContext();
+  const [adminPreviewFlow, setAdminPreviewFlow] = useState(false);
 
   const [step, setStep] = useState<VerifyStep>("intro");
   const [hasBiometricConsent, setHasBiometricConsent] = useState(false);
@@ -256,6 +259,45 @@ export default function VerificationPage() {
           </div>
         )}
 
+        {isAdmin && !adminPreviewFlow ? (
+          <div className="bg-white rounded-2xl p-7 sm:p-9 shadow-xl border border-slate/10 text-center space-y-6">
+            <div className="w-16 h-16 bg-slate text-white rounded-2xl flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-8 h-8" strokeWidth={1.75} />
+            </div>
+            <div className="space-y-2">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-slate text-white text-[11px] font-bold uppercase tracking-wider">
+                Creator · Admin
+              </span>
+              <h1 className="text-2xl sm:text-3xl text-slate font-bold">
+                Full Access Active — No ID Check Needed
+              </h1>
+              <p className="text-slate/70 text-sm font-medium max-w-md mx-auto">
+                Signed in as <strong className="text-slate">{user?.email}</strong>. Your creator account automatically has unrestricted access across the entire platform.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <Link
+                href="/admin"
+                className="flex-1 py-3.5 px-5 bg-slate text-white font-bold text-sm rounded-xl hover:bg-slate/90 transition-colors"
+              >
+                Open Admin Portal
+              </Link>
+              <Link
+                href="/dashboard"
+                className="flex-1 py-3.5 px-5 bg-sunset text-white font-bold text-sm rounded-xl hover:bg-sunset-dark transition-colors"
+              >
+                Go to Dashboard
+              </Link>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAdminPreviewFlow(true)}
+              className="text-xs font-semibold text-slate/60 hover:text-slate underline underline-offset-2"
+            >
+              Preview Member Verification Flow
+            </button>
+          </div>
+        ) : (
         <AnimatePresence mode="wait">
           {/* INTRO & UK GDPR BIOMETRIC CONSENT */}
           {step === "intro" && (
@@ -828,6 +870,7 @@ export default function VerificationPage() {
             </motion.div>
           )}
         </AnimatePresence>
+        )}
 
         {/* UK Compliance Footer */}
         <p className="text-center text-[11px] font-medium text-slate/55 px-4">

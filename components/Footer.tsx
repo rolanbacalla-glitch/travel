@@ -21,9 +21,12 @@ export function Footer() {
           <div className="col-span-1 md:col-span-2">
             <Link
               href="/"
-              className="text-4xl font-bold text-white mb-8 block"
+              className="text-4xl font-bold tracking-tight text-white mb-8 inline-flex items-baseline leading-none whitespace-nowrap"
             >
-              Travel <span className="text-lagoon-light">Kin</span>
+              <span>Travel</span>
+              <span className="font-script font-normal tracking-normal text-lagoon-light text-[1.42em] leading-[0.8] ml-1.5 pr-1">
+                Kin
+              </span>
             </Link>
             <p className="text-white/75 text-base max-w-sm mb-8 leading-relaxed">
               A safety-first community for solo travellers in the Philippines and Southeast Asia. Join 12,000+ verified members.

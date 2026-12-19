@@ -19,7 +19,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuthContext } from "@/components/providers/AuthProvider";
-import { logFirebaseEvent } from "@/lib/firebase";
+import { logFirebaseEvent, isBootstrappedAdminEmail } from "@/lib/firebase";
 
 type AuthMode = "signin" | "signup" | "forgot" | "verify-email";
 
@@ -310,7 +310,7 @@ function LoginFormContent() {
     if (loading || !user || isSubmitting || isGoogleLoading) return;
 
     const usesPassword = user.providerData?.some((p) => p?.providerId === "password");
-    if (usesPassword && !emailVerified) {
+    if (usesPassword && !emailVerified && !isBootstrappedAdminEmail(user.email)) {
       setMode("verify-email");
       return;
     }
@@ -399,7 +399,7 @@ function LoginFormContent() {
         logFirebaseEvent("login_success", { method: "email" });
 
         const usesPassword = signedInUser.providerData?.some((p) => p?.providerId === "password");
-        if (usesPassword && !signedInUser.emailVerified) {
+        if (usesPassword && !signedInUser.emailVerified && !isBootstrappedAdminEmail(signedInUser.email)) {
           setEmail(signedInUser.email || trimmedEmail);
           setMode("verify-email");
           setNotice("Please verify your email address before continuing into Travel Kin.");

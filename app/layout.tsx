@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Roboto } from "next/font/google";
+import { Plus_Jakarta_Sans, Roboto, Allura } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 
@@ -13,6 +13,13 @@ const roboto = Roboto({
   subsets: ["latin"],
   weight: ["500"],
   variable: "--font-roboto",
+  display: "swap",
+});
+
+const allura = Allura({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-allura",
   display: "swap",
 });
 
@@ -56,7 +63,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Travel Kin" />
       </head>
       <body
-        className={`${plusJakartaSans.variable} ${roboto.variable} font-sans antialiased`}
+        className={`${plusJakartaSans.variable} ${roboto.variable} ${allura.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <AuthProvider>

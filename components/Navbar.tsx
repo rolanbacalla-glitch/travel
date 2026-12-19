@@ -15,7 +15,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ isScrolled, navLinks, onOpenMobileMenu }: NavbarProps) {
-  const { user } = useAuthContext();
+  const { user, isAdmin } = useAuthContext();
   const profile = useProfileStore();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -41,10 +41,13 @@ export function Navbar({ isScrolled, navLinks, onOpenMobileMenu }: NavbarProps) 
         {/* Logo */}
         <Link
           href="/"
-          className="text-2xl font-bold text-white drop-shadow-md focus-ring rounded-sm"
+          className="text-2xl font-bold tracking-tight text-white drop-shadow-md focus-ring rounded-sm whitespace-nowrap inline-flex items-baseline leading-none"
           aria-label="Travel Kin — home"
         >
-          Travel <span className="text-lagoon-light">Kin</span>
+          <span>Travel</span>
+          <span className="font-script font-normal tracking-normal text-lagoon-light text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+            Kin
+          </span>
         </Link>
 
         {/* Desktop nav */}
@@ -91,6 +94,14 @@ export function Navbar({ isScrolled, navLinks, onOpenMobileMenu }: NavbarProps) 
                 )}
                 <span className="text-xs font-semibold text-white/95 tracking-wide">My Profile</span>
               </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="px-4 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold uppercase tracking-wider rounded-full border border-white/20 backdrop-blur-md transition-all focus-ring whitespace-nowrap"
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 href="/dashboard"
                 className="px-5 py-2 bg-sunset text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg hover:bg-sunset-dark transition-all duration-200 focus-ring active:scale-95 cursor-pointer"
