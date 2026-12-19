@@ -408,11 +408,11 @@ export default function DashboardPage() {
               <span className="px-3 py-1 text-slate font-bold tabular-nums">8 Travellers</span>
             </div>
 
-            <div className="relative">
+            <div className="relative flex-1 min-w-[160px] sm:flex-initial">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate/60" />
               <input
                 placeholder="Search travellers or places..."
-                className="py-2 pl-10 pr-4 w-52 md:w-60 bg-[#F8F9FA] border border-slate/10 rounded-full text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate/15 transition-all"
+                className="py-2 pl-10 pr-4 w-full sm:w-60 bg-[#F8F9FA] border border-slate/10 rounded-full text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate/15 transition-all"
               />
             </div>
 
@@ -681,7 +681,7 @@ export default function DashboardPage() {
       </main>
 
       {/* ── Mobile Navigation ── */}
-      <nav aria-label="Mobile navigation" className="md:hidden sticky bottom-0 left-0 right-0 h-20 bg-white border-t border-slate/10 flex items-center justify-around px-4 z-30">
+      <nav aria-label="Mobile navigation" className="md:hidden sticky bottom-0 left-0 right-0 min-h-[4.5rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-white border-t border-slate/10 flex items-center justify-around px-2 sm:px-4 z-30">
         <MobileNavItem active={activeTab === "explore"} onClick={() => handleTabChange("explore", exploreSubTab)} icon={Compass} label="Explore" />
         <MobileNavItem active={activeTab === "plans"} onClick={() => handleTabChange("plans")} icon={Calendar} label="Day Plan" />
         <MobileNavItem active={activeTab === "messages"} onClick={() => handleTabChange("messages")} icon={MessageSquare} label="Messages" badge={totalUnread} />

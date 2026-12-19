@@ -9,8 +9,8 @@ import { features } from "@/lib/data";
 
 export function FeaturesSection() {
   return (
-    <section id="safety" className="py-32 px-6 bg-slate text-white overflow-hidden scroll-mt-24">
-      <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+    <section id="safety" className="py-20 md:py-32 px-6 bg-slate text-white overflow-hidden scroll-mt-24">
+      <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-14 md:gap-20 items-center">
         <div className="relative">
           <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl z-10">
             <Image
@@ -22,7 +22,7 @@ export function FeaturesSection() {
             />
           </div>
           {/* Floating safety badge */}
-          <div className="absolute -bottom-6 -right-4 sm:-right-6 glass p-6 rounded-2xl shadow-[0_24px_48px_-16px_rgba(30,45,53,0.3)] z-20 max-w-[250px] border-white/50 animate-float">
+          <div className="absolute -bottom-4 right-3 sm:-bottom-6 sm:-right-6 glass p-4 sm:p-6 rounded-2xl shadow-[0_24px_48px_-16px_rgba(30,45,53,0.3)] z-20 max-w-[220px] sm:max-w-[250px] border-white/50 animate-float">
             <div className="flex items-center gap-3.5 mb-3">
               <div className="relative">
                 <div className="w-11 h-11 rounded-full bg-ocean flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-ocean/30 z-10 relative tabular-nums">
@@ -76,12 +76,12 @@ export function FeaturesSection() {
             ))}
           </div>
 
-          <div className="mt-12 pt-10 border-t border-white/10">
+          <div className="mt-10 md:mt-12 pt-8 md:pt-10 border-t border-white/10">
             <Link
               href="/safety-commitment"
-              className="group flex items-center gap-3 text-sand font-bold text-xl hover:text-white transition-colors duration-200"
+              className="group inline-flex items-center gap-3 text-sand font-bold text-lg sm:text-xl hover:text-white transition-colors duration-200"
             >
-              Read our full Safety Commitment <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
+              Read our full Safety Commitment <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-2 transition-transform" />
             </Link>
           </div>
         </div>

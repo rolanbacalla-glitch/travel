@@ -327,23 +327,23 @@ export default function DestinationDetail() {
           <div className="absolute inset-0 bg-black/20 z-10" />
 
           {/* Hero Utility Bar */}
-          <div className="relative z-20 w-full max-w-7xl mx-auto px-6 flex justify-between items-center gap-4">
+          <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center gap-3">
             <Link
               href="/destinations"
-              className="group inline-flex items-center gap-2.5 px-5 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all whitespace-nowrap shrink-0"
+              className="group inline-flex items-center gap-2 px-3.5 sm:px-5 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              <span className="text-xs font-bold uppercase tracking-widest">
-                Back to Explore
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform shrink-0" />
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest">
+                Back<span className="hidden sm:inline"> to Explore</span>
               </span>
             </Link>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={handleShare}
                 aria-label="Share destination"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all text-xs font-semibold whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all text-xs font-semibold whitespace-nowrap"
               >
                 {shareCopied ? (
                   <>
@@ -422,36 +422,36 @@ export default function DestinationDetail() {
             transition={{ delay: 0.35 }}
             className="relative z-20 border-t border-white/10 bg-white/5 backdrop-blur-xl"
           >
-            <div className="max-w-7xl mx-auto px-6 py-7 grid grid-cols-2 lg:grid-cols-4 gap-6 text-white text-center">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-7 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-white text-center">
               <div>
-                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                <p className="text-[11px] sm:text-xs font-semibold text-white/65 tracking-wide">
                   Ideal Stay
                 </p>
-                <p className="text-base sm:text-lg font-bold text-lagoon-light mt-1 tabular-nums">
+                <p className="text-sm sm:text-base lg:text-lg font-bold text-lagoon-light mt-1 tabular-nums">
                   {guide.idealStay}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                <p className="text-[11px] sm:text-xs font-semibold text-white/65 tracking-wide">
                   Best Months
                 </p>
-                <p className="text-base sm:text-lg font-bold text-lagoon-light mt-1">
+                <p className="text-sm sm:text-base lg:text-lg font-bold text-lagoon-light mt-1">
                   {guide.bestMonths}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                <p className="text-[11px] sm:text-xs font-semibold text-white/65 tracking-wide">
                   Main Entry Hub
                 </p>
-                <p className="text-base sm:text-lg font-bold text-white mt-1">
+                <p className="text-sm sm:text-base lg:text-lg font-bold text-white mt-1 leading-snug">
                   {guide.entryHub}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                <p className="text-[11px] sm:text-xs font-semibold text-white/65 tracking-wide">
                   Pace &amp; Rhythm
                 </p>
-                <p className="text-base sm:text-lg font-bold text-white mt-1">
+                <p className="text-sm sm:text-base lg:text-lg font-bold text-white mt-1 leading-snug">
                   {guide.pace}
                 </p>
               </div>
@@ -460,13 +460,13 @@ export default function DestinationDetail() {
         </section>
 
         {/* ── Main Content Section ── */}
-        <section className="max-w-7xl mx-auto px-6 py-16 md:py-24">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 md:py-24">
           {/* Dual-Mode Switcher + Section Jump Links */}
-          <div className="mb-14 flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate/10">
+          <div className="mb-10 sm:mb-14 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5 pb-6 border-b border-slate/10">
             <div
               role="tablist"
               aria-label="Destination guide sections"
-              className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm w-fit"
+              className="flex sm:inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm w-full sm:w-fit"
             >
               <button
                 type="button"
@@ -474,14 +474,16 @@ export default function DestinationDetail() {
                 aria-selected={viewMode === "guide"}
                 onClick={() => setViewMode("guide")}
                 className={cn(
-                  "px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0",
+                  "flex-1 sm:flex-initial justify-center px-3 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap",
                   viewMode === "guide"
                     ? "bg-slate text-white shadow-sm"
                     : "text-slate/65 hover:text-slate"
                 )}
               >
-                <Compass className="w-4 h-4 text-lagoon-light" />
-                Field Guide &amp; Landmarks
+                <Compass className="w-4 h-4 text-lagoon-light shrink-0" />
+                <span>
+                  Field Guide<span className="hidden sm:inline"> &amp; Landmarks</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -489,14 +491,16 @@ export default function DestinationDetail() {
                 aria-selected={viewMode === "logistics"}
                 onClick={() => setViewMode("logistics")}
                 className={cn(
-                  "px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0",
+                  "flex-1 sm:flex-initial justify-center px-3 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap",
                   viewMode === "logistics"
                     ? "bg-slate text-white shadow-sm"
                     : "text-slate/65 hover:text-slate"
                 )}
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                Getting There &amp; Safety
+                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>
+                  Getting There<span className="hidden sm:inline"> &amp; Safety</span>
+                </span>
               </button>
             </div>
 
@@ -627,9 +631,9 @@ export default function DestinationDetail() {
             </div>
           ) : (
             /* ── Field Guide & Landmarks View ── */
-            <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               {/* Left 8 Columns: Real Destination Guide */}
-              <div className="lg:col-span-8 space-y-20">
+              <div className="lg:col-span-8 space-y-14 sm:space-y-20">
                 {/* 01. Overview */}
                 <div className="space-y-6">
                   <p className="text-sm font-semibold text-ocean">
@@ -707,7 +711,7 @@ export default function DestinationDetail() {
                         </h3>
                       </div>
 
-                      <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-lg w-fit">
+                      <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-lg max-w-full overflow-x-auto scrollbar-hide">
                         {(["all", "Great Solo", "Better with a Crew"] as const).map(
                           (filter) => (
                             <button
@@ -715,7 +719,7 @@ export default function DestinationDetail() {
                               type="button"
                               onClick={() => setActivityFilter(filter)}
                               className={cn(
-                                "px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0",
+                                "px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0",
                                 activityFilter === filter
                                   ? "bg-slate text-white"
                                   : "text-slate/65 hover:text-slate"

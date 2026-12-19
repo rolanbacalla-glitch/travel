@@ -206,9 +206,9 @@ export default function GuidesPage() {
               Tap items as you pack. {completedChecklistCount} of {totalChecklistItems} checked.
             </p>
           </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate/10">
-              <h3 className="text-2xl font-bold text-slate mb-6 flex items-center gap-3"><Shield className="text-sunset w-6 h-6" /> Documents &amp; Admin</h3>
+          <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
+            <div className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate/10">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate mb-5 sm:mb-6 flex items-center gap-3"><Shield className="text-sunset w-5 h-5 sm:w-6 sm:h-6 shrink-0" /> Documents &amp; Admin</h3>
               <ul className="space-y-3">
                 {DOCUMENTS_CHECKLIST.map((item) => {
                   const checked = !!checkedItems[item];
@@ -231,8 +231,8 @@ export default function GuidesPage() {
                 })}
               </ul>
             </div>
-            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate/10">
-              <h3 className="text-2xl font-bold text-slate mb-6 flex items-center gap-3"><Heart className="text-sunset w-6 h-6" /> Health &amp; Safety</h3>
+            <div className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate/10">
+              <h3 className="text-xl sm:text-2xl font-bold text-slate mb-5 sm:mb-6 flex items-center gap-3"><Heart className="text-sunset w-5 h-5 sm:w-6 sm:h-6 shrink-0" /> Health &amp; Safety</h3>
               <ul className="space-y-3">
                 {HEALTH_CHECKLIST.map((item) => {
                   const checked = !!checkedItems[item];
@@ -266,11 +266,11 @@ export default function GuidesPage() {
         <div className="max-w-4xl mx-auto">
           <div className="bg-white rounded-3xl shadow-2xl p-4 md:p-6 flex flex-col md:flex-row gap-4 items-center border border-slate-100">
             <div className="relative flex-1 w-full">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 w-5 h-5" />
+              <Search className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 text-slate-300 w-4 h-4 sm:w-5 sm:h-5" />
               <input
                 type="text"
                 placeholder="Search islands, activities, or vibes..."
-                className="w-full pl-16 pr-6 py-5 bg-slate-50 rounded-2xl border-none focus:ring-2 focus:ring-sunset transition-all text-slate-700 font-medium"
+                className="w-full pl-11 sm:pl-16 pr-4 sm:pr-6 py-3.5 sm:py-5 bg-slate-50 rounded-2xl border-none focus:ring-2 focus:ring-sunset transition-all text-sm sm:text-base text-slate-700 font-medium"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -281,7 +281,7 @@ export default function GuidesPage() {
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
-                  className={`px-6 py-4 rounded-xl font-bold capitalize transition-all whitespace-nowrap text-sm ${activeTab === tab
+                  className={`px-4 sm:px-6 py-2.5 sm:py-4 rounded-xl font-bold capitalize transition-all whitespace-nowrap text-xs sm:text-sm ${activeTab === tab
                     ? "bg-slate text-white shadow-md"
                     : "bg-slate/5 text-slate/70 hover:bg-slate/10 hover:text-slate"
                     }`}
@@ -298,11 +298,11 @@ export default function GuidesPage() {
           DESTINATION CARDS - BENTO GRID STYLE
           ══════════════════════════════════════════════════════════ */}
       < section className="py-20 px-6 max-w-7xl mx-auto" >
-        <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="mb-12 sm:mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <span className="text-sunset font-bold tracking-widest uppercase text-xs mb-4 block">Destination Guides</span>
-            <h2 className="text-5xl md:text-7xl font-bold text-slate mb-6">Explore Our <span className="text-sunset">Top Islands</span>.</h2>
-            <p className="text-slate-mid text-lg md:text-xl font-medium">
+            <h2 className="text-4xl sm:text-5xl md:text-7xl font-bold text-slate mb-4 sm:mb-6 leading-tight">Explore Our <span className="text-sunset">Top Islands</span>.</h2>
+            <p className="text-slate-mid text-base sm:text-lg md:text-xl font-medium">
               We picked these places for solo safety, easy transport, and how friendly it is to meet other travellers.
             </p>
           </div>
@@ -323,45 +323,46 @@ export default function GuidesPage() {
           {filteredDestinations.map((dest, i) => (
             <motion.div
               key={dest.id}
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
+              transition={{ delay: i * 0.08 }}
               className="group cursor-pointer"
             >
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden mb-8 shadow-2xl">
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden mb-6 sm:mb-8 shadow-2xl">
                 <Image
                   src={dest.image}
                   alt={dest.title}
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate/90 via-slate/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
 
                 {/* Floating Tags */}
-                <div className="absolute top-8 left-8 flex gap-2">
+                <div className="absolute top-4 left-4 sm:top-8 sm:left-8 flex flex-wrap gap-2 max-w-[calc(100%-5.5rem)]">
                   {dest.tags.map(tag => (
-                    <span key={tag} className="px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold uppercase tracking-widest border border-white/30">
+                    <span key={tag} className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest border border-white/30">
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <div className="absolute top-8 right-8 w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center text-white">
+                <div className="absolute top-4 right-4 sm:top-8 sm:right-8 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center text-white">
                   <span className="text-xs font-bold leading-none">{dest.safetyScore.split('/')[0]}</span>
-                  <span className="text-xs uppercase font-bold opacity-60 tracking-tighter">Safe</span>
+                  <span className="text-[10px] sm:text-xs uppercase font-bold opacity-75 tracking-tighter">Safe</span>
                 </div>
 
-                <div className="absolute bottom-10 left-10 right-10">
-                  <p className="text-lagoon-light font-bold uppercase tracking-wider text-xs mb-2">{dest.tagline}</p>
-                  <h3 className="text-4xl md:text-5xl font-bold text-white mb-4">{dest.title}</h3>
-                  <div className="flex items-center gap-4 text-white/85">
+                <div className="absolute bottom-5 left-5 right-5 sm:bottom-10 sm:left-10 sm:right-10">
+                  <p className="text-lagoon-light font-bold uppercase tracking-wider text-xs mb-1.5 sm:mb-2">{dest.tagline}</p>
+                  <h3 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4 leading-tight">{dest.title}</h3>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-white/85">
                     <div className="flex items-center gap-1">
                       <Star className="w-4 h-4 fill-lagoon-light text-lagoon-light" />
                       <span className="text-sm font-bold tabular-nums">{dest.rating}</span>
                     </div>
                     <div className="w-1 h-1 rounded-full bg-white/40" />
-                    <span className="text-sm font-medium">Recommended by 2,000+ travellers</span>
+                    <span className="text-xs sm:text-sm font-medium">Recommended by 2,000+ travellers</span>
                   </div>
                 </div>
               </div>
@@ -400,22 +401,22 @@ export default function GuidesPage() {
       {/* ══════════════════════════════════════════════════════════
           QUICK TIPS SECTION - GLASSY TILES
           ══════════════════════════════════════════════════════════ */}
-      < section className="py-32 px-6 bg-slate overflow-hidden relative" >
+      < section className="py-20 sm:py-32 px-6 bg-slate overflow-hidden relative" >
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-lagoon-light/10 blur-[150px] rounded-full -translate-y-1/2 translate-x-1/4" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-ocean/15 blur-[150px] rounded-full translate-y-1/2 -translate-x-1/4" />
 
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center mb-20">
-            <span className="text-lagoon-light font-bold tracking-widest uppercase text-xs mb-6 block">The Essentials</span>
-            <h2 className="text-5xl md:text-8xl font-bold text-white leading-tight">
+          <div className="text-center mb-12 sm:mb-20">
+            <span className="text-lagoon-light font-bold tracking-widest uppercase text-xs mb-4 sm:mb-6 block">The Essentials</span>
+            <h2 className="text-4xl sm:text-5xl md:text-8xl font-bold text-white leading-tight mb-4">
               Pack <span className="text-lagoon-light">Light.</span>
             </h2>
-            <p className="text-white/75 text-lg mb-10 max-w-lg mx-auto">
+            <p className="text-white/75 text-base sm:text-lg mb-8 sm:mb-10 max-w-lg mx-auto">
               Bring only what you really need. These four items help on almost every trip in the Philippines.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {PACKING_ESSENTIALS.map((item, i) => (
               <motion.div
                 key={i}
@@ -423,13 +424,13 @@ export default function GuidesPage() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="p-10 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all group"
+                className="p-6 sm:p-10 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all group"
               >
-                <div className="w-16 h-16 rounded-2xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
-                  <item.icon className="w-8 h-8 text-lagoon-light" />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center mb-6 sm:mb-8 group-hover:scale-110 transition-transform">
+                  <item.icon className="w-7 h-7 sm:w-8 sm:h-8 text-lagoon-light" />
                 </div>
-                <h4 className="text-2xl font-bold text-white mb-4">{item.title}</h4>
-                <p className="text-white/75 leading-relaxed">
+                <h4 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">{item.title}</h4>
+                <p className="text-sm sm:text-base text-white/75 leading-relaxed">
                   {item.desc}
                 </p>
               </motion.div>
@@ -441,14 +442,14 @@ export default function GuidesPage() {
       {/* ══════════════════════════════════════════════════════════
           NEWSLETTER / CTA
           ══════════════════════════════════════════════════════════ */}
-      < section className="py-40 px-6" >
+      < section className="py-20 sm:py-40 px-4 sm:px-6" >
         <div className="max-w-5xl mx-auto relative rounded-3xl overflow-hidden bg-white shadow-2xl">
           <div className="absolute inset-0 bg-gradient-to-br from-sunset/5 to-transparent" />
-          <div className="relative z-10 p-12 md:p-24 text-center">
-            <h2 className="text-5xl md:text-7xl font-bold text-slate mb-8 leading-tight">
+          <div className="relative z-10 p-6 sm:p-12 md:p-24 text-center">
+            <h2 className="text-3xl sm:text-5xl md:text-7xl font-bold text-slate mb-5 sm:mb-8 leading-tight">
               Weekly <span className="text-sunset">Travel Tips</span>.
             </h2>
-            <p className="text-slate-mid text-xl mb-12 max-w-xl mx-auto font-medium">
+            <p className="text-slate-mid text-base sm:text-xl mb-8 sm:mb-12 max-w-xl mx-auto font-medium">
               Get weekly local tips, ferry updates, and honest solo travel advice delivered every Sunday.
             </p>
             <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">

@@ -160,12 +160,12 @@ export default function SafetyCommitmentPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="flex flex-wrap gap-6 justify-center"
+              className="flex flex-col sm:flex-row gap-4 justify-center"
             >
-              <Link href="/destinations" className="px-10 py-5 bg-sunset text-white font-bold rounded-2xl hover:scale-105 transition-transform shadow-xl">
+              <Link href="/destinations" className="w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-sunset text-white font-bold rounded-2xl hover:scale-105 transition-transform shadow-xl text-center">
                 Explore Destinations
               </Link>
-              <Link href="/guides" className="px-10 py-5 bg-white/10 backdrop-blur-md text-white font-bold rounded-2xl border border-white/20 hover:bg-white/20 transition-all">
+              <Link href="/guides" className="w-full sm:w-auto px-8 sm:px-10 py-4 sm:py-5 bg-white/10 backdrop-blur-md text-white font-bold rounded-2xl border border-white/20 hover:bg-white/20 transition-all text-center">
                 Read Safety Guides
               </Link>
             </motion.div>
@@ -179,17 +179,17 @@ export default function SafetyCommitmentPage() {
           transition={{ delay: 0.4 }}
           className="relative z-10 bg-white/5 backdrop-blur-xl border-t border-white/10"
         >
-          <div className="container mx-auto px-6 py-10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-white">
+          <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-8 text-white">
               {[
                 { label: "Required Before Chat", value: "ID Check", status: "Demo Flow" },
                 { label: "Photo GPS Stripped", value: "Auto-Clean", status: "Live" },
                 { label: "Public First Meets", value: "Safe Spots", status: "Starter Data" },
                 { label: "SOS & Trusted Alerts", value: "One-Tap Help", status: "Preview Only" },
               ].map((stat, i) => (
-                <div key={i} className="text-center md:text-left">
-                  <p className="text-lagoon-light text-2xl font-bold mb-1">{stat.value}</p>
-                  <p className="text-white/75 text-xs font-bold uppercase tracking-widest">{stat.label}</p>
+                <div key={i} className="text-center md:text-left min-w-0">
+                  <p className="text-lagoon-light text-lg sm:text-2xl font-bold mb-1 leading-tight">{stat.value}</p>
+                  <p className="text-white/75 text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest leading-snug">{stat.label}</p>
                   <p className={`text-[11px] font-semibold mt-1.5 tracking-wide ${stat.status === "Live" ? "text-emerald-300" : "text-amber-300/90"}`}>
                     Status: {stat.status}
                   </p>
@@ -210,24 +210,24 @@ export default function SafetyCommitmentPage() {
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className="space-y-4">
               {pillars.map((pillar, idx) => (
                 <motion.div
                   key={pillar.title}
                   onClick={() => setActiveTab(idx)}
-                  className={`p-8 rounded-3xl cursor-pointer transition-all duration-300 ${activeTab === idx
-                    ? "bg-white shadow-2xl scale-[1.02] border-l-8 border-sunset"
-                    : "bg-transparent opacity-60 hover:opacity-100"
+                  className={`p-5 sm:p-8 rounded-3xl cursor-pointer transition-all duration-300 ${activeTab === idx
+                    ? "bg-white shadow-2xl scale-[1.01] sm:scale-[1.02] border-l-8 border-sunset"
+                    : "bg-transparent opacity-65 hover:opacity-100"
                     }`}
                 >
-                  <div className="flex items-start gap-6">
-                    <div className={`p-4 rounded-2xl ${pillar.color} text-white shrink-0`}>
-                      <pillar.icon className="w-8 h-8" />
+                  <div className="flex items-start gap-4 sm:gap-6">
+                    <div className={`p-3 sm:p-4 rounded-2xl ${pillar.color} text-white shrink-0`}>
+                      <pillar.icon className="w-6 h-6 sm:w-8 sm:h-8" />
                     </div>
-                    <div>
-                      <h3 className="text-2xl font-bold text-slate mb-2">{pillar.title}</h3>
-                      <p className="text-slate-mid leading-relaxed">
+                    <div className="min-w-0">
+                      <h3 className="text-xl sm:text-2xl font-bold text-slate mb-1.5 sm:mb-2">{pillar.title}</h3>
+                      <p className="text-sm sm:text-base text-slate-mid leading-relaxed">
                         {pillar.desc}
                       </p>
                     </div>
@@ -236,7 +236,7 @@ export default function SafetyCommitmentPage() {
               ))}
             </div>
 
-            <div className="relative aspect-square rounded-2xl overflow-hidden shadow-2xl">
+            <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-2xl">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeTab}
@@ -253,9 +253,9 @@ export default function SafetyCommitmentPage() {
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate/60 to-transparent" />
-                  <div className="absolute bottom-10 left-10 text-white">
-                    <p className="text-sm font-bold uppercase tracking-widest text-lagoon-light mb-2">Our Standard</p>
-                    <h4 className="text-4xl font-bold">{pillars[activeTab].title}</h4>
+                  <div className="absolute bottom-6 left-6 right-6 sm:bottom-10 sm:left-10 sm:right-10 text-white">
+                    <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-lagoon-light mb-2">Our Standard</p>
+                    <h4 className="text-2xl sm:text-4xl font-bold leading-tight">{pillars[activeTab].title}</h4>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -280,9 +280,9 @@ export default function SafetyCommitmentPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.08 }}
                 viewport={{ once: true }}
-                className="group flex flex-col h-full p-8 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-lagoon-light/40 transition-colors duration-300"
+                className="group flex flex-col h-full p-6 sm:p-8 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-lagoon-light/40 transition-colors duration-300"
               >
-                <div className="flex items-start gap-5 mb-5">
+                <div className="flex items-start gap-4 sm:gap-5 mb-5">
                   <div className="w-12 h-12 rounded-xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center shrink-0">
                     <p.icon className="w-6 h-6 text-lagoon-light" strokeWidth={1.75} />
                   </div>
@@ -293,7 +293,7 @@ export default function SafetyCommitmentPage() {
                 <p className="text-white/80 leading-relaxed text-[15px] flex-1">
                   {p.detail}
                 </p>
-                <div className="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+                <div className="mt-7 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-white/60 group-hover:text-lagoon-light transition-colors tracking-wide">
                     Included for every member
                   </span>
@@ -310,11 +310,11 @@ export default function SafetyCommitmentPage() {
       {/* Security Infrastructure */}
       <section className="py-24 bg-sand overflow-hidden">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col lg:flex-row items-center gap-20">
-            <div className="lg:w-1/2">
+          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+            <div className="w-full lg:w-1/2">
               <span className="inline-block px-4 py-2 bg-ocean/10 text-ocean rounded-full text-xs font-bold uppercase tracking-widest mb-6">UK Privacy &amp; Law</span>
-              <h2 className="text-5xl md:text-6xl font-bold text-slate mb-8">We Check Your ID. We Do Not Keep It.</h2>
-              <p className="text-xl text-slate/70 leading-relaxed mb-10">
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold text-slate mb-6 sm:mb-8 leading-tight">We Check Your ID. We Do Not Keep It.</h2>
+              <p className="text-base sm:text-xl text-slate/70 leading-relaxed mb-8 sm:mb-10">
                 Travel Kin Ltd is based in England &amp; Wales and follows UK data protection and online safety laws.
                 We confirm who you are without storing copies of your passport or ID card.
               </p>
@@ -345,34 +345,34 @@ export default function SafetyCommitmentPage() {
                 ))}
               </div>
             </div>
-            <div className="lg:w-1/2 relative">
+            <div className="w-full lg:w-1/2 relative">
               <div className="absolute inset-0 bg-sunset/10 blur-[80px] rounded-full" />
-              <div className="relative p-4 bg-white rounded-2xl shadow-2xl border border-slate/5 overflow-hidden">
+              <div className="relative p-3 sm:p-4 bg-white rounded-2xl shadow-2xl border border-slate/5 overflow-hidden">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="aspect-[4/5] relative rounded-2xl overflow-hidden">
-                    <Image src="/images/bali.png" alt="Secure Bali" fill className="object-cover grayscale-[0.5] opacity-80" />
+                    <Image src="/images/bali.png" alt="Secure Bali" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover grayscale-[0.5] opacity-80" />
                     <div className="absolute inset-0 bg-slate/40 flex items-center justify-center">
                       <Shield className="w-8 h-8 text-white/75" />
                     </div>
                   </div>
                   <div className="aspect-[4/5] relative rounded-2xl overflow-hidden">
-                    <Image src="/images/siargao.png" alt="Secure Siargao" fill className="object-cover grayscale-[0.5] opacity-80" />
+                    <Image src="/images/siargao.png" alt="Secure Siargao" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover grayscale-[0.5] opacity-80" />
                     <div className="absolute inset-0 bg-slate/40 flex items-center justify-center">
                       <MapPin className="w-8 h-8 text-white/75" />
                     </div>
                   </div>
                 </div>
-                <div className="mt-6 p-6 bg-slate text-white rounded-2xl flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                <div className="mt-4 sm:mt-6 p-4 sm:p-6 bg-slate text-white rounded-2xl flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center shrink-0">
                       <Lock className="w-5 h-5 text-green-400" />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-white/75 uppercase tracking-widest">UK Privacy Standard</p>
-                      <p className="text-sm font-bold">ID photos deleted after check</p>
+                    <div className="min-w-0">
+                      <p className="text-[11px] sm:text-xs font-bold text-white/75 uppercase tracking-wider sm:tracking-widest">UK Privacy Standard</p>
+                      <p className="text-sm font-bold leading-snug">ID photos deleted after check</p>
                     </div>
                   </div>
-                  <Zap className="w-6 h-6 text-lagoon-light" />
+                  <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-lagoon-light shrink-0" />
                 </div>
               </div>
             </div>

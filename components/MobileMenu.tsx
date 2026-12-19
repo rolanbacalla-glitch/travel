@@ -35,7 +35,7 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Navigation menu"
-      className="fixed inset-0 z-[100] bg-slate text-white flex flex-col overscroll-contain"
+      className="fixed inset-0 z-[100] bg-slate text-white flex flex-col overflow-y-auto overscroll-contain"
     >
       <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
         <span className="text-2xl font-bold tracking-tight whitespace-nowrap inline-flex items-baseline leading-none">
@@ -53,7 +53,7 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
         </button>
       </div>
 
-      <nav className="flex flex-col items-start px-8 py-12 space-y-8 flex-1">
+      <nav className="flex flex-col items-start px-6 sm:px-8 py-8 sm:py-12 space-y-5 sm:space-y-8 flex-1">
         {navLinks.map((item) => {
           let href = "/";
           if (item === "Guides") href = "/guides";
@@ -66,7 +66,7 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
             <Link
               key={item}
               href={href}
-              className="text-4xl font-bold tracking-tight text-white/85 hover:text-white transition-colors duration-200 focus-ring-white rounded-sm"
+              className="text-3xl sm:text-4xl font-bold tracking-tight text-white/85 hover:text-white transition-colors duration-200 focus-ring-white rounded-sm"
               onClick={onClose}
             >
               {item}
@@ -75,7 +75,7 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
         })}
       </nav>
 
-      <div className="px-8 pb-12 space-y-3 flex flex-col">
+      <div className="px-6 sm:px-8 pb-8 sm:pb-12 pt-4 space-y-3 flex flex-col">
         {isLoggedIn ? (
           <>
             <Link

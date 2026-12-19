@@ -328,71 +328,73 @@ export function Hero() {
 
       {/* 5. Sequential Narrative Chapter Bar & Accessible Playback Control */}
       {!useStaticFallback && (
-        <div className="absolute bottom-6 inset-x-0 z-20 px-6">
-          <div className="max-w-7xl mx-auto flex items-end justify-between gap-4">
+        <div className="absolute bottom-5 sm:bottom-6 inset-x-0 z-20 px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto flex items-end justify-between gap-3 sm:gap-4">
             {/* Sequential Story Progress Selector */}
-            <div
-              className="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar"
-              role="tablist"
-              aria-label="Hero story chapters"
-            >
-              {HERO_VIDEO_PLAYLIST.map((chapter, idx) => {
-                const isActive = idx === activeIndex;
-                const isCompleted = idx < activeIndex;
-                return (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      if (idx !== activeIndex) {
-                        trackEvent("hero_chapter_view", { chapter_id: chapter.id, chapter_number: chapter.number });
-                        switchToIndex(idx);
-                      }
-                    }}
-                    className="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset rounded-sm py-1 shrink-0"
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors">
-                      <span
-                        className={`font-mono tabular-nums ${
-                          isActive
-                            ? "text-lagoon-light"
-                            : "text-white/55 group-hover:text-white/85"
-                        }`}
-                      >
-                        {chapter.number}
-                      </span>
-                      <span
-                        className={`hidden md:inline ${
-                          isActive
-                            ? "text-white"
-                            : "text-white/60 group-hover:text-white/90"
-                        }`}
-                      >
-                        {chapter.label}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-0.5 w-12 sm:w-20 md:w-28 bg-white/20 overflow-hidden rounded-full">
-                      <div
-                        className={`h-full transition-[width] duration-150 ${
-                          isActive ? "bg-lagoon-light" : "bg-white/75"
-                        }`}
-                        style={{
-                          width: isCompleted
-                            ? "100%"
-                            : isActive
-                              ? `${progress}%`
-                              : "0%",
-                        }}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-              <span className="md:hidden text-xs font-semibold text-white/90 whitespace-nowrap pl-1">
-                {currentChapter.label}
-              </span>
+            <div className="min-w-0 flex-1">
+              <p className="md:hidden text-xs font-semibold text-white/90 mb-2 truncate">
+                {currentChapter.number} · {currentChapter.label}
+              </p>
+              <div
+                className="flex items-center gap-2.5 sm:gap-5 overflow-x-auto scrollbar-hide"
+                role="tablist"
+                aria-label="Hero story chapters"
+              >
+                {HERO_VIDEO_PLAYLIST.map((chapter, idx) => {
+                  const isActive = idx === activeIndex;
+                  const isCompleted = idx < activeIndex;
+                  return (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        if (idx !== activeIndex) {
+                          trackEvent("hero_chapter_view", { chapter_id: chapter.id, chapter_number: chapter.number });
+                          switchToIndex(idx);
+                        }
+                      }}
+                      className="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset rounded-sm py-1 shrink-0"
+                    >
+                      <div className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors">
+                        <span
+                          className={`font-mono tabular-nums ${
+                            isActive
+                              ? "text-lagoon-light"
+                              : "text-white/55 group-hover:text-white/85"
+                          }`}
+                        >
+                          {chapter.number}
+                        </span>
+                        <span
+                          className={`hidden md:inline ${
+                            isActive
+                              ? "text-white"
+                              : "text-white/60 group-hover:text-white/90"
+                          }`}
+                        >
+                          {chapter.label}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-0.5 w-11 sm:w-20 md:w-28 bg-white/20 overflow-hidden rounded-full">
+                        <div
+                          className={`h-full transition-[width] duration-150 ${
+                            isActive ? "bg-lagoon-light" : "bg-white/75"
+                          }`}
+                          style={{
+                            width: isCompleted
+                              ? "100%"
+                              : isActive
+                                ? `${progress}%`
+                                : "0%",
+                          }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Pause / Play Control */}

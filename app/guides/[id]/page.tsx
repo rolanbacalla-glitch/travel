@@ -89,20 +89,20 @@ export default function GuideDetailPage() {
         </div>
       </section>
 
-      <section className="py-20 px-6 max-w-4xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-2xl p-8 md:p-12 -mt-32 relative z-30 border border-slate-100">
-          <div className="flex flex-wrap items-center gap-6 mb-10 pb-10 border-b border-slate-100">
-            <div className="flex items-center gap-2 text-slate font-bold">
+      <section className="py-12 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 md:p-12 -mt-20 sm:-mt-32 relative z-30 border border-slate-100">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-6 mb-8 sm:mb-10 pb-8 sm:pb-10 border-b border-slate-100">
+            <div className="flex items-center gap-2 text-slate font-bold text-sm sm:text-base">
               <Star className="w-5 h-5 text-sunset fill-sunset" />
               {guide.rating} Rating
             </div>
-            <div className="w-1 h-1 rounded-full bg-slate-300" />
-            <div className="flex items-center gap-2 text-slate font-bold">
+            <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-300" />
+            <div className="flex items-center gap-2 text-slate font-bold text-sm sm:text-base">
               <Shield className="w-5 h-5 text-emerald-500" />
               Safety Score: {guide.safetyScore}
             </div>
-            <div className="w-1 h-1 rounded-full bg-slate-300" />
-            <div className="flex gap-2">
+            <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-300" />
+            <div className="flex flex-wrap gap-2">
               {guide.tags.map(tag => (
                 <span key={tag} className="px-3 py-1 rounded-full bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-widest border border-slate-200">
                   {tag}
@@ -138,24 +138,24 @@ export default function GuideDetailPage() {
             </p>
 
             {/* Cross-Link Actions to Dashboard */}
-            <div className="p-8 rounded-3xl bg-slate/5 border border-slate/10 flex flex-col sm:flex-row items-center justify-between gap-6 not-prose">
+            <div className="p-5 sm:p-8 rounded-3xl bg-slate/5 border border-slate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 not-prose">
               <div>
                 <h4 className="text-xl font-bold text-slate mb-1">Travelling to {guide.title}?</h4>
                 <p className="text-sm text-slate-500">Connect with active solo travellers or add this island loop to your itinerary.</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <Link
                   href={`/dashboard?tab=itinerary`}
-                  className="px-6 py-3.5 bg-sunset text-white font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-sunset/90 transition-all flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-6 py-3.5 bg-sunset text-white font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-sunset/90 transition-all flex items-center gap-2"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-4 h-4 shrink-0" />
                   <span>Add to Wander List</span>
                 </Link>
                 <Link
                   href={`/dashboard?tab=hub&hub=${guide.id}`}
-                  className="px-6 py-3.5 bg-slate text-white font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-slate/90 transition-all flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-6 py-3.5 bg-slate text-white font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-slate/90 transition-all flex items-center gap-2"
                 >
-                  <Users className="w-4 h-4" />
+                  <Users className="w-4 h-4 shrink-0" />
                   <span>Discover Kin in {guide.title}</span>
                 </Link>
               </div>

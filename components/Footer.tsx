@@ -15,9 +15,9 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-slate text-white pt-32 pb-12 px-6">
+    <footer className="bg-slate text-white pt-20 md:pt-32 pb-10 md:pb-12 px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-4 gap-16 mb-24">
+        <div className="grid md:grid-cols-4 gap-12 md:gap-16 mb-16 md:mb-24">
           <div className="col-span-1 md:col-span-2">
             <Link
               href="/"
@@ -93,11 +93,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-10 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="pt-10 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
           <div className="text-white/70 text-xs font-semibold tracking-wide">
             © {new Date().getFullYear()} Travel Kin Ltd. All rights reserved.
           </div>
-          <div className="flex flex-wrap gap-6 text-xs font-semibold text-white/70">
+          <div className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-3 text-xs font-semibold text-white/70">
             <Link href="/privacy-policy" className="hover:text-white">
               Privacy Policy
             </Link>

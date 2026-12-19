@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -13,7 +13,16 @@ export function DestinationsSection() {
   const [showRightArrow, setShowRightArrow] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const checkScroll = () => {
+  const getCardStep = useCallback(() => {
+    const firstCard = scrollRef.current?.firstElementChild?.firstElementChild as HTMLElement | null;
+    if (firstCard) {
+      const gap = window.innerWidth < 768 ? 16 : 24;
+      return firstCard.offsetWidth + gap;
+    }
+    return window.innerWidth < 768 ? 300 : 404;
+  }, []);
+
+  const checkScroll = useCallback(() => {
     if (scrollRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
       setShowLeftArrow(scrollLeft > 10);
@@ -25,12 +34,12 @@ export function DestinationsSection() {
       if (isAtEnd) {
         setActiveIndex(destinations.length - 1);
       } else {
-        const cardWidth = window.innerWidth < 768 ? 324 : 404;
+        const cardWidth = getCardStep();
         const index = Math.round(scrollLeft / cardWidth);
         setActiveIndex(Math.min(destinations.length - 1, Math.max(0, index)));
       }
     }
-  };
+  }, [getCardStep]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -44,11 +53,11 @@ export function DestinationsSection() {
         clearTimeout(timer);
       };
     }
-  }, []);
+  }, [checkScroll]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
-      const cardWidth = window.innerWidth < 768 ? 324 : 404;
+      const cardWidth = getCardStep();
       const scrollAmount = direction === "left" ? -cardWidth : cardWidth;
       scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
       logFirebaseEvent("carousel_nav_click", { direction });
@@ -66,7 +75,7 @@ export function DestinationsSection() {
           behavior: "smooth"
         });
       } else {
-        const cardWidth = window.innerWidth < 768 ? 324 : 404;
+        const cardWidth = getCardStep();
         scrollRef.current.scrollTo({
           left: index * cardWidth,
           behavior: "smooth"
@@ -125,12 +134,12 @@ export function DestinationsSection() {
             ref={scrollRef}
             className="w-full overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-6"
           >
-            <div className="flex gap-6 w-max">
+            <div className="flex gap-4 md:gap-6 w-max">
               {destinations.map((place) => (
                 <Link
                   key={place.id}
                   href={`/destinations/${place.id}`}
-                  className="group relative w-[300px] md:w-[380px] shrink-0 snap-start aspect-[4/5] rounded-2xl overflow-hidden shadow-xl focus-ring"
+                  className="group relative w-[min(82vw,300px)] md:w-[380px] shrink-0 snap-start aspect-[4/5] rounded-2xl overflow-hidden shadow-xl focus-ring"
                 >
                   <Image
                     src={place.image}
@@ -177,7 +186,7 @@ export function DestinationsSection() {
         </div>
 
         {/* Pagination Dots */}
-        <div className="flex justify-center items-center gap-2 mt-6">
+        <div className="flex flex-wrap justify-center items-center gap-2 mt-6">
           {destinations.map((_, index) => (
             <button
               key={index}

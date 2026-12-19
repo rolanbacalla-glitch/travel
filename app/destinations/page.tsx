@@ -299,8 +299,8 @@ export default function DestinationsPage() {
               className="relative max-w-2xl mx-auto z-30"
             >
               <form onSubmit={handleSearchSubmit} className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-                  <Search className="w-5 h-5 text-white/75 group-focus-within:text-lagoon-light transition-colors" />
+                <div className="absolute inset-y-0 left-0 pl-4 sm:pl-6 flex items-center pointer-events-none">
+                  <Search className="w-4 h-4 sm:w-5 sm:h-5 text-white/75 group-focus-within:text-lagoon-light transition-colors" />
                 </div>
                 <input
                   type="text"
@@ -313,11 +313,11 @@ export default function DestinationsPage() {
                     setSearchQuery(e.target.value);
                     setSearchFocused(true);
                   }}
-                  placeholder="Search by island, mountain, region, or vibe..."
+                  placeholder="Search island, region, or vibe..."
                   aria-label="Search destinations by island, mountain, region, or vibe"
-                  className="w-full bg-white/10 backdrop-blur-md border border-white/25 rounded-full py-5 pl-14 pr-36 sm:pr-44 text-white placeholder:text-white/70 focus:outline-none focus:ring-4 focus:ring-sunset/25 focus:border-sunset/50 transition-all text-base sm:text-lg font-medium"
+                  className="w-full bg-white/10 backdrop-blur-md border border-white/25 rounded-full py-4 sm:py-5 pl-11 sm:pl-14 pr-28 sm:pr-44 text-white placeholder:text-white/70 focus:outline-none focus:ring-4 focus:ring-sunset/25 focus:border-sunset/50 transition-all text-sm sm:text-lg font-medium"
                 />
-                <div className="absolute inset-y-2 right-2 flex items-center gap-1.5">
+                <div className="absolute inset-y-1.5 sm:inset-y-2 right-1.5 sm:right-2 flex items-center gap-1 sm:gap-1.5">
                   {searchQuery && (
                     <button
                       type="button"
@@ -330,7 +330,7 @@ export default function DestinationsPage() {
                   )}
                   <button
                     type="submit"
-                    className="h-full px-5 sm:px-6 rounded-full bg-sunset hover:bg-sunset-dark text-white text-sm font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-lg"
+                    className="h-full px-4 sm:px-6 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 shadow-lg"
                   >
                     <span>Search</span>
                     <ArrowRight className="w-4 h-4 hidden sm:block" />
@@ -457,7 +457,7 @@ export default function DestinationsPage() {
                     trackEvent("destination_filter", { filter_type: "category", value: cat.id });
                   }}
                   className={cn(
-                    "flex items-center gap-3 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap border-2",
+                    "flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap border-2",
                     activeCategory === cat.id
                       ? "bg-slate border-slate text-white shadow-xl shadow-slate/20"
                       : "bg-white border-slate/5 text-slate/65 hover:border-slate/20 hover:text-slate"
@@ -469,13 +469,13 @@ export default function DestinationsPage() {
               ))}
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               {/* Filter Dropdown */}
               <div className="relative" ref={filterRef}>
                 <button
                   onClick={() => setFilterOpen((v) => !v)}
                   className={cn(
-                    "flex items-center gap-2 px-6 py-3 rounded-full bg-white border text-xs font-bold transition-all",
+                    "flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white border text-xs font-bold transition-all",
                     activeRegion !== "all" || activeVibe !== "all"
                       ? "border-ocean text-ocean ring-4 ring-ocean/5"
                       : "border-slate/5 text-slate/60 hover:border-slate/20"
@@ -494,7 +494,7 @@ export default function DestinationsPage() {
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-slate/10 p-6 z-50"
+                      className="absolute top-full left-0 md:left-auto md:right-0 mt-2 w-[min(18rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate/10 p-5 sm:p-6 z-50"
                     >
                       <div className="space-y-6">
                         <div>
@@ -562,7 +562,7 @@ export default function DestinationsPage() {
               <div className="relative" ref={sortRef}>
                 <button
                   onClick={() => setSortOpen((v) => !v)}
-                  className="flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-slate/5 text-xs font-bold text-slate shadow-sm hover:border-slate/20 transition-all"
+                  className="flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white border border-slate/5 text-xs font-bold text-slate shadow-sm hover:border-slate/20 transition-all"
                 >
                   <span className="text-xs font-bold uppercase tracking-widest text-slate/65 mr-1">Sort:</span>
                   {activeSortLabel}
@@ -575,7 +575,7 @@ export default function DestinationsPage() {
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute top-full right-0 mt-2 w-52 bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden z-50"
+                      className="absolute top-full right-0 mt-2 w-52 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden z-50"
                     >
                       {SORT_OPTIONS.map((opt) => (
                         <button

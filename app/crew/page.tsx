@@ -349,7 +349,7 @@ export default function CrewPage() {
           transition={{ delay: 0.4 }}
           className="relative z-20 border-t border-white/10 bg-white/5 backdrop-blur-xl"
         >
-          <div className="max-w-7xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-white text-center">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-white text-center">
             {[
               { value: "Small Groups", label: "Never a crowded tour bus" },
               { value: "ID First", label: "Verify before you message" },
@@ -357,7 +357,7 @@ export default function CrewPage() {
               { value: "Your Pace", label: "Join a day or a whole leg" },
             ].map((stat) => (
               <div key={stat.label}>
-                <p className="text-xl sm:text-2xl font-bold text-lagoon-light">
+                <p className="text-lg sm:text-2xl font-bold text-lagoon-light leading-tight">
                   {stat.value}
                 </p>
                 <p className="text-xs sm:text-sm text-white/75 mt-1">{stat.label}</p>
@@ -443,7 +443,7 @@ export default function CrewPage() {
             <div
               role="group"
               aria-label="Filter crew loop formats"
-              className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate/5 border border-slate/10 self-start"
+              className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate/5 border border-slate/10 self-start max-w-full"
             >
               {FILTER_OPTIONS.map((option) => {
                 const isActive = activeFilter === option.id;
@@ -687,18 +687,18 @@ export default function CrewPage() {
           Create your free account, verify your identity in minutes, and request to join an
           upcoming loop — or explore the hub first.
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href={joinHref}
             onClick={() => trackEvent("crew_footer_cta_click", { target: "join" })}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-sunset hover:bg-sunset-dark text-white font-bold text-sm sm:text-base transition-colors shadow-lg shadow-sunset/20 whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-sunset hover:bg-sunset-dark text-white font-bold text-sm sm:text-base transition-colors shadow-lg shadow-sunset/20 whitespace-nowrap"
           >
             {user ? "Open Crew Hub" : "Create Free Account"}
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/dashboard?tab=hub"
-            className="inline-flex items-center gap-2 px-7 py-4 rounded-xl border border-slate/15 bg-white hover:bg-slate/5 text-slate font-semibold text-sm sm:text-base transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-slate/15 bg-white hover:bg-slate/5 text-slate font-semibold text-sm sm:text-base transition-colors whitespace-nowrap"
           >
             Explore the Live Hub
           </Link>
