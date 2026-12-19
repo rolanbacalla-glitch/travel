@@ -49,7 +49,7 @@ export function Footer() {
             <ul className="space-y-3.5">
               {[
                 { label: "Destinations", href: "/destinations" },
-                { label: "How Crew Matching Works", href: "/#crew" },
+                { label: "How Crew Matching Works", href: "/crew" },
                 { label: "Field Guides", href: "/guides" },
                 { label: "Safety Commitment", href: "/safety-commitment" },
               ].map((item) => (
