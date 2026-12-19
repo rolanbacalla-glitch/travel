@@ -3,8 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { Camera, AtSign, Globe, Play } from "lucide-react";
+import { useCookieConsent } from "@/components/providers/CookieConsentProvider";
 
 export function Footer() {
+  const { openSettings } = useCookieConsent();
   const socialLinks = [
     { icon: Camera, label: "Instagram" },
     { icon: AtSign, label: "Threads & Social" },
@@ -101,6 +103,13 @@ export function Footer() {
             <Link href="/cookie-policy" className="hover:text-white">
               Cookie Policy
             </Link>
+            <button
+              type="button"
+              onClick={openSettings}
+              className="hover:text-white transition-colors"
+            >
+              Cookie Settings
+            </button>
           </div>
         </div>
       </div>

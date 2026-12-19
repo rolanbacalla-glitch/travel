@@ -21,6 +21,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMessagesStore } from "@/lib/stores/useMessages";
 import { useProfileStore } from "@/lib/stores/useProfile";
+import { trackEvent } from "@/lib/analytics";
 
 type VerifyStep =
   | "intro"
@@ -90,6 +91,10 @@ export default function VerificationPage() {
   useEffect(() => {
     return () => stopCamera();
   }, []);
+
+  useEffect(() => {
+    trackEvent("verify_step_view", { step });
+  }, [step]);
 
   const startCamera = async (facing: "environment" | "user") => {
     stopCamera();
@@ -209,6 +214,7 @@ export default function VerificationPage() {
       }, 3100),
       setTimeout(() => {
         setStep("success");
+        trackEvent("verify_complete", { doc_type: docType, mode: docMode });
         store.setVerified(true);
         useProfileStore.getState().updateProfile({ isVerified: true });
         if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) {
@@ -338,7 +344,10 @@ export default function VerificationPage() {
               <button
                 type="button"
                 disabled={!hasBiometricConsent}
-                onClick={() => setStep("phone")}
+                onClick={() => {
+                  trackEvent("verify_consent_given", { framework: "uk_gdpr_art9" });
+                  setStep("phone");
+                }}
                 className="w-full py-4 bg-sunset text-white font-bold text-sm rounded-xl shadow-sm hover:bg-sunset-dark transition-all active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 Start 3-Step Verification

@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Destination": {
+      "title": "Destination",
+      "description": "Curated solo-travel hub in the Philippines and Southeast Asia",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "region": { "type": "string", "maxLength": 80 },
+        "tag": { "type": "string", "maxLength": 40 },
+        "vibe": { "type": "string", "maxLength": 80 },
+        "price": { "type": "string", "maxLength": 40 },
+        "rating": { "type": "number" },
+        "reviews": { "type": "number" }
+      },
+      "required": ["title"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Registered Travel Kin user profile and role metadata",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "status": { "type": "string", "enum": ["active", "banned"] },
+        "isVerified": { "type": "boolean" }
+      }
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Consent-gated, anonymized product analytics event (no PII)",
+      "type": "object",
+      "properties": {
+        "event": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_]+$" },
+        "path": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "deviceType": { "type": "string", "enum": ["mobile", "tablet", "desktop"] },
+        "properties": { "type": "object" },
+        "clientCreatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["event", "path", "sessionId", "deviceType", "properties"]
+    }
+  },
+  "firestore": {
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Publicly readable destination hubs managed by admins"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User accounts with strict role/verification immutability for non-admins"
+    },
+    "/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Append-only anonymized product analytics events; admin-only read access"
+    }
+  }
+}

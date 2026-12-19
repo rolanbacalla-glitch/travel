@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink } from "lucide-react";
+import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink } from "lucide-react";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
@@ -89,6 +89,12 @@ export default function AdminLayout({
               <Link href="/admin" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
                 <LayoutDashboard className={cn("w-5 h-5", pathname === "/admin" && "text-sunset")} />
                 <span className="text-sm tracking-wide">Dashboard</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/analytics" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/analytics" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
+                <BarChart3 className={cn("w-5 h-5", pathname === "/admin/analytics" && "text-sunset")} />
+                <span className="text-sm tracking-wide">Analytics</span>
               </Link>
             </li>
             <li>

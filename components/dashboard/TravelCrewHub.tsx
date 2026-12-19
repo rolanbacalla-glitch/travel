@@ -34,6 +34,7 @@ import {
   getEventLabel,
   getHubLabel,
 } from "@/lib/stores/useMemories";
+import { trackEvent } from "@/lib/analytics";
 
 const HUBS = [
   { id: "all", label: "All Islands" },
@@ -158,6 +159,7 @@ export function TravelCrewHub({
   };
 
   const handleBlockOrReport = (kin: Kin) => {
+    trackEvent("kin_report_block", { verified: kin.verified, hub_id: kin.hubId });
     setBlockedKinIds((prev) => [...prev, kin.id]);
     setActiveTrustKin(null);
     showPrompt(
@@ -438,7 +440,10 @@ export function TravelCrewHub({
                           {kin.verified ? (
                             <button
                               type="button"
-                              onClick={() => setActiveTrustKin(kin)}
+                              onClick={() => {
+                                trackEvent("trust_passport_open", { verified: true, hub_id: kin.hubId });
+                                setActiveTrustKin(kin);
+                              }}
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 hover:bg-white text-slate text-xs font-bold transition-colors"
                               title="Inspect Trust Passport"
                             >
@@ -448,7 +453,10 @@ export function TravelCrewHub({
                           ) : (
                             <button
                               type="button"
-                              onClick={() => setActiveTrustKin(kin)}
+                              onClick={() => {
+                                trackEvent("trust_passport_open", { verified: false, hub_id: kin.hubId });
+                                setActiveTrustKin(kin);
+                              }}
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/90 hover:bg-amber-500 text-white text-xs font-bold transition-colors"
                               title="Inspect verification status"
                             >
@@ -481,7 +489,10 @@ export function TravelCrewHub({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setActiveTrustKin(kin)}
+                          onClick={() => {
+                            trackEvent("trust_passport_open", { verified: kin.verified, hub_id: kin.hubId });
+                            setActiveTrustKin(kin);
+                          }}
                           aria-label={`Check ${kin.name}'s verification details`}
                           title="View Trust Check"
                           className="px-3 py-2.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-md rounded-xl text-xs font-bold inline-flex items-center gap-1 transition-all"
@@ -989,6 +1000,7 @@ export function TravelCrewHub({
                             handleOpenChat(activeTrustKin);
                             return;
                           }
+                          trackEvent("kin_video_check_request", { hub_id: activeTrustKin.hubId, verified: activeTrustKin.verified });
                           setActiveTrustKin(null);
                           showPrompt(
                             `2-minute safety video check requested with ${activeTrustKin.name}.`

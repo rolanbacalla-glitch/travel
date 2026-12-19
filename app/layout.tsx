@@ -34,8 +34,9 @@ export const metadata: Metadata = {
 };
 
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { CookieConsentProvider } from "@/components/providers/CookieConsentProvider";
 import AnalyticsProvider from "@/components/providers/AnalyticsProvider";
-import { Analytics } from "@vercel/analytics/react";
+import { CookieBanner } from "@/components/CookieBanner";
 
 export default function RootLayout({
   children,
@@ -59,11 +60,13 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AuthProvider>
-          <AnalyticsProvider>
-            {children}
-          </AnalyticsProvider>
+          <CookieConsentProvider>
+            <AnalyticsProvider>
+              {children}
+            </AnalyticsProvider>
+            <CookieBanner />
+          </CookieConsentProvider>
         </AuthProvider>
-        <Analytics />
       </body>
     </html>
   );

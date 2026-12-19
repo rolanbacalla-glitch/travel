@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useProfileStore } from "@/lib/stores/useProfile";
+import { trackEvent } from "@/lib/analytics";
 
 /* ─────────────────────────────────────────────────────────── */
 /* Steps Definitions                                           */
@@ -87,6 +88,12 @@ export default function OnboardingPage() {
     });
   }, []);
 
+  useEffect(() => {
+    const step = steps[currentStep];
+    if (!step) return;
+    trackEvent("onboarding_step_view", { step_id: step.id, step_number: currentStep + 1 });
+  }, [currentStep]);
+
   const persistOnboardingData = () => {
     const current = useProfileStore.getState();
     useProfileStore.getState().updateProfile({
@@ -118,11 +125,18 @@ export default function OnboardingPage() {
     if (currentStep < steps.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {
+      trackEvent("onboarding_complete", {
+        styles_count: formData.styles.length,
+        vibes_count: formData.vibes.length,
+        destinations_count: formData.destinations.length,
+      });
       setIsDone(true);
     }
   };
 
   const skipStep = () => {
+    const step = steps[currentStep];
+    trackEvent("onboarding_step_skip", { step_id: step?.id || "unknown", step_number: currentStep + 1 });
     if (currentStep < steps.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {

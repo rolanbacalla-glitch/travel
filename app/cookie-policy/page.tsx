@@ -103,7 +103,7 @@ export default function CookiePolicyPage() {
               </p>
               <div className="p-4 bg-mist rounded-2xl border border-ocean/10 text-xs mb-4">
                 <p className="font-semibold text-ocean mb-1">UK Case Context — PECR Consent Rules:</p>
-                In alignment with the **Information Commissioner&rsquo;s Office (ICO)** cookie guidelines, Travel Kin operates a strict opt-in framework. No non-essential cookies (such as analytics or behavioral trackers) are loaded on your device until you have given your active, explicit consent via our cookie banner.
+                In alignment with the <strong>Information Commissioner&rsquo;s Office (ICO)</strong> cookie guidelines, Travel Kin operates a strict opt-in framework. No non-essential cookies (such as analytics or behavioral trackers) are loaded on your device until you have given your active, explicit consent via our cookie banner.
               </div>
               <p>
                 Under PECR, we do not require your consent for &ldquo;strictly necessary&rdquo; cookies, which are essential to provide the service you explicitly requested (for example, logging into your account securely).
@@ -125,8 +125,8 @@ export default function CookiePolicyPage() {
                   <p className="text-sm">These cookies are vital for the operational safety, session integrity, and core navigation of our website. Without them, you cannot use essential features like secure login, payment processing via Stripe, or safety-critical alert matching.</p>
                 </div>
                 <div className="border-l-4 border-sunset pl-4">
-                  <h4 className="font-bold text-slate text-sm">B. Performance & Analytics Cookies</h4>
-                  <p className="text-sm">These cookies collect aggregated, anonymous information about how you use our Platform (such as which pages you visit most often and any errors encountered). We use this data via tools like PostHog to optimise load times and improve navigation flows.</p>
+                  <h4 className="font-bold text-slate text-sm">B. Performance &amp; Analytics Storage</h4>
+                  <p className="text-sm">When you opt in, we record anonymized, PII-free usage events (page views, destination searches, and onboarding/verification completion counts) using our first-party Travel Kin event store, alongside optional privacy-first Vercel Analytics and Firebase Analytics (GA4) when configured.</p>
                 </div>
                 <div className="border-l-4 border-sunset pl-4">
                   <h4 className="font-bold text-slate text-sm">C. Functional & Preferences Cookies</h4>
@@ -162,22 +162,22 @@ export default function CookiePolicyPage() {
                       <td className="p-4">Maintains your authenticated user session, protecting against CSRF attacks.</td>
                     </tr>
                     <tr>
-                      <td className="p-4 font-mono font-bold text-slate">cookie_consent</td>
+                      <td className="p-4 font-mono font-bold text-slate">travelkin_cookie_consent</td>
                       <td className="p-4">Strictly Necessary</td>
-                      <td className="p-4">1 Year</td>
-                      <td className="p-4">Stores your cookie preferences selected in our consent banner.</td>
+                      <td className="p-4">Persistent (Local)</td>
+                      <td className="p-4">Stores your cookie and analytics consent preferences selected in our banner.</td>
                     </tr>
                     <tr>
-                      <td className="p-4 font-mono font-bold text-slate">_ph_token</td>
+                      <td className="p-4 font-mono font-bold text-slate">travelkin_analytics_session</td>
                       <td className="p-4">Performance/Analytics</td>
-                      <td className="p-4">1 Year</td>
-                      <td className="p-4">Deploys anonymous tracking codes via PostHog to analyse interface usability.</td>
+                      <td className="p-4">Session</td>
+                      <td className="p-4">Random anonymous session ID used only after opt-in to group page views within a visit.</td>
                     </tr>
                     <tr>
-                      <td className="p-4 font-mono font-bold text-slate">prev_dest</td>
-                      <td className="p-4">Functional</td>
-                      <td className="p-4">Session</td>
-                      <td className="p-4">Remembers your last searched travel destination to populate search bars automatically.</td>
+                      <td className="p-4 font-mono font-bold text-slate">_ga / Firebase Analytics</td>
+                      <td className="p-4">Performance/Analytics</td>
+                      <td className="p-4">Up to 2 Years</td>
+                      <td className="p-4">Aggregated usage metrics via Google Analytics / Firebase when enabled and consented to.</td>
                     </tr>
                   </tbody>
                 </table>

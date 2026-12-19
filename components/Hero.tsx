@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { Search, ChevronRight, Pause, Play } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 interface HeroVideoChapter {
   id: string;
@@ -303,6 +304,7 @@ export function Hero() {
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
               <Link
                 href="/onboarding"
+                onClick={() => trackEvent("hero_cta_click", { cta: "find_your_crew", chapter: currentChapter.id })}
                 className="group w-full sm:w-auto px-8 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold rounded-xl shadow-xl transition-all duration-200 active:scale-[0.98] inline-flex items-center justify-center gap-2 text-base whitespace-nowrap shrink-0"
               >
                 <span>Find Your Crew</span>
@@ -311,6 +313,7 @@ export function Hero() {
 
               <Link
                 href="/destinations"
+                onClick={() => trackEvent("hero_cta_click", { cta: "explore_destinations", chapter: currentChapter.id })}
                 className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl backdrop-blur-md border border-white/20 transition-all duration-200 text-base whitespace-nowrap shrink-0"
               >
                 <Search className="w-4 h-4 text-white/85" strokeWidth={2} />
@@ -342,6 +345,7 @@ export function Hero() {
                     aria-selected={isActive}
                     onClick={() => {
                       if (idx !== activeIndex) {
+                        trackEvent("hero_chapter_view", { chapter_id: chapter.id, chapter_number: chapter.number });
                         switchToIndex(idx);
                       }
                     }}

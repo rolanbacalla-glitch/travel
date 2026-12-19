@@ -28,6 +28,30 @@ service cloud.firestore {
                     && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isVerified', 'status']));
     }
 
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['event', 'path', 'sessionId', 'deviceType', 'properties', 'createdAt'])
+        && data.keys().hasOnly(['event', 'path', 'sessionId', 'deviceType', 'properties', 'clientCreatedAt', 'createdAt'])
+        && data.event is string && data.event.size() >= 1 && data.event.size() <= 64 && data.event.matches('^[a-zA-Z0-9_]+$')
+        && data.path is string && data.path.size() >= 1 && data.path.size() <= 200
+        && data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 64
+        && data.deviceType in ['mobile', 'tablet', 'desktop']
+        && data.properties is map && data.properties.size() <= 12
+        && (!('clientCreatedAt' in data) || (data.clientCreatedAt is string && data.clientCreatedAt.size() <= 40))
+        && data.createdAt is timestamp;
+    }
+
+    // Analytics events: strictly validated append-only creates, admin-only reads, no client edits or deletes
+    match /analytics_events/{eventId} {
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(request.resource.data);
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow update, delete: if false;
+    }
+
     // Default deny for anything else
     match /{document=**} {
       allow read, write: if false;

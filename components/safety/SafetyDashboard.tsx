@@ -27,6 +27,7 @@ import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMessagesStore } from "@/lib/stores/useMessages";
 import { UserTier, getTierPermissions } from "@/lib/access";
+import { trackEvent } from "@/lib/analytics";
 
 const InteractiveMap = dynamic(() => import("@/components/map/InteractiveMap"), {
   ssr: false,
@@ -69,11 +70,13 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
     if (countdownSeconds === null) return;
     if (countdownSeconds <= 0) {
       if (isPracticeMode) {
+        trackEvent("safety_practice_complete", { trigger: "countdown" });
         setPracticeCompleted(true);
         setCountdownSeconds(null);
         setSliderPercent(0);
         setTimeout(() => setPracticeCompleted(false), 5000);
       } else {
+        trackEvent("sos_alert_triggered", { trigger: "countdown" });
         store.triggerSOS(true);
         setQuietWatchActive(false);
         setCountdownSeconds(null);
@@ -103,6 +106,7 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
       setSliderPercent(0);
       return;
     }
+    trackEvent("sos_countdown_start", { practice });
     setIsPracticeMode(practice);
     setPracticeCompleted(false);
     setCountdownSeconds(3);
@@ -110,11 +114,13 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
 
   const handleSendImmediately = () => {
     if (isPracticeMode) {
+      trackEvent("safety_practice_complete", { trigger: "immediate" });
       setPracticeCompleted(true);
       setCountdownSeconds(null);
       setSliderPercent(0);
       setTimeout(() => setPracticeCompleted(false), 5000);
     } else {
+      trackEvent("sos_alert_triggered", { trigger: "immediate" });
       store.triggerSOS(true);
       setQuietWatchActive(false);
       setCountdownSeconds(null);
@@ -730,6 +736,7 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                 setCheckedInAt(
                   new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
                 );
+                trackEvent("safety_checkin", { frequency: pulseFrequency });
               }}
               className={`mt-6 py-3.5 border rounded-xl font-bold text-xs transition-all inline-flex items-center justify-center gap-2 ${
                 checkedInAt

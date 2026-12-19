@@ -25,6 +25,7 @@ import { destinations as fallbackDestinations, DESTINATION_HERO_IMAGES } from "@
 import { cn } from "@/lib/utils";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { trackEvent } from "@/lib/analytics";
 
 const CATEGORIES = [
   { id: "all", label: "All Destinations", icon: Globe },
@@ -187,6 +188,13 @@ export default function DestinationsPage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (normalizedQuery) {
+      trackEvent("destination_search", {
+        query: normalizedQuery.slice(0, 80),
+        results_count: allQueryMatches.length,
+        source: "submit",
+      });
+    }
     scrollToResults();
   };
 
@@ -334,7 +342,15 @@ export default function DestinationsPage() {
                             <Link
                               key={dest.id}
                               href={`/destinations/${dest.id}`}
-                              onClick={() => setSearchFocused(false)}
+                              onClick={() => {
+                                trackEvent("destination_search", {
+                                  query: normalizedQuery.slice(0, 80),
+                                  results_count: allQueryMatches.length,
+                                  selected_id: String(dest.id),
+                                  source: "suggestion",
+                                });
+                                setSearchFocused(false);
+                              }}
                               className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate/[0.03] transition-colors group"
                             >
                               <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-slate/10">
@@ -423,7 +439,10 @@ export default function DestinationsPage() {
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
+                  onClick={() => {
+                    setActiveCategory(cat.id);
+                    trackEvent("destination_filter", { filter_type: "category", value: cat.id });
+                  }}
                   className={cn(
                     "flex items-center gap-3 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap border-2",
                     activeCategory === cat.id
@@ -474,9 +493,12 @@ export default function DestinationsPage() {
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {REGIONS.map(region => (
-                              <button
-                                key={region}
-                                onClick={() => setActiveRegion(region)}
+                                <button
+                                  key={region}
+                                  onClick={() => {
+                                    setActiveRegion(region);
+                                    trackEvent("destination_filter", { filter_type: "region", value: region });
+                                  }}
                                 className={cn(
                                   "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all",
                                   activeRegion === region
@@ -501,7 +523,10 @@ export default function DestinationsPage() {
                             {VIBES.map(vibe => (
                               <button
                                 key={vibe}
-                                onClick={() => setActiveVibe(vibe)}
+                                onClick={() => {
+                                  setActiveVibe(vibe);
+                                  trackEvent("destination_filter", { filter_type: "vibe", value: vibe });
+                                }}
                                 className={cn(
                                   "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all",
                                   activeVibe === vibe

@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { trackEvent } from "@/lib/analytics";
 
 export default function DestinationDetail() {
   const { id } = useParams();
@@ -81,6 +82,15 @@ export default function DestinationDetail() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!destination?.id) return;
+    trackEvent("destination_view", {
+      destination_id: String(destination.id),
+      region: String(destination.region || ""),
+      tag: String(destination.tag || ""),
+    });
+  }, [destination?.id, destination?.region, destination?.tag]);
 
   if (loading) {
     return <div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>;

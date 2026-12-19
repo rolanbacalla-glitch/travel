@@ -28,19 +28,29 @@ export function isBootstrappedAdminEmail(email?: string | null): boolean {
 }
 
 let analytics: any = null;
-if (typeof window !== "undefined" && firebaseConfig.measurementId) {
-  isSupported()
-    .then((supported) => {
-      if (supported) {
-        analytics = getAnalytics(app);
-      }
-    })
-    .catch((err) => {
-      console.warn("Firebase Analytics is not supported in this environment:", err);
-    });
+let legacySink: ((eventName: string, params?: Record<string, any>) => void) | null = null;
+
+export function registerLegacyAnalyticsSink(
+  sink: (eventName: string, params?: Record<string, any>) => void
+) {
+  legacySink = sink;
 }
 
-export const logFirebaseEvent = (eventName: string, params?: Record<string, any>) => {
+export async function enableFirebaseAnalytics(): Promise<void> {
+  if (typeof window === "undefined" || analytics || !firebaseConfig.measurementId) {
+    return;
+  }
+  try {
+    const supported = await isSupported();
+    if (supported) {
+      analytics = getAnalytics(app);
+    }
+  } catch (err) {
+    console.warn("Firebase Analytics is not supported in this environment:", err);
+  }
+}
+
+export function logGaEvent(eventName: string, params?: Record<string, any>) {
   if (typeof window !== "undefined" && analytics) {
     try {
       logEvent(analytics, eventName, params);
@@ -48,6 +58,14 @@ export const logFirebaseEvent = (eventName: string, params?: Record<string, any>
       console.warn(`Firebase Analytics failed to log event "${eventName}":`, error);
     }
   }
+}
+
+export const logFirebaseEvent = (eventName: string, params?: Record<string, any>) => {
+  if (legacySink) {
+    legacySink(eventName, params);
+    return;
+  }
+  logGaEvent(eventName, params);
 };
 
 export { app, analytics };
