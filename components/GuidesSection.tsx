@@ -11,7 +11,7 @@ const GUIDES = [
     id: "siargao",
     title: "The Solo Traveller's Guide to Siargao",
     description: "Everything you need to know about navigating the surfing capital of the Philippines solo—from Cloud 9 boards to vetted crew hangouts.",
-    image: "https://images.unsplash.com/photo-1540979388789-6cee28a1cdc9?q=80&w=800&auto=format&fit=crop",
+    image: "/images/siargao.png",
     duration: "15 min read",
     category: "Solo Travel",
   },

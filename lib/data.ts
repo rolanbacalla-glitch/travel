@@ -9,7 +9,7 @@ export const getIconComponent = (iconName: string) => {
 
 export const HERO_IMAGES = [
   "https://images.pexels.com/photos/17263722/pexels-photo-17263722.jpeg?auto=compress&cs=tinysrgb&w=1920", // Cebu
-  "https://images.pexels.com/photos/20788066/pexels-photo-20788066.jpeg?auto=compress&cs=tinysrgb&w=1920", // Batanes
+  "/images/destinations/batanes.jpg", // Batanes
   "https://images.pexels.com/photos/33676228/pexels-photo-33676228.jpeg?auto=compress&cs=tinysrgb&w=1920", // Boracay
   "https://images.pexels.com/photos/13518466/pexels-photo-13518466.jpeg?auto=compress&cs=tinysrgb&w=1920", // Coron
   "https://images.pexels.com/photos/13874296/pexels-photo-13874296.jpeg?auto=compress&cs=tinysrgb&w=1920", // El Nido
@@ -302,7 +302,7 @@ const rawDestinations = [
     title: "Batanes Islands",
     subtitle: "Northernmost Frontier",
     tagline: "The Northern Soul",
-    image: "https://images.pexels.com/photos/20788066/pexels-photo-20788066.jpeg?auto=compress&cs=tinysrgb&w=800",
+    image: "/images/destinations/batanes.jpg",
     rating: 5.0,
     region: "Northern Luzon",
     vibe: "Majestic & Tranquil",
@@ -386,7 +386,7 @@ const rawDestinations = [
     title: "Metro Manila",
     subtitle: "Intramuros to BGC",
     tagline: "The Pulse of the Pearl",
-    image: "https://images.unsplash.com/photo-1540979388789-6cee28a1cdc9?q=80&w=800&auto=format&fit=crop",
+    image: "/images/destinations/manila.jpg",
     rating: 4.5,
     region: "Luzon",
     vibe: "Dynamic & Urban",
