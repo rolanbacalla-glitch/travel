@@ -56,8 +56,22 @@ export default function DestinationsPage() {
         if (!db || !db.collection) throw new Error("DB not ready");
         const querySnapshot = await getDocs(collection(db, "destinations"));
         const data: any[] = [];
+        const staleImageSignatures = [
+          "1540979388789-6cee28a1cdc9",
+          "pexels-photo-20788066",
+          "1516690561799-46d8f74f9abf",
+        ];
         querySnapshot.forEach((doc) => {
-          data.push({ id: doc.id, ...doc.data() });
+          const remote = doc.data();
+          const fallback = fallbackDestinations.find((d) => d.id === doc.id);
+          const hasStaleImg =
+            typeof remote.image === "string" &&
+            staleImageSignatures.some((sig) => remote.image.includes(sig));
+          data.push({
+            id: doc.id,
+            ...remote,
+            image: hasStaleImg && fallback ? fallback.image : remote.image,
+          });
         });
         setDbDestinations(data);
       } catch (error) {

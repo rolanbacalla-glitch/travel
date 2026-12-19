@@ -1,86 +1,196 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, notFound } from "next/navigation";
 import {
   ArrowLeft,
-  MapPin,
-  ShieldCheck,
-  Users,
-  Clock,
-  Calendar,
-  Waves,
-  Mountain,
-  TreePine,
   ArrowRight,
-  Share2,
+  Bookmark,
+  Calendar,
+  Check,
+  Compass,
   Heart,
-  Sparkles,
+  MapPin,
+  Plane,
+  Share2,
+  ShieldCheck,
+  Utensils,
   Wifi,
-  PhoneCall,
-  AlertCircle,
-  Compass
+  Wallet,
+  Bus,
+  Sun,
+  X,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
-import { destinations as fallbackDestinations } from "@/lib/data";
+import {
+  destinations as fallbackDestinations,
+  type DestinationMetadata,
+} from "@/lib/data";
+import {
+  getDestinationFieldGuide,
+  type DestinationFieldGuide,
+} from "@/lib/data/destinationGuides";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { trackEvent } from "@/lib/analytics";
 
+const SAVED_STORAGE_KEY = "travelkin_saved_destinations";
+
+const STALE_IMAGE_SIGNATURES = [
+  "1540979388789-6cee28a1cdc9",
+  "pexels-photo-20788066",
+  "1516690561799-46d8f74f9abf",
+];
+
+const GENERIC_GALLERY_SIGNATURES = [
+  "pexels-photo-13874296",
+  "pexels-photo-3533659",
+  "pexels-photo-13518466",
+];
+
+function isStaleImage(url?: string): boolean {
+  if (!url) return true;
+  return STALE_IMAGE_SIGNATURES.some((sig) => url.includes(sig));
+}
+
+function isLegacyGenericGallery(id: string, gallery?: string[]): boolean {
+  if (!gallery || gallery.length === 0) return true;
+  if (id === "siargao" || id === "el-nido" || id === "coron") return false;
+  return gallery.every((url) =>
+    GENERIC_GALLERY_SIGNATURES.some((sig) => url.includes(sig))
+  );
+}
+
+function buildFallbackGuide(dest: DestinationMetadata): DestinationFieldGuide {
+  return {
+    idealStay: "3 – 5 days",
+    bestMonths: dest.survivalGuide?.bestTime?.split("(")[0]?.trim() || "Dec – May",
+    entryHub: dest.region || "Philippines",
+    pace: dest.vibe || "Balanced & flexible",
+    overviewHeadline: `Explore ${dest.title} at your own pace with practical local insight.`,
+    overviewParagraphs: [
+      dest.description ||
+        `${dest.title} offers a distinct slice of ${dest.region}. Explore independently by day and connect with verified solo travellers when you want to split transport or guides.`,
+    ],
+    landmarks: [],
+    activities: [],
+    whereToStay: [],
+    localFood: [],
+    sampleFlow: [],
+    logistics: {
+      gettingThere: `Reach ${dest.title} via the main regional airport or ferry hub in ${dest.region}.`,
+      gettingAround:
+        dest.survivalGuide?.transport ||
+        "Local tricycles, accredited drivers, and walkable town centres.",
+      bestTime:
+        dest.survivalGuide?.bestTime || "December to May (dry season across most regions).",
+      connectivity:
+        dest.survivalGuide?.connectivity || "4G/LTE in town centres; download offline maps ahead.",
+      cashAndAtms:
+        dest.survivalGuide?.cash || "Carry PHP cash alongside a backup bank card.",
+      medicalAndSafety:
+        "Save local emergency numbers (911) and verify your accommodation's nearest clinic on arrival.",
+      localTip:
+        "Confirm transport fares upfront and share your daily route check-in with a trusted contact.",
+    },
+    soloFitSummary: `Well-suited for independent travellers who enjoy ${dest.vibe.toLowerCase()} routes.`,
+    budgetNote: `Estimated solo range around ${dest.price} depending on accommodation and shared activities.`,
+  };
+}
+
 export default function DestinationDetail() {
   const { id } = useParams();
-  
-  const [destination, setDestination] = useState<any>(null);
+  const destId = typeof id === "string" ? id : Array.isArray(id) ? id[0] : "";
+
+  const [destination, setDestination] = useState<DestinationMetadata | null>(null);
   const [loading, setLoading] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<"vibe" | "logistics">("vibe");
+  const [viewMode, setViewMode] = useState<"guide" | "logistics">("guide");
+  const [activityFilter, setActivityFilter] = useState<
+    "all" | "Great Solo" | "Better with a Crew"
+  >("all");
+  const [isSaved, setIsSaved] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   const navLinks = ["Destinations", "Crew", "Guides", "Safety"];
 
   useEffect(() => {
     const fetchDestination = async () => {
       try {
-        if (!id) return;
-        if (!db || !db.doc) throw new Error("DB not ready");
-        
-        const docRef = doc(db, "destinations", id as string);
-        const docSnap = await getDoc(docRef);
-        
-        if (docSnap.exists()) {
-          setDestination({ id: docSnap.id, ...docSnap.data() });
-        } else {
-          // Fallback
-          const fallback = fallbackDestinations.find((d) => d.id === id);
-          if (fallback) setDestination(fallback);
-          else notFound();
+        if (!destId) return;
+        const fallback = fallbackDestinations.find((d) => d.id === destId);
+        const guide = getDestinationFieldGuide(destId);
+
+        if (!db || !db.doc) {
+          if (fallback) setDestination({ ...fallback, fieldGuide: guide });
+          else setDestination(null);
+          return;
         }
-      } catch (error) {
-        // Fallback on error
-        const fallback = fallbackDestinations.find((d) => d.id === id);
-        if (fallback) setDestination(fallback);
-        else notFound();
+
+        const docRef = doc(db, "destinations", destId);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          const remote = docSnap.data() as Partial<DestinationMetadata>;
+          const mergedImage =
+            remote.image && !isStaleImage(remote.image)
+              ? remote.image
+              : fallback?.image || remote.image || "/images/siargao.png";
+
+          const mergedGallery =
+            remote.gallery && !isLegacyGenericGallery(destId, remote.gallery)
+              ? remote.gallery
+              : fallback?.gallery || [];
+
+          setDestination({
+            ...(fallback || ({} as DestinationMetadata)),
+            ...remote,
+            id: docSnap.id,
+            image: mergedImage,
+            gallery: mergedGallery,
+            fieldGuide: guide ?? fallback?.fieldGuide,
+          } as DestinationMetadata);
+        } else if (fallback) {
+          setDestination({ ...fallback, fieldGuide: guide });
+        } else {
+          setDestination(null);
+        }
+      } catch {
+        const fallback = fallbackDestinations.find((d) => d.id === destId);
+        const guide = getDestinationFieldGuide(destId);
+        if (fallback) setDestination({ ...fallback, fieldGuide: guide });
+        else setDestination(null);
       } finally {
         setLoading(false);
       }
     };
     fetchDestination();
-  }, [id]);
+  }, [destId]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!destId || typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+      const list: string[] = raw ? JSON.parse(raw) : [];
+      setIsSaved(Array.isArray(list) && list.includes(destId));
+    } catch {
+      setIsSaved(false);
+    }
+  }, [destId]);
 
   useEffect(() => {
     if (!destination?.id) return;
@@ -91,11 +201,89 @@ export default function DestinationDetail() {
     });
   }, [destination?.id, destination?.region, destination?.tag]);
 
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxImage(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxImage]);
+
+  const guide = useMemo(() => {
+    if (!destination) return null;
+    return (
+      destination.fieldGuide ||
+      getDestinationFieldGuide(destination.id) ||
+      buildFallbackGuide(destination)
+    );
+  }, [destination]);
+
+  const similarDestinations = useMemo(() => {
+    if (!destination) return [];
+    const candidates = fallbackDestinations.filter(
+      (d) => d.id !== destination.id && (destination.id === "philippines" || d.id !== "philippines")
+    );
+    const scored = candidates.map((d) => {
+      let score = 0;
+      if (d.tag === destination.tag) score += 2;
+      if (d.region === destination.region) score += 2;
+      return { dest: d, score };
+    });
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 3).map((s) => s.dest);
+  }, [destination]);
+
+  const handleToggleSave = () => {
+    if (!destination || typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+      const list: string[] = raw ? JSON.parse(raw) : [];
+      const next = list.includes(destination.id)
+        ? list.filter((item) => item !== destination.id)
+        : [...list, destination.id];
+      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next));
+      const nowSaved = next.includes(destination.id);
+      setIsSaved(nowSaved);
+      trackEvent("destination_save_toggle", {
+        destination_id: destination.id,
+        saved: nowSaved,
+      });
+    } catch {
+      setIsSaved((prev) => !prev);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!destination || typeof window === "undefined") return;
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${destination.title} — Travel Kin Field Guide`,
+          text: destination.tagline,
+          url,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2400);
+      }
+      trackEvent("destination_share", { destination_id: destination.id });
+    } catch {
+      // User cancelled native share sheet or clipboard unavailable
+    }
+  };
+
   if (loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center text-sm font-medium text-slate/65">
+        Loading destination guide…
+      </div>
+    );
   }
 
-  if (!destination) {
+  if (!destination || !guide) {
     notFound();
   }
 
@@ -103,27 +291,13 @@ export default function DestinationDetail() {
   const firstPart = titleParts.slice(0, -1).join(" ").replace(/,\s*$/, "");
   const lastPart = titleParts[titleParts.length - 1];
 
-  const sections = [
-    { icon: ShieldCheck, title: "Solo-Safe", desc: "ID-verified community and 24/7 emergency support on the island." },
-    { icon: Users, title: "Kin Matching", desc: "Find 3–5 verified companions sharing this exact route." },
-    { icon: Clock, title: "Flexible Pace", desc: "Curated itineraries that prioritise freedom over strict schedules." },
-  ];
+  const filteredActivities =
+    activityFilter === "all"
+      ? guide.activities
+      : guide.activities.filter((a) => a.format === activityFilter);
 
-  const soloStats = destination.soloStats || {
-    soloRatio: "Solo-First Vibe",
-    avgAge: "25 – 38 yrs",
-    crewChemistry: "Balanced · Golden-Hour Social & Daytime Autonomy",
-    activeKinsCount: 0,
-  };
-
-  const localGuide = destination.localGuide || {
-    name: "Kuya Marco Santos",
-    role: "Lead Archipelago Navigator",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop",
-    specialty: "Secret Lagoon Routes & Reef Conservation",
-    tripsLed: 142,
-    rating: 4.98,
-  };
+  const hasVerifiedGallery =
+    Array.isArray(destination.gallery) && destination.gallery.length > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -140,8 +314,8 @@ export default function DestinationDetail() {
       />
 
       <main>
-        {/* Full Screen Hero */}
-        <section className="relative min-h-screen w-full overflow-hidden bg-slate flex flex-col justify-between pt-28 pb-16 sm:pt-32 sm:pb-20">
+        {/* ── Full Screen Hero ── */}
+        <section className="relative min-h-screen w-full overflow-hidden bg-slate flex flex-col justify-between pt-28 sm:pt-32">
           <Image
             src={destination.image}
             alt={destination.title}
@@ -149,39 +323,66 @@ export default function DestinationDetail() {
             className="object-cover"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate/85 via-slate/45 to-slate/90 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate/85 via-slate/45 to-slate/95 z-10" />
           <div className="absolute inset-0 bg-black/20 z-10" />
 
+          {/* Hero Utility Bar */}
           <div className="relative z-20 w-full max-w-7xl mx-auto px-6 flex justify-between items-center gap-4">
             <Link
               href="/destinations"
-              className="group flex items-center gap-3 px-5 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all"
+              className="group inline-flex items-center gap-2.5 px-5 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              <span className="text-xs font-bold uppercase tracking-widest">Back to Explore</span>
+              <span className="text-xs font-bold uppercase tracking-widest">
+                Back to Explore
+              </span>
             </Link>
 
-            <div className="flex gap-3">
-              <button aria-label="Share destination" className="p-3 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all group">
-                <Share2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share destination"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all text-xs font-semibold whitespace-nowrap"
+              >
+                {shareCopied ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400" />
+                    <span>Link copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-4 h-4" />
+                    <span className="hidden sm:inline">Share</span>
+                  </>
+                )}
               </button>
-              <button aria-label="Save destination" className="p-3 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-sunset transition-all group">
-                <Heart className="w-4 h-4 group-hover:fill-sunset transition-all" />
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                aria-label={isSaved ? "Remove from saved destinations" : "Save destination"}
+                aria-pressed={isSaved}
+                className={cn(
+                  "inline-flex items-center gap-2 px-4 py-2.5 backdrop-blur-md rounded-full border transition-all text-xs font-semibold whitespace-nowrap",
+                  isSaved
+                    ? "bg-sunset border-sunset text-white"
+                    : "bg-white/10 border-white/20 text-white hover:bg-white hover:text-sunset"
+                )}
+              >
+                <Heart className={cn("w-4 h-4", isSaved && "fill-current")} />
+                <span className="hidden sm:inline">{isSaved ? "Saved" : "Save"}</span>
               </button>
             </div>
           </div>
 
-          <div className="relative z-20 w-full max-w-5xl mx-auto px-6 flex-1 flex flex-col justify-center items-center text-center pt-12 pb-8">
+          {/* Centered Staggered Hero Title */}
+          <div className="relative z-20 w-full max-w-5xl mx-auto px-6 flex-1 flex flex-col justify-center items-center text-center py-12">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
-              </span>
-              {destination.tag} · {destination.subtitle}
+              {destination.region} · {destination.subtitle || destination.tag}
             </motion.span>
 
             <motion.h1
@@ -213,322 +414,657 @@ export default function DestinationDetail() {
               {destination.tagline}
             </motion.p>
           </div>
+
+          {/* At-a-Glance Strip */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35 }}
+            className="relative z-20 border-t border-white/10 bg-white/5 backdrop-blur-xl"
+          >
+            <div className="max-w-7xl mx-auto px-6 py-7 grid grid-cols-2 lg:grid-cols-4 gap-6 text-white text-center">
+              <div>
+                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                  Ideal Stay
+                </p>
+                <p className="text-base sm:text-lg font-bold text-lagoon-light mt-1 tabular-nums">
+                  {guide.idealStay}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                  Best Months
+                </p>
+                <p className="text-base sm:text-lg font-bold text-lagoon-light mt-1">
+                  {guide.bestMonths}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                  Main Entry Hub
+                </p>
+                <p className="text-base sm:text-lg font-bold text-white mt-1">
+                  {guide.entryHub}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-white/65 tracking-wide">
+                  Pace &amp; Rhythm
+                </p>
+                <p className="text-base sm:text-lg font-bold text-white mt-1">
+                  {guide.pace}
+                </p>
+              </div>
+            </div>
+          </motion.div>
         </section>
 
-        {/* Content Section */}
-        <section className="max-w-7xl mx-auto px-6 py-24 md:py-32">
-          {/* Dual-Mode Switcher: Editorial / Vibe vs Logistics & Safety */}
-          <div className="mb-14 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-slate/10">
-            <div className="inline-flex items-center p-1.5 bg-white border border-slate/10 rounded-2xl shadow-sm w-fit">
+        {/* ── Main Content Section ── */}
+        <section className="max-w-7xl mx-auto px-6 py-16 md:py-24">
+          {/* Dual-Mode Switcher + Section Jump Links */}
+          <div className="mb-14 flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate/10">
+            <div
+              role="tablist"
+              aria-label="Destination guide sections"
+              className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm w-fit"
+            >
               <button
                 type="button"
-                onClick={() => setViewMode("vibe")}
+                role="tab"
+                aria-selected={viewMode === "guide"}
+                onClick={() => setViewMode("guide")}
                 className={cn(
-                  "px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all",
-                  viewMode === "vibe"
-                    ? "bg-slate text-white shadow-md"
-                    : "text-slate/60 hover:text-slate"
+                  "px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0",
+                  viewMode === "guide"
+                    ? "bg-slate text-white shadow-sm"
+                    : "text-slate/65 hover:text-slate"
                 )}
               >
-                <Sparkles className="w-4 h-4 text-sunset" />
-                Editorial &amp; Vibe
+                <Compass className="w-4 h-4 text-lagoon-light" />
+                Field Guide &amp; Landmarks
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={viewMode === "logistics"}
                 onClick={() => setViewMode("logistics")}
                 className={cn(
-                  "px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all",
+                  "px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0",
                   viewMode === "logistics"
-                    ? "bg-slate text-white shadow-md"
-                    : "text-slate/60 hover:text-slate"
+                    ? "bg-slate text-white shadow-sm"
+                    : "text-slate/65 hover:text-slate"
                 )}
               >
-                <ShieldCheck className="w-4 h-4 text-green-500" />
-                Logistics &amp; Safety
+                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                Getting There &amp; Safety
               </button>
             </div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate/60">
-              {viewMode === "vibe"
-                ? "Editorial story, crew chemistry & curated highlights"
-                : "Offline-ready emergency contacts, connectivity & local safety"}
-            </p>
+
+            {viewMode === "guide" ? (
+              <nav
+                aria-label="On this page"
+                className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-slate/65"
+              >
+                {guide.landmarks.length > 0 && (
+                  <a href="#landmarks" className="hover:text-sunset transition-colors whitespace-nowrap">
+                    Landmarks
+                  </a>
+                )}
+                {guide.activities.length > 0 && (
+                  <a href="#things-to-do" className="hover:text-sunset transition-colors whitespace-nowrap">
+                    What to Do
+                  </a>
+                )}
+                {guide.whereToStay.length > 0 && (
+                  <a href="#where-to-stay" className="hover:text-sunset transition-colors whitespace-nowrap">
+                    Where to Stay
+                  </a>
+                )}
+                {guide.sampleFlow.length > 0 && (
+                  <a href="#sample-flow" className="hover:text-sunset transition-colors whitespace-nowrap">
+                    Sample Flow
+                  </a>
+                )}
+              </nav>
+            ) : (
+              <p className="text-sm text-slate/65 font-medium">
+                Tailored transit, connectivity, cash, and safety notes for {destination.title}.
+              </p>
+            )}
           </div>
 
           {viewMode === "logistics" ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 font-sans">
-              <div className="p-8 bg-white border border-slate/10 rounded-3xl shadow-sm space-y-4">
-                <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-red-700">
-                  <PhoneCall className="w-4 h-4" />
-                  Emergency &amp; Medical
+            /* ── Tailored Getting There & Safety View ── */
+            <div className="space-y-10">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-ocean">
+                    <Plane className="w-4 h-4 shrink-0" />
+                    <span>Getting There</span>
+                  </div>
+                  <p className="text-sm text-slate/80 leading-relaxed">
+                    {guide.logistics.gettingThere}
+                  </p>
                 </div>
-                <h3 className="text-xl font-extrabold text-slate tracking-tight">Local Rapid Response</h3>
-                <ul className="space-y-2.5 text-sm text-slate/80 font-medium">
-                  <li className="flex justify-between"><span>National Emergency</span><span className="font-bold text-slate">911 / 112</span></li>
-                  <li className="flex justify-between"><span>Tourist Police Desk</span><span className="font-bold text-slate">24/7 English Line</span></li>
-                  <li className="flex justify-between"><span>Nearest 24h Clinic</span><span className="font-bold text-slate">Within 15 mins</span></li>
-                </ul>
+
+                <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-ocean">
+                    <Bus className="w-4 h-4 shrink-0" />
+                    <span>Getting Around Locally</span>
+                  </div>
+                  <p className="text-sm text-slate/80 leading-relaxed">
+                    {guide.logistics.gettingAround}
+                  </p>
+                </div>
+
+                <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-ocean">
+                    <Sun className="w-4 h-4 shrink-0" />
+                    <span>Best Time &amp; Weather</span>
+                  </div>
+                  <p className="text-sm text-slate/80 leading-relaxed">
+                    {guide.logistics.bestTime}
+                  </p>
+                </div>
+
+                <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-ocean">
+                    <Wifi className="w-4 h-4 shrink-0" />
+                    <span>Connectivity &amp; SIMs</span>
+                  </div>
+                  <p className="text-sm text-slate/80 leading-relaxed">
+                    {guide.logistics.connectivity}
+                  </p>
+                </div>
+
+                <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-ocean">
+                    <Wallet className="w-4 h-4 shrink-0" />
+                    <span>Cash &amp; ATMs</span>
+                  </div>
+                  <p className="text-sm text-slate/80 leading-relaxed">
+                    {guide.logistics.cashAndAtms}
+                  </p>
+                </div>
+
+                <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-sunset">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span>Medical &amp; Solo Safety</span>
+                  </div>
+                  <p className="text-sm text-slate/80 leading-relaxed">
+                    {guide.logistics.medicalAndSafety}
+                  </p>
+                  <div className="pt-2">
+                    <Link
+                      href="/dashboard?tab=safety"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sunset hover:underline"
+                    >
+                      Open Safety Tools
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-7 sm:p-8 bg-slate text-white rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <p className="text-xs font-semibold text-lagoon-light tracking-wide">
+                    Practical Local Note · {destination.title}
+                  </p>
+                  <p className="text-base sm:text-lg text-white/90 leading-relaxed">
+                    {guide.logistics.localTip}
+                  </p>
+                </div>
                 <Link
-                  href="/dashboard?tab=safety"
-                  className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-700 hover:text-red-800 pt-2"
+                  href={`/dashboard?tab=hub&hub=${destination.id}`}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-sunset hover:bg-sunset-dark text-white font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
                 >
-                  Open Safety Centre &rarr;
+                  Find Crew for {destination.title}
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
-              </div>
-
-              <div className="p-8 bg-white border border-slate/10 rounded-3xl shadow-sm space-y-4">
-                <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-ocean">
-                  <Wifi className="w-4 h-4" />
-                  Connectivity &amp; Money
-                </div>
-                <h3 className="text-xl font-extrabold text-slate tracking-tight">Practical Essentials</h3>
-                <ul className="space-y-2.5 text-sm text-slate/80 font-medium">
-                  <li><strong>eSIM / 4G:</strong> Strong coverage in town centres; download offline maps before island-hopping.</li>
-                  <li><strong>Cash &amp; ATMs:</strong> Keep small local notes for ferries, tricycles, and street stalls.</li>
-                  <li><strong>Meet Before You Book:</strong> Say hello to ID-verified travellers in group chat before splitting a boat.</li>
-                </ul>
-              </div>
-
-              <div className="p-8 bg-white border border-slate/10 rounded-3xl shadow-sm space-y-4">
-                <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-amber-700">
-                  <AlertCircle className="w-4 h-4" />
-                  Transport &amp; Scam Awareness
-                </div>
-                <h3 className="text-xl font-extrabold text-slate tracking-tight">Smart Local Transit</h3>
-                <ul className="space-y-2.5 text-sm text-slate/80 font-medium">
-                  <li>Agree on boat/scooter fares upfront or book through verified Kin guides.</li>
-                  <li>Use official port counters for island transfers and check weather advisories each morning.</li>
-                  <li>Share your live Safety Pulse check-in before late-evening transit.</li>
-                </ul>
               </div>
             </div>
           ) : (
-            <div className="grid lg:grid-cols-3 gap-24">
-          <div className="lg:col-span-2 space-y-24">
-            {/* Overview */}
-            <div className="space-y-12">
-              <div className="space-y-4">
-                <h2 className="text-xs font-bold uppercase tracking-widest text-ocean">Overview</h2>
-                <h3 className="text-4xl md:text-5xl font-bold tracking-tight text-slate leading-tight">
-                  Explore on your own terms, with a <span className="text-terra">verified crew</span> when you want company.
-                </h3>
-              </div>
-              <p className="text-lg md:text-xl text-slate/70 leading-relaxed font-medium">
-                {destination.description || `Experience ${destination.title} like a local, not a tourist. Travel Kin matches you with ID-verified solo travellers on the same dates so you can split vetted local skippers, boats, and stays while keeping complete freedom over your pace.`}
-              </p>
-
-              <div className="grid md:grid-cols-3 gap-8 pt-12">
-                {sections.map((s, i) => (
-                  <div key={i} className="p-8 rounded-2xl bg-slate/5 border border-slate/5 hover:bg-white hover:shadow-2xl hover:shadow-slate/5 transition-all group">
-                    <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-ocean shadow-sm mb-6 group-hover:scale-110 transition-transform">
-                      <s.icon className="w-6 h-6" />
-                    </div>
-                    <h4 className="text-lg font-bold text-slate mb-2">{s.title}</h4>
-                    <p className="text-sm text-slate/70 leading-relaxed">{s.desc}</p>
+            /* ── Field Guide & Landmarks View ── */
+            <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+              {/* Left 8 Columns: Real Destination Guide */}
+              <div className="lg:col-span-8 space-y-20">
+                {/* 01. Overview */}
+                <div className="space-y-6">
+                  <p className="text-sm font-semibold text-ocean">
+                    01. About {destination.title}
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate leading-tight [text-wrap:balance]">
+                    {guide.overviewHeadline}
+                  </h2>
+                  <div className="space-y-4 text-base sm:text-lg text-slate/80 leading-relaxed max-w-prose">
+                    {guide.overviewParagraphs.map((para, idx) => (
+                      <p key={idx}>{para}</p>
+                    ))}
                   </div>
-                ))}
-              </div>
-
-              {/* Flash Pack Style: Solo Crew Chemistry & Vetted Local Guide */}
-              <div className="grid md:grid-cols-2 gap-8 pt-6">
-                <div className="p-8 rounded-2xl bg-slate text-white space-y-6 relative overflow-hidden">
-                  <div className="absolute -top-16 -right-16 w-40 h-40 bg-sunset/20 blur-3xl rounded-full" />
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-lagoon-light">Crew Chemistry</span>
-                    <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold uppercase tracking-widest text-white/80">
-                      Solo-First Vibe
-                    </span>
-                  </div>
-                  <div>
-                    <h4 className="text-2xl font-bold mb-2">{destination.vibe || "Electric & Communal"}</h4>
-                    <p className="text-sm text-white/60 leading-relaxed">{soloStats.crewChemistry}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10">
-                    <div>
-                      <p className="text-xs uppercase tracking-widest text-white/75 font-bold">Typical Age Range</p>
-                      <p className="text-lg font-bold text-white">{soloStats.avgAge}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-widest text-white/75 font-bold">Crew Style</p>
-                      <p className="text-lg font-bold text-lagoon-light">Flexible &amp; Small</p>
-                    </div>
+                  <div className="pt-4 border-t border-slate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                    <p className="text-slate/75">
+                      <span className="font-semibold text-slate">Solo fit:</span>{" "}
+                      {guide.soloFitSummary}
+                    </p>
                   </div>
                 </div>
 
-                <div className="p-8 rounded-2xl bg-white border border-slate/10 shadow-xl shadow-slate/5 flex flex-col justify-between space-y-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ocean">Vetted Local Skipper</span>
-                    <span className="text-xs font-bold text-slate/65">Local Resident</span>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-ocean/20 shrink-0">
-                      <Image src={localGuide.avatar} alt={localGuide.name} fill className="object-cover" />
+                {/* 02. Must-See Landmarks & Where to Go */}
+                {guide.landmarks.length > 0 && (
+                  <div id="landmarks" className="space-y-8 scroll-mt-28">
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-ocean">
+                        02. Where to Go
+                      </p>
+                      <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate">
+                        Key Landmarks &amp; Must-See Places
+                      </h3>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-lg font-bold text-slate">{localGuide.name}</h4>
-                        <ShieldCheck className="w-4 h-4 text-ocean" />
+
+                    <div className="divide-y divide-slate/10 border-t border-b border-slate/10">
+                      {guide.landmarks.map((landmark, idx) => (
+                        <div
+                          key={landmark.name}
+                          className="py-6 sm:py-7 grid sm:grid-cols-12 gap-4 sm:gap-6 items-start"
+                        >
+                          <div className="sm:col-span-1 text-sm font-bold text-sunset tabular-nums pt-0.5">
+                            {String(idx + 1).padStart(2, "0")}
+                          </div>
+                          <div className="sm:col-span-11 space-y-2">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                              <h4 className="text-lg sm:text-xl font-bold text-slate">
+                                {landmark.name}
+                              </h4>
+                              <p className="text-xs font-medium text-slate/60">
+                                {landmark.area} · {landmark.category}
+                              </p>
+                            </div>
+                            <p className="text-sm sm:text-base text-slate/75 leading-relaxed">
+                              {landmark.summary}
+                            </p>
+                            <p className="text-xs sm:text-sm text-ocean font-medium pt-1">
+                              Tip: {landmark.tip}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 03. What to Do (Solo vs Crew-Friendly) */}
+                {guide.activities.length > 0 && (
+                  <div id="things-to-do" className="space-y-8 scroll-mt-28">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                      <div className="space-y-2">
+                        <p className="text-sm font-semibold text-ocean">
+                          03. Things to Do
+                        </p>
+                        <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate">
+                          Experiences Worth Planning
+                        </h3>
                       </div>
-                      <p className="text-xs font-bold text-slate/70">{localGuide.role}</p>
-                    </div>
-                  </div>
-                  <p className="text-xs text-slate/60 font-medium leading-relaxed">
-                    Specialty: <span className="text-slate font-bold">{localGuide.specialty}</span>
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            {/* Gallery Preview */}
-            {(destination.gallery && destination.gallery.length > 0) && (
-              <div className="space-y-12">
-                <div className="flex justify-between items-end">
-                  <div className="space-y-4">
-                    <h2 className="text-xs font-bold uppercase tracking-widest text-sunset">The Vibe</h2>
-                    <h3 className="text-4xl font-bold text-slate">Visual Narrative</h3>
-                  </div>
-                  <button className="text-xs font-bold uppercase tracking-widest text-slate hover:text-ocean transition-colors">
-                    View All Photos
-                  </button>
-                </div>
+                      <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-lg w-fit">
+                        {(["all", "Great Solo", "Better with a Crew"] as const).map(
+                          (filter) => (
+                            <button
+                              key={filter}
+                              type="button"
+                              onClick={() => setActivityFilter(filter)}
+                              className={cn(
+                                "px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0",
+                                activityFilter === filter
+                                  ? "bg-slate text-white"
+                                  : "text-slate/65 hover:text-slate"
+                              )}
+                            >
+                              {filter === "all" ? "All" : filter}
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="relative aspect-[4/5] rounded-2xl overflow-hidden">
-                    <Image src={destination.gallery[0] || "https://images.pexels.com/photos/16141092/pexels-photo-16141092.jpeg?auto=compress&cs=tinysrgb&w=800"} fill className="object-cover hover:scale-105 transition-transform duration-700" alt="Vibe 1" />
-                  </div>
-                  <div className="space-y-6 flex flex-col">
-                    <div className="relative flex-grow rounded-2xl overflow-hidden">
-                      <Image src={destination.gallery[1] || "https://images.pexels.com/photos/573850/pexels-photo-573850.jpeg?auto=compress&cs=tinysrgb&w=800"} fill className="object-cover hover:scale-105 transition-transform duration-700" alt="Vibe 2" />
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      {filteredActivities.map((activity) => (
+                        <div
+                          key={activity.title}
+                          className="p-6 bg-white border border-slate/10 rounded-2xl flex flex-col justify-between space-y-3"
+                        >
+                          <div className="space-y-2">
+                            <p className="text-xs font-semibold text-slate/60">
+                              <span
+                                className={
+                                  activity.format === "Better with a Crew"
+                                    ? "text-sunset"
+                                    : "text-ocean"
+                                }
+                              >
+                                {activity.format}
+                              </span>{" "}
+                              · {activity.duration}
+                            </p>
+                            <h4 className="text-lg font-bold text-slate leading-snug">
+                              {activity.title}
+                            </h4>
+                            <p className="text-sm text-slate/75 leading-relaxed">
+                              {activity.description}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="relative aspect-[3/2] rounded-2xl overflow-hidden">
-                      <Image src={destination.gallery[2] || "https://images.pexels.com/photos/4982560/pexels-photo-4982560.jpeg?auto=compress&cs=tinysrgb&w=800"} fill className="object-cover hover:scale-105 transition-transform duration-700" alt="Vibe 3" />
-                    </div>
                   </div>
-                </div>
-              </div>
-            )}
+                )}
 
-            {/* Survival Guide */}
-            {destination.survivalGuide && (
-              <div className="space-y-12 pt-12 border-t border-slate-100">
-                <div className="space-y-4">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-ocean">Local Knowledge</h2>
-                  <h3 className="text-4xl font-bold text-slate">Survival Guide</h3>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-8">
-                  {destination.survivalGuide.bestTime && (
-                    <div className="p-6 bg-slate-50 rounded-3xl">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Best Time</h4>
-                      <p className="font-medium text-slate-700">{destination.survivalGuide.bestTime}</p>
+                {/* 04. Where to Stay */}
+                {guide.whereToStay.length > 0 && (
+                  <div id="where-to-stay" className="space-y-8 scroll-mt-28">
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-ocean">
+                        04. Where to Base Yourself
+                      </p>
+                      <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate">
+                        Best Areas &amp; Neighbourhoods
+                      </h3>
                     </div>
-                  )}
-                  {destination.survivalGuide.connectivity && (
-                    <div className="p-6 bg-slate-50 rounded-3xl">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Connectivity</h4>
-                      <p className="font-medium text-slate-700">{destination.survivalGuide.connectivity}</p>
-                    </div>
-                  )}
-                  {destination.survivalGuide.transport && (
-                    <div className="p-6 bg-slate-50 rounded-3xl">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Transport</h4>
-                      <p className="font-medium text-slate-700">{destination.survivalGuide.transport}</p>
-                    </div>
-                  )}
-                  {destination.survivalGuide.cash && (
-                    <div className="p-6 bg-slate-50 rounded-3xl">
-                      <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Cash & ATMs</h4>
-                      <p className="font-medium text-slate-700">{destination.survivalGuide.cash}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
 
-          {/* Sidebar / Booking Card */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-32 space-y-8">
-              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate/10 shadow-xl shadow-slate/10 overflow-hidden relative">
-                <div className="flex justify-between items-start gap-3 mb-8">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate/65 block mb-2">Estimated Solo Budget</span>
-                    <div className="flex items-baseline gap-2 flex-wrap">
-                      <h4 className="text-4xl xl:text-5xl font-extrabold tracking-tight tabular-nums text-slate">{destination.price}</h4>
-                      <span className="text-slate/65 font-bold uppercase text-xs tracking-wider">/ Est. 7 Days</span>
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      {guide.whereToStay.map((area) => (
+                        <div
+                          key={area.name}
+                          className="p-6 bg-white border border-slate/10 rounded-2xl space-y-2.5"
+                        >
+                          <h4 className="text-lg font-bold text-slate">
+                            {area.name}
+                          </h4>
+                          <p className="text-xs font-medium text-ocean">
+                            {area.vibe} · Best for: {area.bestFor}
+                          </p>
+                          <p className="text-sm text-slate/75 leading-relaxed">
+                            {area.description}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                  <div className="px-3.5 py-1 bg-ocean/10 text-ocean rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap">
-                    Shared Splits
-                  </div>
-                </div>
+                )}
 
-                <div className="space-y-4 mb-8">
-                  <div className="flex items-center gap-3.5 text-slate/75">
-                    <Calendar className="w-5 h-5 text-sunset shrink-0" />
-                    <span className="text-sm font-medium">Flexible 5–8 day island loops</span>
-                  </div>
-                  <div className="flex items-center gap-3.5 text-slate/75">
-                    <MapPin className="w-5 h-5 text-ocean shrink-0" />
-                    <span className="text-sm font-medium">Split vetted boats, skippers &amp; stays directly</span>
-                  </div>
-                  <div className="flex items-center gap-3.5 text-slate/75">
-                    <Users className="w-5 h-5 text-terra shrink-0" />
-                    <span className="text-sm font-medium">Small crews of 4–8 verified solo travellers</span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <Link
-                    href={`/dashboard?tab=hub&hub=${destination.id}`}
-                    className="w-full px-6 py-4 bg-slate text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-slate/20 hover:bg-slate-mid active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 text-center"
+                {/* 05. Local Food & Sample Itinerary */}
+                {(guide.localFood.length > 0 || guide.sampleFlow.length > 0) && (
+                  <div
+                    id="sample-flow"
+                    className="space-y-12 pt-10 border-t border-slate/10 scroll-mt-28"
                   >
-                    <span className="leading-snug">Apply to Join Crew</span>
-                    <ArrowRight className="w-4 h-4 text-lagoon-light shrink-0" />
-                  </Link>
-                  <Link
-                    href={`/dashboard?tab=itinerary`}
-                    className="w-full px-6 py-3.5 bg-sunset/10 border border-sunset/20 text-sunset rounded-xl font-bold uppercase tracking-wider text-xs hover:bg-sunset hover:text-white transition-all flex items-center justify-center gap-2 text-center"
-                  >
-                    <Calendar className="w-4 h-4 shrink-0" />
-                    <span className="leading-snug">Save to My Wander List</span>
-                  </Link>
-                  <p className="text-xs text-center text-slate/65 font-medium leading-relaxed pt-1">
-                    Book your own flights · 100% ID-verified crew before chat.
-                  </p>
-                </div>
+                    {guide.localFood.length > 0 && (
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                          <p className="text-sm font-semibold text-ocean flex items-center gap-2">
+                            <Utensils className="w-4 h-4" />
+                            <span>05. What to Eat</span>
+                          </p>
+                          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate">
+                            Local Dishes to Try
+                          </h3>
+                        </div>
+
+                        <div className="divide-y divide-slate/10 border-t border-b border-slate/10">
+                          {guide.localFood.map((item) => (
+                            <div
+                              key={item.dish}
+                              className="py-4 grid sm:grid-cols-12 gap-2 sm:gap-6"
+                            >
+                              <h4 className="sm:col-span-4 text-sm sm:text-base font-bold text-slate">
+                                {item.dish}
+                              </h4>
+                              <p className="sm:col-span-8 text-sm text-slate/75 leading-relaxed">
+                                {item.note}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {guide.sampleFlow.length > 0 && (
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                          <p className="text-sm font-semibold text-ocean">
+                            Suggested Pacing
+                          </p>
+                          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate">
+                            Sample {guide.idealStay} Flow
+                          </h3>
+                        </div>
+
+                        <div className="divide-y divide-slate/10 border-t border-b border-slate/10">
+                          {guide.sampleFlow.map((stop) => (
+                            <div
+                              key={stop.day}
+                              className="py-5 grid sm:grid-cols-12 gap-2 sm:gap-6 items-baseline"
+                            >
+                              <span className="sm:col-span-3 text-sm font-bold text-sunset tabular-nums">
+                                {stop.day}
+                              </span>
+                              <div className="sm:col-span-9 space-y-1">
+                                <h4 className="text-base font-bold text-slate">
+                                  {stop.title}
+                                </h4>
+                                <p className="text-sm text-slate/75 leading-relaxed">
+                                  {stop.plan}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Verified Destination Gallery (only when place-specific photos exist) */}
+                {hasVerifiedGallery && (
+                  <div className="space-y-6 pt-10 border-t border-slate/10">
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-ocean">
+                        Photo Snapshots
+                      </p>
+                      <h3 className="text-2xl font-bold text-slate">
+                        Scenes from {destination.title}
+                      </h3>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      {destination.gallery.map((photo, idx) => (
+                        <button
+                          key={`${photo}-${idx}`}
+                          type="button"
+                          onClick={() => setLightboxImage(photo)}
+                          className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate/10 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunset"
+                          aria-label={`View photo ${idx + 1} of ${destination.title}`}
+                        >
+                          <Image
+                            src={photo}
+                            alt={`${destination.title} view ${idx + 1}`}
+                            fill
+                            sizes="(max-width: 640px) 50vw, 33vw"
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="p-8 rounded-2xl bg-ocean/5 border border-ocean/10 flex items-center gap-6">
-                <div className="flex -space-x-3">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-slate/10 overflow-hidden">
-                      <Image src={`https://i.pravatar.cc/100?u=${i + 10}`} width={40} height={40} alt="Explorer" />
+              {/* Right 4 Columns: Sticky Trip Snapshot Sidebar */}
+              <aside className="lg:col-span-4">
+                <div className="lg:sticky lg:top-28 space-y-6">
+                  <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate/10 shadow-sm space-y-6">
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-slate/60">
+                        Typical Solo Budget · {guide.idealStay}
+                      </p>
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-slate">
+                          {destination.price}
+                        </span>
+                        <span className="text-xs font-medium text-slate/60">
+                          estimated on-the-ground
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate/70 leading-relaxed pt-1">
+                        {guide.budgetNote}
+                      </p>
                     </div>
-                  ))}
+
+                    <div className="divide-y divide-slate/10 border-t border-b border-slate/10 text-sm">
+                      <div className="py-3 flex justify-between gap-4">
+                        <span className="text-slate/60">Region</span>
+                        <span className="font-semibold text-slate text-right">
+                          {destination.region}
+                        </span>
+                      </div>
+                      <div className="py-3 flex justify-between gap-4">
+                        <span className="text-slate/60">Best Months</span>
+                        <span className="font-semibold text-slate text-right">
+                          {guide.bestMonths}
+                        </span>
+                      </div>
+                      <div className="py-3 flex justify-between gap-4">
+                        <span className="text-slate/60">Entry Hub</span>
+                        <span className="font-semibold text-slate text-right">
+                          {guide.entryHub}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <Link
+                        href={`/dashboard?tab=hub&hub=${destination.id}`}
+                        className="w-full px-5 py-3.5 bg-sunset hover:bg-sunset-dark text-white rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                      >
+                        <span>Explore Crew Hub</span>
+                        <ArrowRight className="w-4 h-4 shrink-0" />
+                      </Link>
+
+                      <Link
+                        href="/dashboard?tab=itinerary"
+                        className="w-full px-5 py-3 bg-white hover:bg-slate/5 text-slate border border-slate/15 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                      >
+                        <Calendar className="w-4 h-4 text-ocean shrink-0" />
+                        <span>Open Trip Planner</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={handleToggleSave}
+                        className="w-full px-5 py-3 bg-slate/5 hover:bg-slate/10 text-slate rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                      >
+                        <Bookmark
+                          className={cn(
+                            "w-4 h-4 shrink-0",
+                            isSaved ? "text-sunset fill-sunset" : "text-slate/65"
+                          )}
+                        />
+                        <span>
+                          {isSaved ? "Saved to Your List" : "Save Destination"}
+                        </span>
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-slate/60 leading-relaxed">
+                      Book your own flights and stays. Travel Kin helps solo travellers
+                      coordinate shared routes and split local costs.
+                    </p>
+                  </div>
+
+                  {/* Honest Local Hosts & Logistics Shortcut Card */}
+                  <div className="p-6 rounded-2xl bg-slate/[0.03] border border-slate/10 space-y-3">
+                    <p className="text-xs font-semibold text-ocean">
+                      Local Hosts &amp; Safety
+                    </p>
+                    <h4 className="text-base font-bold text-slate">
+                      Vetted local guides for {destination.title}
+                    </h4>
+                    <p className="text-sm text-slate/75 leading-relaxed">
+                      We onboard local hosts through a manual verification queue before
+                      listing bookable tours. Check practical entry and safety notes
+                      before you travel.
+                    </p>
+                    <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("logistics")}
+                        className="text-sunset hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>Read Getting There &amp; Safety</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <Link
+                        href="/become-a-guide"
+                        className="text-slate/70 hover:text-slate"
+                      >
+                        Apply as a local host
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-ocean mb-1">Crew Status</p>
-                  <p className="text-xs font-bold text-slate">4 Explorers already confirmed</p>
-                </div>
-              </div>
-            </div>
-          </div>
+              </aside>
             </div>
           )}
         </section>
 
-        {/* Similar Destinations */}
-        <section className="bg-slate py-32 px-6">
+        {/* ── Smart Similar Destinations ── */}
+        <section className="bg-slate py-24 px-6">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-lagoon-light mb-20">Similar Paradises</h2>
-            <div className="grid md:grid-cols-3 gap-12">
-              {fallbackDestinations.filter(d => d.id !== destination.id).slice(0, 3).map((dest) => (
-                <Link key={dest.id} href={`/destinations/${dest.id}`} className="group">
-                  <div className="relative aspect-[4/5] rounded-2xl overflow-hidden mb-6">
-                    <Image src={dest.image} fill className="object-cover group-hover:scale-110 transition-transform duration-700" alt={dest.title} />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate to-transparent opacity-60" />
-                    <div className="absolute bottom-8 left-8">
-                      <h4 className="text-2xl font-bold text-white mb-2">{dest.title}</h4>
-                      <p className="text-white/60 text-xs font-bold uppercase tracking-widest">{dest.tagline}</p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-lagoon-light tracking-wide">
+                  Keep Exploring
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  Destinations That Pair Well with {destination.title}
+                </h2>
+              </div>
+              <Link
+                href="/destinations"
+                className="text-sm font-semibold text-white/80 hover:text-lagoon-light transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <span>View all destinations</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8">
+              {similarDestinations.map((dest) => (
+                <Link
+                  key={dest.id}
+                  href={`/destinations/${dest.id}`}
+                  className="group block"
+                >
+                  <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-4 bg-white/5">
+                    <Image
+                      src={dest.image}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-700"
+                      alt={dest.title}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate/85 via-slate/20 to-transparent" />
+                    <div className="absolute bottom-5 left-5 right-5">
+                      <p className="text-xs font-medium text-lagoon-light mb-1">
+                        {dest.region} · {dest.vibe}
+                      </p>
+                      <h3 className="text-xl font-bold text-white">
+                        {dest.title}
+                      </h3>
+                      <p className="text-white/75 text-sm mt-0.5 line-clamp-1">
+                        {dest.tagline}
+                      </p>
                     </div>
                   </div>
                 </Link>
@@ -537,6 +1073,43 @@ export default function DestinationDetail() {
           </div>
         </section>
       </main>
+
+      {/* Photo Lightbox */}
+      <AnimatePresence>
+        {lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxImage(null)}
+            className="fixed inset-0 z-50 bg-slate/95 backdrop-blur-sm flex items-center justify-center p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Photo preview"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxImage(null)}
+              aria-label="Close photo preview"
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl aspect-[4/3] rounded-2xl overflow-hidden"
+            >
+              <Image
+                src={lightboxImage}
+                alt={destination.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 896px"
+                className="object-contain"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </div>

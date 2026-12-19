@@ -1,4 +1,5 @@
 import { ShieldCheck, Users, Compass, Globe, Mountain, Waves, TreePine, MapPin } from "lucide-react";
+import { DESTINATION_GUIDES, type DestinationFieldGuide } from "./data/destinationGuides";
 
 export const getIconComponent = (iconName: string) => {
   const icons: Record<string, any> = {
@@ -92,13 +93,13 @@ export interface DestinationMetadata {
     transport: string;
     cash: string;
   };
-  soloStats: {
+  soloStats?: {
     soloRatio: string;
     avgAge: string;
     crewChemistry: string;
     activeKinsCount: number;
   };
-  localGuide: {
+  localGuide?: {
     name: string;
     role: string;
     avatar: string;
@@ -106,36 +107,8 @@ export interface DestinationMetadata {
     tripsLed: number;
     rating: number;
   };
+  fieldGuide?: DestinationFieldGuide;
 }
-
-const DEFAULT_GALLERY = [
-  "https://images.pexels.com/photos/13874296/pexels-photo-13874296.jpeg?auto=compress&cs=tinysrgb&w=800",
-  "https://images.pexels.com/photos/3533659/pexels-photo-3533659.jpeg?auto=compress&cs=tinysrgb&w=800",
-  "https://images.pexels.com/photos/13518466/pexels-photo-13518466.jpeg?auto=compress&cs=tinysrgb&w=800",
-];
-
-const DEFAULT_SURVIVAL_GUIDE = {
-  bestTime: "November – May (Dry tropical season with calm seas)",
-  connectivity: "5G/LTE in town centres; Starlink at verified Kin co-working cafés",
-  transport: "Verified tricycles, scooter rentals (international licence required) & island ferries",
-  cash: "GCash widely accepted; carry PHP cash for outer-island boat crews",
-};
-
-const DEFAULT_SOLO_STATS = {
-  soloRatio: "94% Solo Travellers",
-  avgAge: "25 – 38 yrs",
-  crewChemistry: "Balanced · Golden-Hour Social & Daytime Autonomy",
-  activeKinsCount: 18,
-};
-
-const DEFAULT_LOCAL_GUIDE = {
-  name: "Kuya Marco Santos",
-  role: "Lead Archipelago Navigator",
-  avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop",
-  specialty: "Secret Lagoon Routes & Reef Conservation",
-  tripsLed: 142,
-  rating: 4.98,
-};
 
 const rawDestinations = [
   {
@@ -330,7 +303,7 @@ const rawDestinations = [
     title: "Bohol",
     subtitle: "Central Visayas",
     tagline: "Chocolate Hills & Tarsiers",
-    image: "https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?q=80&w=800&auto=format&fit=crop",
+    image: "/images/destinations/bohol.jpg",
     rating: 4.8,
     region: "Visayas",
     vibe: "Natural & Curious",
@@ -425,14 +398,22 @@ const rawDestinations = [
   },
 ];
 
-export const destinations: DestinationMetadata[] = rawDestinations.map((d: any) => ({
-  ...d,
-  subtitle: d.subtitle ?? d.region,
-  gallery: d.gallery ?? DEFAULT_GALLERY,
-  survivalGuide: d.survivalGuide ?? DEFAULT_SURVIVAL_GUIDE,
-  soloStats: d.soloStats ?? DEFAULT_SOLO_STATS,
-  localGuide: d.localGuide ?? DEFAULT_LOCAL_GUIDE,
-}));
+export const destinations: DestinationMetadata[] = rawDestinations.map((d: any) => {
+  const guide = DESTINATION_GUIDES[d.id];
+  return {
+    ...d,
+    subtitle: d.subtitle ?? d.region,
+    description: d.description ?? guide?.overviewParagraphs?.[0],
+    gallery: d.gallery ?? [],
+    survivalGuide: d.survivalGuide ?? {
+      bestTime: guide?.logistics.bestTime ?? "November – May",
+      connectivity: guide?.logistics.connectivity ?? "4G/LTE in main towns",
+      transport: guide?.logistics.gettingAround ?? "Local transit and accredited guides",
+      cash: guide?.logistics.cashAndAtms ?? "Carry PHP cash alongside a backup card",
+    },
+    fieldGuide: guide,
+  };
+});
 
 export const features = [
   {
