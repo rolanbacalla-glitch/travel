@@ -266,7 +266,7 @@ export default function CrewPage() {
       />
 
       {/* ── Hero Section ── */}
-      <section className="relative min-h-[82vh] flex flex-col justify-between overflow-hidden bg-slate">
+      <section className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-slate">
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/safety/community.png"
@@ -275,40 +275,44 @@ export default function CrewPage() {
             priority
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate/85 via-slate/60 to-slate/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate/80 via-slate/45 to-slate/90 z-10" />
+          <div className="absolute inset-0 bg-black/20 z-10" />
         </div>
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-6 pt-28 pb-16 sm:pt-36 sm:pb-20 flex-1 flex flex-col justify-center">
+        <div className="relative z-20 max-w-5xl w-full mx-auto px-6 pt-32 pb-20 sm:pt-36 sm:pb-24 flex-1 flex flex-col justify-center items-center text-center">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-            className="max-w-3xl"
+            transition={{ duration: 0.7 }}
+            className="w-full"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-lagoon-light mb-5">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
+              </span>
               Travel Kin Crews · Philippines &amp; Southeast Asia
-            </p>
-            <h1
-              className="text-[34px] sm:text-5xl lg:text-[58px] font-bold text-white leading-[1.2] tracking-tight mb-6 drop-shadow-sm"
-              style={{ textWrap: "balance" }}
-            >
-              Travel solo, with a{" "}
-              <span className="font-script font-normal tracking-normal text-lagoon-light inline-block text-[1.32em] leading-[0.95] align-baseline px-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+            </span>
+
+            <h1 className="text-[36px] sm:text-5xl lg:text-[60px] font-bold text-white leading-[1.12] tracking-tight mb-6 drop-shadow-sm [text-wrap:balance]">
+              <span className="block">Travel solo, with a</span>
+              <span className="block font-script font-normal tracking-normal text-lagoon-light text-[54px] sm:text-[74px] lg:text-[90px] leading-[1.05] mt-1 mb-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
                 verified crew
-              </span>{" "}
-              when it counts.
+              </span>
+              <span className="block">when it counts.</span>
             </h1>
-            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl leading-relaxed mb-10">
+
+            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
               Skip crowded tour buses and unverified messages. Meet other solo travellers and
               trusted local hosts in small groups that travel the same route, share real costs,
               and verify their ID before meeting.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href={joinHref}
                 onClick={() => trackEvent("crew_hero_cta_click", { target: "join" })}
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-sunset hover:bg-sunset-dark text-white font-bold text-sm sm:text-base transition-colors shadow-xl shadow-slate/30 whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl bg-sunset hover:bg-sunset-dark text-white font-bold text-sm sm:text-base transition-colors shadow-xl shadow-slate/30 whitespace-nowrap"
               >
                 {joinLabel}
                 <ArrowRight className="w-4 h-4" />
@@ -316,7 +320,7 @@ export default function CrewPage() {
               <Link
                 href="/dashboard?tab=hub"
                 onClick={() => trackEvent("crew_hero_cta_click", { target: "preview" })}
-                className="inline-flex items-center gap-2 px-7 py-4 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base backdrop-blur-md transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-9 py-4 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base backdrop-blur-md transition-colors whitespace-nowrap"
               >
                 Preview in App
               </Link>
@@ -325,8 +329,8 @@ export default function CrewPage() {
         </div>
 
         {/* Bottom Stats Bar */}
-        <div className="relative z-10 border-t border-white/10 bg-slate/70 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-6 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-white">
+        <div className="relative z-20 border-t border-white/10 bg-white/5 backdrop-blur-xl">
+          <div className="max-w-7xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-white text-center">
             {[
               { value: "Small Groups", label: "Never a crowded tour bus" },
               { value: "ID First", label: "Verify before you message" },
