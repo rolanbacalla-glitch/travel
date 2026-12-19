@@ -27,11 +27,14 @@ const MIN_PASSWORD_LENGTH = 8;
 const RESEND_COOLDOWN_SECONDS = 60;
 const FAILURE_COOLDOWN_THRESHOLD = 5;
 const FAILURE_COOLDOWN_SECONDS = 15;
+const SUPPORT_EMAIL = "support@travelkin.co.uk";
+const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Travel Kin Sign-In Help")}`;
 
 interface FormattedAuthError {
   message: string;
   isNeutral?: boolean;
   triggerCooldownSeconds?: number;
+  showSupportLink?: boolean;
 }
 
 function getSafeNextPath(rawNext: string | null): string {
@@ -117,12 +120,14 @@ function formatAuthError(err: unknown): FormattedAuthError {
       return {
         message:
           "This account has been disabled. Please contact Travel Kin support if you believe this is an error.",
+        showSupportLink: true,
       };
     case "auth/too-many-requests":
       return {
         message:
           "Too many attempts in a short time. Please wait a moment before trying again, or reset your password.",
         triggerCooldownSeconds: 30,
+        showSupportLink: true,
       };
     case "auth/network-request-failed":
       return {
@@ -153,18 +158,27 @@ function formatAuthError(err: unknown): FormattedAuthError {
       return {
         message:
           "Sign-in is temporarily unavailable on this domain. Please try again later or contact support.",
+        showSupportLink: true,
       };
     case "auth/operation-not-allowed":
       return {
         message: "This sign-in method is currently unavailable. Please try another option.",
+        showSupportLink: true,
       };
     case "auth/requires-recent-login":
       return {
         message: "For your security, please sign in again to continue.",
       };
+    case "auth/firebase-app-check-token-is-invalid":
+      return {
+        message:
+          "Security verification could not be completed. Please refresh the page and try again.",
+        showSupportLink: true,
+      };
     default:
       return {
         message: "We couldn't complete your request right now. Please try again in a moment.",
+        showSupportLink: true,
       };
   }
 }
@@ -241,6 +255,7 @@ function LoginFormContent() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState("");
+  const [showSupportInError, setShowSupportInError] = useState(false);
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -261,6 +276,7 @@ function LoginFormContent() {
   const switchMode = useCallback((nextMode: AuthMode) => {
     setMode(nextMode);
     setError("");
+    setShowSupportInError(false);
     setNotice("");
     if (nextMode !== "signup") {
       setConfirmPassword("");
@@ -311,8 +327,10 @@ function LoginFormContent() {
     if (formatted.isNeutral) {
       setNotice(formatted.message);
       setError("");
+      setShowSupportInError(false);
     } else {
       setError(formatted.message);
+      setShowSupportInError(Boolean(formatted.showSupportLink));
       setNotice("");
       failedAttemptsRef.current += 1;
 
@@ -332,6 +350,7 @@ function LoginFormContent() {
     if (isBusy || retryCooldown > 0) return;
 
     setError("");
+    setShowSupportInError(false);
     setNotice("");
 
     const trimmedEmail = email.trim().toLowerCase();
@@ -403,6 +422,7 @@ function LoginFormContent() {
     if (isBusy || retryCooldown > 0) return;
 
     setError("");
+    setShowSupportInError(false);
     setNotice("");
     setIsGoogleLoading(true);
     logFirebaseEvent("google_login_click", { method: "google" });
@@ -430,6 +450,7 @@ function LoginFormContent() {
     if (isBusy || resendCooldown > 0) return;
 
     setError("");
+    setShowSupportInError(false);
     setNotice("");
 
     const trimmedEmail = email.trim().toLowerCase();
@@ -466,6 +487,7 @@ function LoginFormContent() {
     if (isBusy || resendCooldown > 0) return;
 
     setError("");
+    setShowSupportInError(false);
     setNotice("");
     setIsResending(true);
     try {
@@ -484,6 +506,7 @@ function LoginFormContent() {
     if (isBusy) return;
 
     setError("");
+    setShowSupportInError(false);
     setNotice("");
     setIsCheckingVerification(true);
     try {
@@ -507,6 +530,7 @@ function LoginFormContent() {
   const handleUseDifferentEmail = async () => {
     if (isBusy) return;
     setError("");
+    setShowSupportInError(false);
     setNotice("");
     try {
       await signOutUser();
@@ -575,7 +599,17 @@ function LoginFormContent() {
             className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 outline-none"
           >
             <AlertCircle className="w-5 h-5 shrink-0 text-red-600 mt-0.5" />
-            <span>{error}</span>
+            <div className="space-y-1.5">
+              <p>{error}</p>
+              {showSupportInError && (
+                <a
+                  href={SUPPORT_MAILTO}
+                  className="inline-block text-xs font-bold text-red-900 underline underline-offset-2 hover:text-red-700"
+                >
+                  Contact Travel Kin support ({SUPPORT_EMAIL})
+                </a>
+              )}
+            </div>
           </div>
         )}
 
@@ -961,10 +995,19 @@ function LoginFormContent() {
         )}
       </motion.div>
 
-      <div className="mt-8 relative z-10">
-        <Link href="/" className="text-sm font-bold text-slate/65 hover:text-slate transition-colors">
+      <div className="mt-8 relative z-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
+        <Link href="/" className="font-bold text-slate/65 hover:text-slate transition-colors">
           ← Back to home
         </Link>
+        <span className="text-slate/25" aria-hidden="true">
+          |
+        </span>
+        <a
+          href={SUPPORT_MAILTO}
+          className="font-semibold text-sunset hover:underline transition-colors"
+        >
+          Need help? Contact support
+        </a>
       </div>
     </div>
   );
