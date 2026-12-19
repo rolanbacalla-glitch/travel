@@ -280,35 +280,49 @@ export default function CrewPage() {
         </div>
 
         <div className="relative z-20 max-w-5xl w-full mx-auto px-6 pt-32 pb-20 sm:pt-36 sm:pb-24 flex-1 flex flex-col justify-center items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="w-full"
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md">
+          <div className="w-full">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
+            >
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
               </span>
               Travel Kin Crews · Philippines &amp; Southeast Asia
-            </span>
+            </motion.span>
 
-            <h1 className="text-[36px] sm:text-5xl lg:text-[60px] font-bold text-white leading-[1.12] tracking-tight mb-6 drop-shadow-sm [text-wrap:balance]">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-[36px] sm:text-5xl lg:text-[60px] font-bold text-white leading-[1.12] tracking-tight mb-6 drop-shadow-sm [text-wrap:balance]"
+            >
               <span className="block">Travel solo, with a</span>
               <span className="block font-script font-normal tracking-normal text-lagoon-light text-[54px] sm:text-[74px] lg:text-[90px] leading-[1.05] mt-1 mb-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
                 verified crew
               </span>
               <span className="block">when it counts.</span>
-            </h1>
+            </motion.h1>
 
-            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-medium mb-10"
+            >
               Skip crowded tour buses and unverified messages. Meet other solo travellers and
               trusted local hosts in small groups that travel the same route, share real costs,
               and verify their ID before meeting.
-            </p>
+            </motion.p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
               <Link
                 href={joinHref}
                 onClick={() => trackEvent("crew_hero_cta_click", { target: "join" })}
@@ -324,12 +338,17 @@ export default function CrewPage() {
               >
                 Preview in App
               </Link>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
 
         {/* Bottom Stats Bar */}
-        <div className="relative z-20 border-t border-white/10 bg-white/5 backdrop-blur-xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="relative z-20 border-t border-white/10 bg-white/5 backdrop-blur-xl"
+        >
           <div className="max-w-7xl mx-auto px-6 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-white text-center">
             {[
               { value: "Small Groups", label: "Never a crowded tour bus" },
@@ -345,7 +364,7 @@ export default function CrewPage() {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ── How Crew Matching Works ── */}

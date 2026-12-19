@@ -124,44 +124,61 @@ export default function SafetyCommitmentPage() {
 
         {/* Content Area - Centered with plenty of breathing room */}
         <div className="container mx-auto px-6 relative z-10 pt-32 pb-32 flex-grow flex flex-col justify-center items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-6xl mx-auto"
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md">
+          <div className="max-w-5xl mx-auto">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
+            >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
               </span>
               Global Safety Network Active
-            </span>
+            </motion.span>
 
-            <h1 className="text-[36px] sm:text-5xl lg:text-[62px] font-bold text-white mb-6 leading-[1.12] tracking-tight drop-shadow-sm [text-wrap:balance]">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-[36px] sm:text-5xl lg:text-[62px] font-bold text-white mb-6 leading-[1.12] tracking-tight drop-shadow-sm [text-wrap:balance]"
+            >
               <span className="md:whitespace-nowrap">Your Safety is Our</span>
               <span className="block font-script font-normal tracking-normal text-lagoon-light text-[50px] sm:text-[68px] lg:text-[86px] leading-[1.1] mt-1.5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] md:whitespace-nowrap">
                 Top Priority.
               </span>
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
+            >
               We designed clear, simple safety tools for solo travellers — so you can explore freely and always know who you are meeting.
-            </p>
-            <div className="flex flex-wrap gap-6 justify-center">
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="flex flex-wrap gap-6 justify-center"
+            >
               <Link href="/destinations" className="px-10 py-5 bg-sunset text-white font-bold rounded-2xl hover:scale-105 transition-transform shadow-xl">
                 Explore Destinations
               </Link>
               <Link href="/guides" className="px-10 py-5 bg-white/10 backdrop-blur-md text-white font-bold rounded-2xl border border-white/20 hover:bg-white/20 transition-all">
                 Read Safety Guides
               </Link>
-            </div>
-          </motion.div>
-
-
+            </motion.div>
+          </div>
         </div>
 
         {/* Stats Strip */}
-        <div className="relative z-10 bg-white/5 backdrop-blur-xl border-t border-white/10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="relative z-10 bg-white/5 backdrop-blur-xl border-t border-white/10"
+        >
           <div className="container mx-auto px-6 py-10">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-white">
               {[
@@ -180,7 +197,7 @@ export default function SafetyCommitmentPage() {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* The Pillars - Interactive Section */}

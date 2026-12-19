@@ -128,51 +128,69 @@ export default function GuidesPage() {
           <div className="absolute inset-0 bg-black/25 z-10" />
         </div>
 
-        <div className="relative z-20 max-w-7xl mx-auto px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
+        <div className="relative z-20 max-w-5xl mx-auto px-6 text-center">
+          <motion.span
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
           >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
-              </span>
-              Solo Expedition 2026
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
             </span>
+            Solo Expedition 2026
+          </motion.span>
 
-            <h1 className="text-[40px] sm:text-5xl lg:text-[64px] font-bold text-white mb-6 leading-[1.1] tracking-tight drop-shadow-sm [text-wrap:balance]">
-              Solo Travel
-              <span className="block font-script font-normal tracking-normal text-lagoon-light text-[56px] sm:text-[76px] lg:text-[94px] leading-[1.08] mt-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
-                Essentials.
-              </span>
-            </h1>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-[40px] sm:text-5xl lg:text-[64px] font-bold text-white mb-6 leading-[1.1] tracking-tight drop-shadow-sm [text-wrap:balance]"
+          >
+            Solo Travel
+            <span className="block font-script font-normal tracking-normal text-lagoon-light text-[56px] sm:text-[76px] lg:text-[94px] leading-[1.08] mt-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+              Essentials.
+            </span>
+          </motion.h1>
 
-            <p className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
-              Simple, practical advice for travelling the Philippines on your own — what to pack, where to go, and how to stay safe.
-            </p>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
+          >
+            Simple, practical advice for travelling the Philippines on your own — what to pack, where to go, and how to stay safe.
+          </motion.p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a
-                href="/solo-survival-kit.pdf"
-                download
-                className="group relative w-full sm:w-auto px-9 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold rounded-xl shadow-xl transition-all active:scale-95 inline-flex items-center justify-center gap-2"
-              >
-                <span>Download PDF (Preview)</span>
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </a>
-              <a
-                href="#checklist"
-                className="w-full sm:w-auto px-9 py-4 bg-white/10 backdrop-blur-md border border-white/25 text-white font-bold rounded-xl hover:bg-white/20 transition-all inline-flex items-center justify-center"
-              >
-                View Checklist
-              </a>
-            </div>
-            <p className="mt-4 text-xs font-semibold text-amber-300/90 tracking-wide">
-              PDF Status: Placeholder file — full guide coming soon
-            </p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          >
+            <a
+              href="/solo-survival-kit.pdf"
+              download
+              className="group relative w-full sm:w-auto px-9 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold rounded-xl shadow-xl transition-all active:scale-95 inline-flex items-center justify-center gap-2"
+            >
+              <span>Download PDF (Preview)</span>
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </a>
+            <a
+              href="#checklist"
+              className="w-full sm:w-auto px-9 py-4 bg-white/10 backdrop-blur-md border border-white/25 text-white font-bold rounded-xl hover:bg-white/20 transition-all inline-flex items-center justify-center"
+            >
+              View Checklist
+            </a>
           </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="mt-4 text-xs font-semibold text-amber-300/90 tracking-wide"
+          >
+            PDF Status: Placeholder file — full guide coming soon
+          </motion.p>
         </div>
       </section>
 
