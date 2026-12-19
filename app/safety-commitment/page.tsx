@@ -244,27 +244,35 @@ export default function SafetyCommitmentPage() {
       <section className="py-24 bg-slate text-white overflow-hidden relative">
         <div className="absolute top-0 right-0 w-1/3 h-full bg-sunset/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="container mx-auto px-6 relative z-10">
-          <div className="mb-20 text-center max-w-3xl mx-auto">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">Extra Layers of Protection</h2>
+          <div className="mb-14 text-center max-w-2xl mx-auto">
+            <h2 className="text-4xl md:text-5xl font-bold mb-5">Extra Layers of Protection</h2>
             <p className="text-white/75 text-lg">Simple backup tools help keep you safe, even on remote islands with weak phone signal.</p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             {protocols.map((p, i) => (
               <motion.div
                 key={p.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
+                transition={{ delay: i * 0.08 }}
                 viewport={{ once: true }}
-                className="group p-10 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] hover:border-lagoon-light/40 transition-all duration-500"
+                className="group flex flex-col h-full p-8 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] hover:border-lagoon-light/40 transition-colors duration-300"
               >
-                <div className="w-16 h-16 rounded-2xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
-                  <p.icon className="w-8 h-8 text-lagoon-light" />
+                <div className="flex items-start gap-5 mb-5">
+                  <div className="w-12 h-12 rounded-xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center shrink-0">
+                    <p.icon className="w-6 h-6 text-lagoon-light" strokeWidth={1.75} />
+                  </div>
+                  <h4 className="text-xl sm:text-2xl font-bold leading-snug text-white pt-1 [text-wrap:balance]">
+                    {p.title}
+                  </h4>
                 </div>
-                <h4 className="text-2xl font-bold mb-4">{p.title}</h4>
-                <p className="text-white/75 leading-relaxed text-sm">{p.detail}</p>
-                <div className="mt-8 pt-8 border-t border-white/10">
-                  <span className="text-xs font-bold text-lagoon-light uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Included for every member</span>
+                <p className="text-white/80 leading-relaxed text-[15px] flex-1">
+                  {p.detail}
+                </p>
+                <div className="mt-7 pt-5 border-t border-white/10">
+                  <span className="text-xs font-semibold text-white/60 group-hover:text-lagoon-light transition-colors tracking-wide">
+                    Included for every member
+                  </span>
                 </div>
               </motion.div>
             ))}
