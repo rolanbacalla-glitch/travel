@@ -178,10 +178,10 @@ export default function DestinationDetail() {
               animate={{ opacity: 1, y: 0 }}
               className="space-y-6"
             >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sunset/20 border border-sunset/30 text-sunset text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sunset opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-sunset"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
                 </span>
                 {destination.tag} · {destination.subtitle}
               </span>
@@ -189,12 +189,12 @@ export default function DestinationDetail() {
                 {firstPart ? (
                   <>
                     {firstPart}{" "}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-sunset via-terra to-sunset bg-[length:200%_auto] animate-gradient">
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
                       {lastPart}
                     </span>
                   </>
                 ) : (
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-sunset via-terra to-sunset bg-[length:200%_auto] animate-gradient">
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
                     {destination.title}
                   </span>
                 )}
@@ -324,7 +324,7 @@ export default function DestinationDetail() {
                 <div className="p-8 rounded-2xl bg-slate text-white space-y-6 relative overflow-hidden">
                   <div className="absolute -top-16 -right-16 w-40 h-40 bg-sunset/20 blur-3xl rounded-full" />
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-sunset">Crew Chemistry</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-lagoon-light">Crew Chemistry</span>
                     <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-bold uppercase tracking-widest text-white/80">
                       {soloStats.soloRatio}
                     </span>
@@ -340,7 +340,7 @@ export default function DestinationDetail() {
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-widest text-white/75 font-bold">Active Solo Kins</p>
-                      <p className="text-lg font-bold text-sunset">{soloStats.activeKinsCount} on island</p>
+                      <p className="text-lg font-bold text-lagoon-light">{soloStats.activeKinsCount} on island</p>
                     </div>
                   </div>
                 </div>
@@ -476,7 +476,7 @@ export default function DestinationDetail() {
                     className="w-full px-6 py-4 bg-slate text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-lg shadow-slate/20 hover:bg-slate-mid active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 text-center"
                   >
                     <span className="leading-snug">Apply to Join Crew</span>
-                    <ArrowRight className="w-4 h-4 text-sunset shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-lagoon-light shrink-0" />
                   </Link>
                   <Link
                     href={`/dashboard?tab=itinerary`}
@@ -513,7 +513,7 @@ export default function DestinationDetail() {
         {/* Similar Destinations */}
         <section className="bg-slate py-32 px-6">
           <div className="max-w-7xl mx-auto">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-sunset mb-20">Similar Paradises</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-lagoon-light mb-20">Similar Paradises</h2>
             <div className="grid md:grid-cols-3 gap-12">
               {fallbackDestinations.filter(d => d.id !== destination.id).slice(0, 3).map((dest) => (
                 <Link key={dest.id} href={`/destinations/${dest.id}`} className="group">

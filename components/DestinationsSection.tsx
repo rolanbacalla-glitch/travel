@@ -149,7 +149,7 @@ export function DestinationsSection() {
 
                   <div className="absolute bottom-6 left-6 right-6">
                     <div className="flex items-center gap-2 mb-2.5">
-                      <div className="flex items-center gap-1 text-sunset">
+                      <div className="flex items-center gap-1 text-lagoon-light">
                         <Star className="w-3.5 h-3.5 fill-current" />
                         <span className="text-xs font-bold text-white tabular-nums">
                           {place.rating}
@@ -171,7 +171,7 @@ export function DestinationsSection() {
                       <span className="text-base font-bold tabular-nums text-white">
                         Est. {place.price}
                       </span>
-                      <span className="text-xs font-bold text-sunset uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
+                      <span className="text-xs font-bold text-lagoon-light uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
                         View Hub <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>

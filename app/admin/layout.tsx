@@ -78,8 +78,8 @@ export default function AdminLayout({
       {/* Sidebar */}
       <aside className="w-64 bg-slate text-white flex flex-col">
         <div className="p-6 border-b border-white/10">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight text-white hover:text-sunset transition-colors">
-            TRAVEL KIN <span className="text-sunset text-xs uppercase block mt-1 tracking-widest font-sans">Admin Portal</span>
+          <Link href="/" className="text-2xl font-extrabold tracking-tight text-white hover:text-lagoon-light transition-colors">
+            TRAVEL KIN <span className="text-lagoon-light text-xs uppercase block mt-1 tracking-widest font-sans">Admin Portal</span>
           </Link>
         </div>
         
@@ -87,31 +87,31 @@ export default function AdminLayout({
           <ul className="space-y-2 px-4">
             <li>
               <Link href="/admin" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
-                <LayoutDashboard className={cn("w-5 h-5", pathname === "/admin" && "text-sunset")} />
+                <LayoutDashboard className={cn("w-5 h-5", pathname === "/admin" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Dashboard</span>
               </Link>
             </li>
             <li>
               <Link href="/admin/analytics" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/analytics" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
-                <BarChart3 className={cn("w-5 h-5", pathname === "/admin/analytics" && "text-sunset")} />
+                <BarChart3 className={cn("w-5 h-5", pathname === "/admin/analytics" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Analytics</span>
               </Link>
             </li>
             <li>
               <Link href="/admin/destinations" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/destinations" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
-                <Map className={cn("w-5 h-5", pathname === "/admin/destinations" && "text-sunset")} />
+                <Map className={cn("w-5 h-5", pathname === "/admin/destinations" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Destinations</span>
               </Link>
             </li>
             <li>
               <Link href="/admin/users" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/users" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
-                <Users className={cn("w-5 h-5", pathname === "/admin/users" && "text-sunset")} />
+                <Users className={cn("w-5 h-5", pathname === "/admin/users" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Users</span>
               </Link>
             </li>
             <li>
               <Link href="/admin/settings" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/settings" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
-                <Settings className={cn("w-5 h-5", pathname === "/admin/settings" && "text-sunset")} />
+                <Settings className={cn("w-5 h-5", pathname === "/admin/settings" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Settings</span>
               </Link>
             </li>

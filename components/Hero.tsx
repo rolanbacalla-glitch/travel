@@ -292,7 +292,7 @@ export function Hero() {
 
             <h1 className="text-5xl md:text-8xl font-extrabold text-white mb-6 leading-[1.08] tracking-tight drop-shadow-sm [text-wrap:balance]">
               Explore solo with confidence, <br />
-              <span className="text-sunset">travel with your crew.</span>
+              <span className="text-lagoon-light">travel with your crew.</span>
             </h1>
 
             <p className="text-lg md:text-2xl text-white/90 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
@@ -355,7 +355,7 @@ export function Hero() {
                       <span
                         className={`font-mono tabular-nums ${
                           isActive
-                            ? "text-sunset"
+                            ? "text-lagoon-light"
                             : "text-white/55 group-hover:text-white/85"
                         }`}
                       >
@@ -374,7 +374,7 @@ export function Hero() {
                     <div className="mt-1.5 h-0.5 w-12 sm:w-20 md:w-28 bg-white/20 overflow-hidden rounded-full">
                       <div
                         className={`h-full transition-[width] duration-150 ${
-                          isActive ? "bg-sunset" : "bg-white/75"
+                          isActive ? "bg-lagoon-light" : "bg-white/75"
                         }`}
                         style={{
                           width: isCompleted

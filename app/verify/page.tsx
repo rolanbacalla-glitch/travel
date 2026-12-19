@@ -329,7 +329,7 @@ export default function VerificationPage() {
                     type="checkbox"
                     checked={hasBiometricConsent}
                     onChange={(e) => setHasBiometricConsent(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded accent-[#E0712A] shrink-0"
+                    className="mt-0.5 w-4 h-4 rounded accent-[#0B6E75] shrink-0"
                   />
                   <span className="text-xs font-semibold text-slate leading-relaxed">
                     I give explicit consent under Article 9(2)(a) of the UK GDPR for biometric face-matching and liveness verification as described in the{" "}

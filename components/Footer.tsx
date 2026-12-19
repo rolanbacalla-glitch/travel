@@ -23,7 +23,7 @@ export function Footer() {
               href="/"
               className="text-4xl font-bold text-white mb-8 block"
             >
-              Travel <span className="text-sunset">Kin</span>
+              Travel <span className="text-lagoon-light">Kin</span>
             </Link>
             <p className="text-white/75 text-base max-w-sm mb-8 leading-relaxed">
               We&rsquo;re building the safety-first network for solo travellers across the Philippines &amp; Southeast Asia. Join 12,000+ ID-verified explorers.
@@ -43,7 +43,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-sunset mb-6">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-lagoon-light mb-6">
               Explore
             </h4>
             <ul className="space-y-3.5">
@@ -66,7 +66,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-sunset mb-6">
+            <h4 className="font-bold text-xs uppercase tracking-wider text-lagoon-light mb-6">
               Get Started
             </h4>
             <ul className="space-y-3.5">

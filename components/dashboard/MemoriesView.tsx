@@ -1477,7 +1477,7 @@ export function MemoriesView({ tier = "verified" }: { tier?: UserTier }) {
                           setHasConsent(e.target.checked);
                           if (e.target.checked) setUploadError(null);
                         }}
-                        className="mt-0.5 w-4 h-4 rounded accent-[#E0712A] shrink-0"
+                        className="mt-0.5 w-4 h-4 rounded accent-[#0B6E75] shrink-0"
                       />
                       <span className="text-xs font-medium text-slate/80 leading-relaxed">
                         Everyone visible in {includedPendingPhotos.length === 1 ? "this photo" : "these photos"} is okay with sharing {includedPendingPhotos.length === 1 ? "it" : "them"} with these tags.

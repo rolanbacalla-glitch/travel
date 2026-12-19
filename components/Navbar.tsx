@@ -44,7 +44,7 @@ export function Navbar({ isScrolled, navLinks, onOpenMobileMenu }: NavbarProps) 
           className="text-2xl font-bold text-white drop-shadow-md focus-ring rounded-sm"
           aria-label="Travel Kin — home"
         >
-          Travel <span className="text-sunset">Kin</span>
+          Travel <span className="text-lagoon-light">Kin</span>
         </Link>
 
         {/* Desktop nav */}

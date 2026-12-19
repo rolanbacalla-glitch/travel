@@ -402,7 +402,7 @@ export default function AdminAnalyticsPage() {
                     Page Views
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-ocean" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-terra" />
                     Key Actions
                   </span>
                 </div>
@@ -413,12 +413,12 @@ export default function AdminAnalyticsPage() {
                   <AreaChart data={stats.trendData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                     <defs>
                       <linearGradient id="tkPageViews" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#E0712A" stopOpacity={0.22} />
-                        <stop offset="95%" stopColor="#E0712A" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#0B6E75" stopOpacity={0.24} />
+                        <stop offset="95%" stopColor="#0B6E75" stopOpacity={0} />
                       </linearGradient>
                       <linearGradient id="tkActions" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#0D6E8A" stopOpacity={0.22} />
-                        <stop offset="95%" stopColor="#0D6E8A" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#B84A27" stopOpacity={0.18} />
+                        <stop offset="95%" stopColor="#B84A27" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(15,23,28,0.08)" vertical={false} />
@@ -447,7 +447,7 @@ export default function AdminAnalyticsPage() {
                       type="monotone"
                       dataKey="pageViews"
                       name="Page Views"
-                      stroke="#E0712A"
+                      stroke="#0B6E75"
                       strokeWidth={2}
                       fillOpacity={1}
                       fill="url(#tkPageViews)"
@@ -456,7 +456,7 @@ export default function AdminAnalyticsPage() {
                       type="monotone"
                       dataKey="keyActions"
                       name="Key Actions"
-                      stroke="#0D6E8A"
+                      stroke="#B84A27"
                       strokeWidth={2}
                       fillOpacity={1}
                       fill="url(#tkActions)"

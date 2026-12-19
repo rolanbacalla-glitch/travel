@@ -248,11 +248,11 @@ export default function DestinationsPage() {
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sunset/20 border border-sunset/30 text-sunset text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md"
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sunset opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-sunset"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
               </span>
               Exploration Awaits
             </motion.span>
@@ -264,7 +264,7 @@ export default function DestinationsPage() {
               className="text-6xl md:text-9xl font-bold text-white mb-8 leading-[1.15] tracking-tighter"
             >
               Find your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sunset via-terra to-sunset bg-[length:200%_auto] animate-gradient">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
                 paradise.
               </span>
             </motion.h1>
@@ -287,7 +287,7 @@ export default function DestinationsPage() {
             >
               <form onSubmit={handleSearchSubmit} className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-                  <Search className="w-5 h-5 text-white/75 group-focus-within:text-sunset transition-colors" />
+                  <Search className="w-5 h-5 text-white/75 group-focus-within:text-lagoon-light transition-colors" />
                 </div>
                 <input
                   type="text"
@@ -450,7 +450,7 @@ export default function DestinationsPage() {
                       : "bg-white border-slate/5 text-slate/65 hover:border-slate/20 hover:text-slate"
                   )}
                 >
-                  <cat.icon className={cn("w-4 h-4", activeCategory === cat.id ? "text-sunset" : "")} />
+                  <cat.icon className={cn("w-4 h-4", activeCategory === cat.id ? "text-lagoon-light" : "")} />
                   {cat.label}
                 </button>
               ))}
@@ -625,7 +625,7 @@ export default function DestinationsPage() {
 
                     <div className="absolute bottom-6 left-6 right-6 text-left">
                       <div className="flex items-center gap-2 mb-2.5">
-                        <div className="flex items-center gap-1 text-sunset">
+                        <div className="flex items-center gap-1 text-lagoon-light">
                           <Star className="w-3.5 h-3.5 fill-current" />
                           <span className="text-xs font-bold text-white tabular-nums">
                             {dest.rating}
@@ -647,7 +647,7 @@ export default function DestinationsPage() {
                         <span className="text-base font-bold tabular-nums text-white">
                           Est. {dest.price}
                         </span>
-                        <span className="text-xs font-bold text-sunset uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
+                        <span className="text-xs font-bold text-lagoon-light uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
                           View Hub <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
