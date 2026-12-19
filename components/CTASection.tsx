@@ -22,7 +22,7 @@ export function CTASection() {
 
       <div className="relative z-20 max-w-4xl mx-auto">
         <h2 className="text-4xl md:text-7xl font-extrabold tracking-tight text-white mb-8 leading-[1.08] text-balance">
-          Ready to go <span className="text-sunset">solo</span> without going{" "}
+          Ready to go <span className="text-lagoon-light">solo</span> without going{" "}
           <span className="text-sand">alone</span>?
         </h2>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

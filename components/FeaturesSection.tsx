@@ -44,7 +44,7 @@ export function FeaturesSection() {
         </div>
 
         <div>
-          <span className="text-sunset font-bold text-xs tracking-widest uppercase mb-5 block">
+          <span className="text-lagoon-light font-bold text-xs tracking-widest uppercase mb-5 block">
             Why Travel Kin
           </span>
           <h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-10 leading-tight text-balance">

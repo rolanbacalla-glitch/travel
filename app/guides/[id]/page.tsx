@@ -55,7 +55,7 @@ export default function GuideDetailPage() {
         navLinks={navLinks}
       />
 
-      <section className="relative h-[60vh] min-h-[500px] flex items-center justify-center overflow-hidden bg-slate">
+      <section className="relative min-h-[540px] flex items-center justify-center overflow-hidden bg-slate pt-28 pb-36">
         <div className="absolute inset-0 z-0">
           <Image
             src={guide.image}
@@ -64,17 +64,17 @@ export default function GuideDetailPage() {
             className="object-cover"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate/80 via-slate/40 to-slate/90 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate/85 via-slate/50 to-slate/90 z-10" />
         </div>
 
-        <div className="relative z-20 max-w-5xl mx-auto px-6 text-center pt-20">
-          <Link href="/guides" className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors font-bold text-sm uppercase tracking-widest mb-8">
+        <div className="relative z-20 max-w-5xl mx-auto px-6 text-center">
+          <Link href="/guides" className="inline-flex items-center gap-2 text-white/85 hover:text-white transition-colors font-bold text-xs uppercase tracking-widest mb-6">
             <ArrowLeft className="w-4 h-4" /> Back to Guides
           </Link>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight"
+            className="text-5xl md:text-7xl font-bold text-white mb-5 leading-tight"
           >
             {guide.title}
           </motion.h1>
@@ -82,7 +82,7 @@ export default function GuideDetailPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-xl md:text-2xl text-sunset font-medium"
+            className="text-xl md:text-2xl text-lagoon-light font-semibold"
           >
             {guide.tagline}
           </motion.p>

@@ -142,7 +142,7 @@ export default function DestinationDetail() {
 
       <main>
         {/* Full Screen Hero */}
-        <section className="relative min-h-screen w-full overflow-hidden bg-slate flex items-center justify-center">
+        <section className="relative min-h-screen w-full overflow-hidden bg-slate flex flex-col justify-between pt-28 pb-16 sm:pt-32 sm:pb-20">
           <Image
             src={destination.image}
             alt={destination.title}
@@ -150,42 +150,42 @@ export default function DestinationDetail() {
             className="object-cover"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate/80 via-slate/40 to-slate/90 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate/85 via-slate/45 to-slate/90 z-10" />
           <div className="absolute inset-0 bg-black/20 z-10" />
 
-          <div className="absolute z-20 top-32 left-6 right-6 md:left-24 md:right-24 flex justify-between items-start">
+          <div className="relative z-20 w-full max-w-7xl mx-auto px-6 flex justify-between items-center gap-4">
             <Link
               href="/destinations"
-              className="group flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all"
+              className="group flex items-center gap-3 px-5 py-2.5 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all"
             >
-              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
               <span className="text-xs font-bold uppercase tracking-widest">Back to Explore</span>
             </Link>
 
-            <div className="flex gap-4">
-              <button className="p-4 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all group">
-                <Share2 className="w-5 h-5 group-hover:scale-110 transition-transform" />
+            <div className="flex gap-3">
+              <button aria-label="Share destination" className="p-3 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-slate transition-all group">
+                <Share2 className="w-4 h-4 group-hover:scale-110 transition-transform" />
               </button>
-              <button className="p-4 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-sunset transition-all group">
-                <Heart className="w-5 h-5 group-hover:fill-sunset transition-all" />
+              <button aria-label="Save destination" className="p-3 bg-white/10 backdrop-blur-md rounded-full text-white border border-white/20 hover:bg-white hover:text-sunset transition-all group">
+                <Heart className="w-4 h-4 group-hover:fill-sunset transition-all" />
               </button>
             </div>
           </div>
 
-          <div className="absolute z-20 bottom-24 left-6 right-6 md:left-24 md:right-24 max-w-4xl">
+          <div className="relative z-20 w-full max-w-7xl mx-auto px-6 pt-16">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              className="space-y-6"
+              className="space-y-5 max-w-4xl"
             >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
                 </span>
                 {destination.tag} · {destination.subtitle}
               </span>
-              <h1 className="text-6xl md:text-9xl font-bold text-white mb-8 leading-[1.15] tracking-tighter">
+              <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white leading-[1.08] tracking-tight">
                 {firstPart ? (
                   <>
                     {firstPart}{" "}
@@ -199,7 +199,7 @@ export default function DestinationDetail() {
                   </span>
                 )}
               </h1>
-              <p className="text-xl md:text-2xl text-white/80 max-w-2xl mb-12 leading-relaxed font-medium">
+              <p className="text-lg sm:text-xl md:text-2xl text-white/85 max-w-2xl leading-relaxed font-medium">
                 {destination.tagline}
               </p>
             </motion.div>

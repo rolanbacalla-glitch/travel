@@ -279,7 +279,7 @@ export function Hero() {
       <div className="absolute inset-0 bg-black/25 z-10" />
 
       {/* 4. Hero Content */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-6 pt-20 pb-32">
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-6 pt-28 pb-32">
         <div className="max-w-4xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

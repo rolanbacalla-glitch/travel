@@ -244,11 +244,11 @@ export default function DestinationsPage() {
             <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent z-20" />
           </div>
 
-          <div className="relative z-30 max-w-5xl mx-auto px-6 text-center pt-24 pb-20">
+          <div className="relative z-30 max-w-5xl mx-auto px-6 text-center pt-28 sm:pt-32 pb-20">
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>

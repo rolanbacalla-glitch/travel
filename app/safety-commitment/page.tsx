@@ -126,17 +126,17 @@ export default function SafetyCommitmentPage() {
             transition={{ duration: 0.8 }}
             className="max-w-6xl mx-auto"
           >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sunset/20 border border-sunset/30 text-sunset text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sunset opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-sunset"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
               </span>
               Global Safety Network Active
             </span>
 
-            <h1 className="text-6xl md:text-9xl font-bold text-white mb-8 leading-[1.15] tracking-tighter">
+            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight drop-shadow-sm">
               <span className="md:whitespace-nowrap">Your Safety is Our</span> <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sunset via-terra to-sunset bg-[length:200%_auto] animate-gradient md:whitespace-nowrap">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient md:whitespace-nowrap">
                 Sacred Commitment.
               </span>
             </h1>
@@ -168,8 +168,8 @@ export default function SafetyCommitmentPage() {
                 { label: "Global Coverage", value: "24/7" },
               ].map((stat, i) => (
                 <div key={i} className="text-center md:text-left">
-                  <p className="text-sunset text-2xl font-bold mb-1">{stat.value}</p>
-                  <p className="text-white/60 text-xs font-bold uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-lagoon-light text-2xl font-bold tabular-nums mb-1">{stat.value}</p>
+                  <p className="text-white/70 text-xs font-bold uppercase tracking-widest">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -232,7 +232,7 @@ export default function SafetyCommitmentPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate/60 to-transparent" />
                   <div className="absolute bottom-10 left-10 text-white">
-                    <p className="text-sm font-bold uppercase tracking-widest text-sunset mb-2">Our Standard</p>
+                    <p className="text-sm font-bold uppercase tracking-widest text-lagoon-light mb-2">Our Standard</p>
                     <h4 className="text-4xl font-bold">{pillars[activeTab].title}</h4>
                   </div>
                 </motion.div>
@@ -258,15 +258,15 @@ export default function SafetyCommitmentPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 viewport={{ once: true }}
-                className="group p-10 rounded-2xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.08] hover:border-sunset/50 transition-all duration-500"
+                className="group p-10 rounded-2xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] hover:border-lagoon-light/40 transition-all duration-500"
               >
-                <div className="w-16 h-16 rounded-2xl bg-sunset/20 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
-                  <p.icon className="w-8 h-8 text-sunset" />
+                <div className="w-16 h-16 rounded-2xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
+                  <p.icon className="w-8 h-8 text-lagoon-light" />
                 </div>
                 <h4 className="text-2xl font-bold mb-4">{p.title}</h4>
                 <p className="text-white/75 leading-relaxed text-sm">{p.detail}</p>
-                <div className="mt-8 pt-8 border-t border-white/5">
-                  <span className="text-xs font-bold text-sunset uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Active Protocol</span>
+                <div className="mt-8 pt-8 border-t border-white/10">
+                  <span className="text-xs font-bold text-lagoon-light uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Active Protocol</span>
                 </div>
               </motion.div>
             ))}
@@ -340,7 +340,7 @@ export default function SafetyCommitmentPage() {
                       <p className="text-sm font-mono font-bold tracking-tighter">UK GDPR · ZERO ID RETENTION</p>
                     </div>
                   </div>
-                  <Zap className="w-6 h-6 text-sunset animate-pulse" />
+                  <Zap className="w-6 h-6 text-lagoon-light" />
                 </div>
               </div>
             </div>

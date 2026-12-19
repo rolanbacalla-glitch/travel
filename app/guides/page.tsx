@@ -14,7 +14,8 @@ import {
   Backpack,
   Wifi,
   Phone,
-  Droplets
+  Droplets,
+  Check
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -35,8 +36,32 @@ export default function GuidesPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "subscribed" | "error">("idle");
 
   const navLinks = ["Destinations", "Crew", "Guides", "Safety"];
+
+  const DOCUMENTS_CHECKLIST = [
+    "Passport (valid for at least 6 months)",
+    "Travel Insurance Policy",
+    "Printed return flight tickets",
+    "Visa documents (if applicable)",
+  ];
+
+  const HEALTH_CHECKLIST = [
+    "Basic First Aid Kit",
+    "Personal Prescriptions & Meds",
+    "Emergency Contacts printed",
+    "Reef-safe sunscreen & mosquito repellent",
+  ];
+
+  const toggleChecklist = (item: string) => {
+    setCheckedItems((prev) => ({ ...prev, [item]: !prev[item] }));
+  };
+
+  const totalChecklistItems = DOCUMENTS_CHECKLIST.length + HEALTH_CHECKLIST.length;
+  const completedChecklistCount = Object.values(checkedItems).filter(Boolean).length;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -46,10 +71,31 @@ export default function GuidesPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const filteredDestinations = GUIDE_DESTINATIONS.filter(d =>
-    d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    d.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredDestinations = GUIDE_DESTINATIONS.filter((d) => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      d.title.toLowerCase().includes(q) ||
+      d.tags.some((t) => t.toLowerCase().includes(q));
+    const matchesTab =
+      activeTab === "all" ||
+      d.tags.some((t) => t.toLowerCase().includes(activeTab)) ||
+      (activeTab === "beach" && d.tags.some((t) => /surf|island|lagoon|beach/i.test(t))) ||
+      (activeTab === "adventure" && d.tags.some((t) => /adventure|dive|nature|waterfall|reef/i.test(t))) ||
+      (activeTab === "social" && d.tags.some((t) => /social|night|vibe|community/i.test(t)));
+    return matchesQuery && matchesTab;
+  });
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newsletterEmail.trim();
+    if (!trimmed || !trimmed.includes("@")) {
+      setNewsletterStatus("error");
+      return;
+    }
+    setNewsletterStatus("subscribed");
+    setNewsletterEmail("");
+  };
 
   return (
     <main className="min-h-screen bg-sand overflow-x-hidden selection:bg-sunset selection:text-white">
@@ -68,8 +114,8 @@ export default function GuidesPage() {
       {/* ══════════════════════════════════════════════════════════
           HERO SECTION - CINEMATIC & BOLD
           ══════════════════════════════════════════════════════════ */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden bg-slate">
-        {/* Background Video/Image placeholder */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate pt-28 pb-16 sm:pt-32 sm:pb-20">
+        {/* Background image */}
         <div className="absolute inset-0 z-0">
           <Image
             src="https://images.pexels.com/photos/1450360/pexels-photo-1450360.jpeg?auto=compress&cs=tinysrgb&w=1200"
@@ -78,8 +124,8 @@ export default function GuidesPage() {
             className="object-cover"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate/80 via-slate/40 to-slate/90 z-10" />
-          <div className="absolute inset-0 bg-black/20 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate/85 via-slate/55 to-slate/90 z-10" />
+          <div className="absolute inset-0 bg-black/25 z-10" />
         </div>
 
         <div className="relative z-20 max-w-7xl mx-auto px-6 text-center">
@@ -88,70 +134,105 @@ export default function GuidesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sunset/20 border border-sunset/30 text-sunset text-sm font-bold tracking-widest uppercase mb-8 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sunset opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-sunset"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
               </span>
               Solo Expedition 2026
             </span>
 
-            <h1 className="text-6xl md:text-9xl font-bold text-white mb-8 leading-[1.15] tracking-tighter">
+            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight drop-shadow-sm">
               The Solo <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sunset via-terra to-sunset bg-[length:200%_auto] animate-gradient">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
                 Survival Kit.
               </span>
             </h1>
 
-            <p className="text-xl md:text-2xl text-white/80 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+            <p className="text-lg sm:text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
               The ultimate blueprint for navigating the Philippines solo.
               No fluff, just the essentials for your next loop.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a href="/solo-survival-kit.pdf" download className="group relative px-10 py-5 bg-sunset text-white font-bold rounded-2xl overflow-hidden transition-all hover:scale-105 active:scale-95 inline-flex items-center justify-center">
-                <span className="relative z-10 flex items-center gap-2">
-                  Download Full PDF <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </span>
-                <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+              <a
+                href="/solo-survival-kit.pdf"
+                download
+                className="group relative w-full sm:w-auto px-9 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold rounded-xl shadow-xl transition-all active:scale-95 inline-flex items-center justify-center gap-2"
+              >
+                <span>Download Full PDF</span>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </a>
-              <a href="#checklist" className="px-10 py-5 bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold rounded-2xl hover:bg-white/20 transition-all inline-flex items-center justify-center">
+              <a
+                href="#checklist"
+                className="w-full sm:w-auto px-9 py-4 bg-white/10 backdrop-blur-md border border-white/25 text-white font-bold rounded-xl hover:bg-white/20 transition-all inline-flex items-center justify-center"
+              >
                 View Checklist
               </a>
             </div>
           </motion.div>
         </div>
-
-
       </section>
 
       {/* ══════════════════════════════════════════════════════════
           CHECKLIST SECTION
           ══════════════════════════════════════════════════════════ */}
-      <section id="checklist" className="py-24 px-6 bg-sand relative z-20">
+      <section id="checklist" className="py-24 px-6 bg-sand relative z-20 scroll-mt-24">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-14">
             <span className="text-sunset font-bold tracking-widest uppercase text-xs mb-4 block">Preparation</span>
-            <h2 className="text-4xl md:text-6xl font-bold text-slate mb-6">The <span className="text-sunset">Solo Checklist</span>.</h2>
-            <p className="text-slate-mid text-lg font-medium max-w-2xl mx-auto">Ensure you have everything covered before your adventure begins.</p>
+            <h2 className="text-4xl md:text-6xl font-bold text-slate mb-5">The <span className="text-sunset">Solo Checklist</span>.</h2>
+            <p className="text-slate-mid text-lg font-medium max-w-2xl mx-auto">
+              Tap items as you pack. {completedChecklistCount} of {totalChecklistItems} checked.
+            </p>
           </div>
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-white p-8 rounded-3xl shadow-xl shadow-slate/5 border border-slate-100">
-              <h3 className="text-2xl font-bold text-slate mb-6 flex items-center gap-3"><Shield className="text-sunset w-6 h-6"/> Documents & Admin</h3>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Passport (valid for at least 6 months)</span></li>
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Travel Insurance Policy</span></li>
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Printed return flight tickets</span></li>
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Visa documents (if applicable)</span></li>
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate/10">
+              <h3 className="text-2xl font-bold text-slate mb-6 flex items-center gap-3"><Shield className="text-sunset w-6 h-6" /> Documents &amp; Admin</h3>
+              <ul className="space-y-3">
+                {DOCUMENTS_CHECKLIST.map((item) => {
+                  const checked = !!checkedItems[item];
+                  return (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        onClick={() => toggleChecklist(item)}
+                        className="w-full flex items-start gap-3 text-left p-2 -mx-2 rounded-xl hover:bg-slate/[0.03] transition-colors"
+                      >
+                        <span className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${checked ? "bg-sunset border-sunset text-white" : "border-slate/25 bg-white"}`}>
+                          {checked && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
+                        </span>
+                        <span className={`font-medium text-sm sm:text-base transition-colors ${checked ? "text-slate/45 line-through" : "text-slate/80"}`}>
+                          {item}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
-            <div className="bg-white p-8 rounded-3xl shadow-xl shadow-slate/5 border border-slate-100">
-              <h3 className="text-2xl font-bold text-slate mb-6 flex items-center gap-3"><Heart className="text-sunset w-6 h-6"/> Health & Safety</h3>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Basic First Aid Kit</span></li>
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Personal Prescriptions & Meds</span></li>
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Emergency Contacts printed</span></li>
-                <li className="flex items-start gap-3"><div className="mt-1 w-5 h-5 rounded border-2 border-slate-300 flex-shrink-0"></div><span className="text-slate-600 font-medium">Reef-safe sunscreen & mosquito repellant</span></li>
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate/10">
+              <h3 className="text-2xl font-bold text-slate mb-6 flex items-center gap-3"><Heart className="text-sunset w-6 h-6" /> Health &amp; Safety</h3>
+              <ul className="space-y-3">
+                {HEALTH_CHECKLIST.map((item) => {
+                  const checked = !!checkedItems[item];
+                  return (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        onClick={() => toggleChecklist(item)}
+                        className="w-full flex items-start gap-3 text-left p-2 -mx-2 rounded-xl hover:bg-slate/[0.03] transition-colors"
+                      >
+                        <span className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${checked ? "bg-sunset border-sunset text-white" : "border-slate/25 bg-white"}`}>
+                          {checked && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
+                        </span>
+                        <span className={`font-medium text-sm sm:text-base transition-colors ${checked ? "text-slate/45 line-through" : "text-slate/80"}`}>
+                          {item}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -178,10 +259,11 @@ export default function GuidesPage() {
               {["all", "beach", "adventure", "social"].map((tab) => (
                 <button
                   key={tab}
+                  type="button"
                   onClick={() => setActiveTab(tab)}
-                  className={`px-6 py-5 rounded-2xl font-bold capitalize transition-all whitespace-nowrap ${activeTab === tab
-                    ? "bg-slate text-white shadow-lg shadow-slate/20"
-                    : "bg-slate-50 text-slate-400 hover:bg-slate-100"
+                  className={`px-6 py-4 rounded-xl font-bold capitalize transition-all whitespace-nowrap text-sm ${activeTab === tab
+                    ? "bg-slate text-white shadow-md"
+                    : "bg-slate/5 text-slate/70 hover:bg-slate/10 hover:text-slate"
                     }`}
                 >
                   {tab}
@@ -251,12 +333,12 @@ export default function GuidesPage() {
                 </div>
 
                 <div className="absolute bottom-10 left-10 right-10">
-                  <p className="text-sunset font-bold uppercase tracking-wider text-xs mb-2">{dest.tagline}</p>
+                  <p className="text-lagoon-light font-bold uppercase tracking-wider text-xs mb-2">{dest.tagline}</p>
                   <h3 className="text-4xl md:text-5xl font-bold text-white mb-4">{dest.title}</h3>
-                  <div className="flex items-center gap-4 text-white/80">
+                  <div className="flex items-center gap-4 text-white/85">
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-sunset text-sunset" />
-                      <span className="text-sm font-bold">{dest.rating}</span>
+                      <Star className="w-4 h-4 fill-lagoon-light text-lagoon-light" />
+                      <span className="text-sm font-bold tabular-nums">{dest.rating}</span>
                     </div>
                     <div className="w-1 h-1 rounded-full bg-white/40" />
                     <span className="text-sm font-medium">Verified by 2k+ kins</span>
@@ -281,22 +363,34 @@ export default function GuidesPage() {
             </motion.div>
           ))}
         </div>
+        {filteredDestinations.length === 0 && (
+          <div className="py-16 text-center space-y-3">
+            <p className="text-lg font-bold text-slate">No guides match that filter.</p>
+            <button
+              type="button"
+              onClick={() => { setSearchQuery(""); setActiveTab("all"); }}
+              className="text-xs font-bold uppercase tracking-wider text-sunset hover:underline"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
       </section >
 
       {/* ══════════════════════════════════════════════════════════
           QUICK TIPS SECTION - GLASSY TILES
           ══════════════════════════════════════════════════════════ */}
       < section className="py-32 px-6 bg-slate overflow-hidden relative" >
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-sunset/10 blur-[150px] rounded-full -translate-y-1/2 translate-x-1/4" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/10 blur-[150px] rounded-full translate-y-1/2 -translate-x-1/4" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-lagoon-light/10 blur-[150px] rounded-full -translate-y-1/2 translate-x-1/4" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-ocean/15 blur-[150px] rounded-full translate-y-1/2 -translate-x-1/4" />
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-20">
-            <span className="text-sunset font-bold tracking-widest uppercase text-xs mb-6 block">The Essentials</span>
-            <h2 className="text-5xl md:text-8xl text-white leading-tight">
-              Pack Like a <span className="text-sunset">Pro.</span>
+            <span className="text-lagoon-light font-bold tracking-widest uppercase text-xs mb-6 block">The Essentials</span>
+            <h2 className="text-5xl md:text-8xl font-bold text-white leading-tight">
+              Pack Like a <span className="text-lagoon-light">Pro.</span>
             </h2>
-            <p className="text-white/60 text-lg mb-10 max-w-lg mx-auto">
+            <p className="text-white/75 text-lg mb-10 max-w-lg mx-auto">
               Don&apos;t overpack. These are the non-negotiables for a solo loop in the Philippines.
             </p>
           </div>
@@ -311,8 +405,8 @@ export default function GuidesPage() {
                 transition={{ delay: i * 0.1 }}
                 className="p-10 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all group"
               >
-                <div className="w-16 h-16 rounded-2xl bg-sunset/20 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
-                  <item.icon className="w-8 h-8 text-sunset" />
+                <div className="w-16 h-16 rounded-2xl bg-lagoon-light/15 border border-lagoon-light/25 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                  <item.icon className="w-8 h-8 text-lagoon-light" />
                 </div>
                 <h4 className="text-2xl font-bold text-white mb-4">{item.title}</h4>
                 <p className="text-white/75 leading-relaxed">
@@ -337,17 +431,36 @@ export default function GuidesPage() {
             <p className="text-slate-mid text-xl mb-12 max-w-xl mx-auto font-medium">
               Join 47,000 solo travellers receiving secret spots, safety updates, and flight deals every Sunday.
             </p>
-            <form className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">
+            <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">
               <input
                 type="email"
-                placeholder="kin@travel.com"
-                className="flex-1 px-8 py-5 rounded-2xl bg-slate-50 border-none focus:ring-2 focus:ring-sunset transition-all text-slate font-bold"
+                value={newsletterEmail}
+                onChange={(e) => {
+                  setNewsletterEmail(e.target.value);
+                  if (newsletterStatus !== "idle") setNewsletterStatus("idle");
+                }}
+                placeholder="you@example.com"
+                aria-label="Email address for Weekly Loop newsletter"
+                className="flex-1 px-6 py-4 rounded-xl bg-slate/5 border border-slate/10 focus:outline-none focus:ring-2 focus:ring-sunset transition-all text-slate font-semibold"
               />
-              <button className="px-10 py-5 bg-slate text-white font-bold uppercase tracking-widest text-xs rounded-2xl hover:bg-slate-800 transition-all active:scale-95 shadow-xl shadow-slate/20">
+              <button
+                type="submit"
+                className="px-8 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold uppercase tracking-wider text-xs rounded-xl transition-all active:scale-95 shadow-md"
+              >
                 Join
               </button>
             </form>
-            <p className="mt-8 text-xs text-slate-400 font-bold uppercase tracking-widest">
+            {newsletterStatus === "subscribed" && (
+              <p className="mt-4 text-sm font-bold text-sunset">
+                You&apos;re on the list! Watch your inbox on Sunday.
+              </p>
+            )}
+            {newsletterStatus === "error" && (
+              <p className="mt-4 text-sm font-bold text-red-600">
+                Please enter a valid email address.
+              </p>
+            )}
+            <p className="mt-6 text-xs text-slate/60 font-bold uppercase tracking-widest">
               Zero Spam. Just high-grade intel.
             </p>
           </div>
