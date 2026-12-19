@@ -100,7 +100,7 @@ export default function DestinationDetail() {
   }
 
   const titleParts = destination.title.split(" ");
-  const firstPart = titleParts.slice(0, -1).join(" ");
+  const firstPart = titleParts.slice(0, -1).join(" ").replace(/,\s*$/, "");
   const lastPart = titleParts[titleParts.length - 1];
 
   const sections = [
@@ -171,37 +171,47 @@ export default function DestinationDetail() {
             </div>
           </div>
 
-          <div className="relative z-20 w-full max-w-7xl mx-auto px-6 pt-16">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
+          <div className="relative z-20 w-full max-w-5xl mx-auto px-6 flex-1 flex flex-col justify-center items-center text-center pt-12 pb-8">
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="space-y-5 max-w-4xl"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/35 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
             >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase backdrop-blur-md">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
-                </span>
-                {destination.tag} · {destination.subtitle}
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
               </span>
-              <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white leading-[1.08] tracking-tight">
-                {firstPart ? (
-                  <>
-                    {firstPart}{" "}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
-                      {lastPart}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
-                    {destination.title}
+              {destination.tag} · {destination.subtitle}
+            </motion.span>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-[40px] sm:text-5xl lg:text-[64px] font-bold text-white mb-6 leading-[1.1] tracking-tight drop-shadow-sm [text-wrap:balance]"
+            >
+              {firstPart ? (
+                <>
+                  {firstPart}
+                  <span className="block font-script font-normal tracking-normal text-lagoon-light text-[58px] sm:text-[78px] lg:text-[98px] leading-[1.08] mt-1 drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                    {lastPart}
                   </span>
-                )}
-              </h1>
-              <p className="text-lg sm:text-xl md:text-2xl text-white/85 max-w-2xl leading-relaxed font-medium">
-                {destination.tagline}
-              </p>
-            </motion.div>
+                </>
+              ) : (
+                <span className="block font-script font-normal tracking-normal text-lagoon-light text-[64px] sm:text-[86px] lg:text-[108px] leading-[1.08] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                  {destination.title}
+                </span>
+              )}
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-medium"
+            >
+              {destination.tagline}
+            </motion.p>
           </div>
         </section>
 
