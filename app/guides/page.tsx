@@ -159,7 +159,7 @@ export default function GuidesPage() {
                 download
                 className="group relative w-full sm:w-auto px-9 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold rounded-xl shadow-xl transition-all active:scale-95 inline-flex items-center justify-center gap-2"
               >
-                <span>Download Full PDF</span>
+                <span>Download PDF (Preview)</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </a>
               <a
@@ -169,6 +169,9 @@ export default function GuidesPage() {
                 View Checklist
               </a>
             </div>
+            <p className="mt-4 text-xs font-semibold text-amber-300/90 tracking-wide">
+              PDF Status: Placeholder file — full guide coming soon
+            </p>
           </motion.div>
         </div>
       </section>
@@ -451,7 +454,7 @@ export default function GuidesPage() {
             </form>
             {newsletterStatus === "subscribed" && (
               <p className="mt-4 text-sm font-bold text-sunset">
-                Thanks for subscribing. Your first email will arrive on Sunday.
+                Preview saved locally — live email delivery is not connected yet.
               </p>
             )}
             {newsletterStatus === "error" && (
@@ -459,8 +462,8 @@ export default function GuidesPage() {
                 Please enter a valid email address.
               </p>
             )}
-            <p className="mt-6 text-xs text-slate/60 font-bold uppercase tracking-widest">
-              No spam. Only useful travel tips.
+            <p className="mt-6 text-xs text-slate/65 font-semibold tracking-wide">
+              No spam · <span className="text-amber-700 font-bold">Status: Preview Only (email signup not connected yet)</span>
             </p>
           </div>
         </div>

@@ -172,7 +172,7 @@ export default function OnboardingPage() {
       <nav className="relative z-10 p-6 md:p-8 flex items-center justify-between gap-4">
         <Link href="/" className="text-2xl font-bold tracking-tight text-slate whitespace-nowrap inline-flex items-baseline leading-none">
           <span>Travel</span>
-          <span className="font-script font-normal tracking-normal text-sunset text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+          <span className="font-kin font-medium tracking-normal text-sunset text-[1.35em] leading-[0.85] ml-1 pr-0.5">
             Kin
           </span>
         </Link>

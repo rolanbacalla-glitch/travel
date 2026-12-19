@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Roboto, Babylonica } from "next/font/google";
+import { Plus_Jakarta_Sans, Roboto, Babylonica, Birthstone_Bounce } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 
@@ -20,6 +20,13 @@ const babylonica = Babylonica({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-script",
+  display: "swap",
+});
+
+const birthstoneBounce = Birthstone_Bounce({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-kin",
   display: "swap",
 });
 
@@ -63,7 +70,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Travel Kin" />
       </head>
       <body
-        className={`${plusJakartaSans.variable} ${roboto.variable} ${babylonica.variable} font-sans antialiased`}
+        className={`${plusJakartaSans.variable} ${roboto.variable} ${babylonica.variable} ${birthstoneBounce.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <AuthProvider>

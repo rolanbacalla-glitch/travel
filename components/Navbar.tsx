@@ -45,7 +45,7 @@ export function Navbar({ isScrolled, navLinks, onOpenMobileMenu }: NavbarProps) 
           aria-label="Travel Kin — home"
         >
           <span>Travel</span>
-          <span className="font-script font-normal tracking-normal text-lagoon-light text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+          <span className="font-kin font-medium tracking-normal text-lagoon-light text-[1.35em] leading-[0.85] ml-1 pr-0.5">
             Kin
           </span>
         </Link>

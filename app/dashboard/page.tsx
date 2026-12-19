@@ -192,7 +192,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between">
           <Link href="/" className="text-xl font-bold text-slate tracking-tight whitespace-nowrap shrink-0 inline-flex items-baseline leading-none">
             <span>Travel</span>
-            <span className="font-script font-normal tracking-normal text-sunset text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+            <span className="font-kin font-medium tracking-normal text-sunset text-[1.35em] leading-[0.85] ml-1 pr-0.5">
               Kin
             </span>
           </Link>

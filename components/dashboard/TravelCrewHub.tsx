@@ -163,7 +163,7 @@ export function TravelCrewHub({
     setBlockedKinIds((prev) => [...prev, kin.id]);
     setActiveTrustKin(null);
     showPrompt(
-      `${kin.name} has been blocked and flagged for our UK Trust & Safety review.`
+      `${kin.name} has been hidden in this browser preview. Live Trust & Safety reporting is not connected yet.`
     );
   };
 
@@ -1003,13 +1003,13 @@ export function TravelCrewHub({
                           trackEvent("kin_video_check_request", { hub_id: activeTrustKin.hubId, verified: activeTrustKin.verified });
                           setActiveTrustKin(null);
                           showPrompt(
-                            `2-minute safety video check requested with ${activeTrustKin.name}.`
+                            `Preview only: 2-minute safety video check with ${activeTrustKin.name} is not connected to live calling yet.`
                           );
                         }}
                         className="px-4 py-3 rounded-xl bg-white border border-slate/15 text-slate text-xs font-bold hover:bg-slate/5 transition-colors inline-flex items-center gap-1.5"
                       >
                         <Video className="w-3.5 h-3.5 text-slate/70" />
-                        2-Min Video Check
+                        2-Min Video Check (Preview)
                       </button>
                     )}
                   </div>

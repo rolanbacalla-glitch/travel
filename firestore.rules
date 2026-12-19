@@ -193,5 +193,18 @@ service cloud.firestore {
       allow create: if isAdmin() || (isValidId(eventId) && isValidAnalyticsEvent(request.resource.data));
       allow read, update, delete: if isAdmin();
     }
+
+    // Launch Roadmap: admin-only checklist progress and notes
+    match /launch_roadmap/{itemId} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(itemId)
+        && request.resource.data.keys().hasAll(['status', 'notes', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['status', 'notes', 'updatedBy', 'updatedAt'])
+        && request.resource.data.status in ['todo', 'in_progress', 'done']
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 1000
+        && (!('updatedBy' in request.resource.data) || (request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() <= 200))
+        && request.resource.data.updatedAt is timestamp;
+    }
   }
 }

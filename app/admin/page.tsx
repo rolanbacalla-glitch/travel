@@ -12,6 +12,7 @@ import {
   BarChart3,
   RefreshCw,
   ShieldCheck,
+  ListChecks,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { destinations as fallbackDestinations } from "@/lib/data";
@@ -84,6 +85,13 @@ export default function AdminDashboardPage() {
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
+          <Link
+            href="/admin/roadmap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sunset text-white text-xs font-bold hover:bg-sunset-dark transition-colors"
+          >
+            <ListChecks className="w-3.5 h-3.5" />
+            Launch Roadmap
+          </Link>
           <Link
             href="/admin/analytics"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate text-white text-xs font-bold hover:bg-slate/90 transition-colors"

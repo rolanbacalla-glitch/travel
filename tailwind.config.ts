@@ -24,6 +24,7 @@ const config: Config = {
         sans:  ["var(--font-jakarta)", "system-ui", "sans-serif"],
         serif: ["var(--font-jakarta)", "system-ui", "sans-serif"],
         script: ["var(--font-script)", "cursive"],
+        kin: ["var(--font-kin)", "cursive"],
       },
       keyframes: {
         "fade-up": {

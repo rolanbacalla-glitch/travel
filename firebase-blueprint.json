@@ -87,6 +87,17 @@
         "clientCreatedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["event", "path", "sessionId", "deviceType", "properties"]
+    },
+    "LaunchRoadmapItem": {
+      "title": "LaunchRoadmapItem",
+      "description": "Admin-only tracking status and notes for pre-launch readiness checklist tasks",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedBy": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["status", "notes"]
     }
   },
   "firestore": {
@@ -105,6 +116,10 @@
     "/analytics_events/{eventId}": {
       "schema": { "$ref": "#/entities/AnalyticsEvent" },
       "description": "Append-only anonymized product analytics events; admin-only read access"
+    },
+    "/launch_roadmap/{itemId}": {
+      "schema": { "$ref": "#/entities/LaunchRoadmapItem" },
+      "description": "Admin-only pre-launch checklist progress and notes synced across sessions"
     }
   }
 }

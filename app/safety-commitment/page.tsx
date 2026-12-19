@@ -65,21 +65,25 @@ export default function SafetyCommitmentPage() {
   const protocols = [
     {
       title: "ID & Live Selfie Check",
+      status: "Demo Flow",
       detail: "Our trusted ID partner checks your passport or driving licence and compares it with a live selfie to confirm you are a real person.",
       icon: Lock
     },
     {
       title: "Safety Profile Before You Meet",
+      status: "Preview Only",
       detail: "See a member's completed checks, past trips, mutual connections, and safety reviews before meeting. You can also ask for a short video call first.",
       icon: ShieldCheck
     },
     {
       title: "Emergency SOS & Check-ins",
+      status: "Preview Only",
       detail: "Tap SOS once to reach local emergency services, send your live location to your trusted contact, and alert our 24/7 support team.",
       icon: Bell
     },
     {
       title: "Block, Report & Fast Review",
+      status: "Preview Only",
       detail: "Only verified members can message you. You can block or report anyone in one tap, leave private feedback after a trip, and our team reviews reports quickly.",
       icon: Users
     }
@@ -161,14 +165,17 @@ export default function SafetyCommitmentPage() {
           <div className="container mx-auto px-6 py-10">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-white">
               {[
-                { label: "Required Before Chat", value: "ID Check" },
-                { label: "Photo GPS Stripped", value: "Auto-Clean" },
-                { label: "Public First Meets", value: "Safe Spots" },
-                { label: "SOS & Trusted Alerts", value: "One-Tap Help" },
+                { label: "Required Before Chat", value: "ID Check", status: "Demo Flow" },
+                { label: "Photo GPS Stripped", value: "Auto-Clean", status: "Live" },
+                { label: "Public First Meets", value: "Safe Spots", status: "Starter Data" },
+                { label: "SOS & Trusted Alerts", value: "One-Tap Help", status: "Preview Only" },
               ].map((stat, i) => (
                 <div key={i} className="text-center md:text-left">
                   <p className="text-lagoon-light text-2xl font-bold mb-1">{stat.value}</p>
-                  <p className="text-white/70 text-xs font-bold uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-white/75 text-xs font-bold uppercase tracking-widest">{stat.label}</p>
+                  <p className={`text-[11px] font-semibold mt-1.5 tracking-wide ${stat.status === "Live" ? "text-emerald-300" : "text-amber-300/90"}`}>
+                    Status: {stat.status}
+                  </p>
                 </div>
               ))}
             </div>
@@ -269,9 +276,12 @@ export default function SafetyCommitmentPage() {
                 <p className="text-white/80 leading-relaxed text-[15px] flex-1">
                   {p.detail}
                 </p>
-                <div className="mt-7 pt-5 border-t border-white/10">
+                <div className="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold text-white/60 group-hover:text-lagoon-light transition-colors tracking-wide">
                     Included for every member
+                  </span>
+                  <span className="text-[11px] font-semibold text-amber-300/90 tracking-wide whitespace-nowrap">
+                    {p.status}
                   </span>
                 </div>
               </motion.div>

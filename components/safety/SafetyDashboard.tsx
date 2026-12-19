@@ -9,7 +9,6 @@ import {
   Plus,
   Clock,
   AlertTriangle,
-  Zap,
   UserCheck,
   Settings,
   X,
@@ -447,13 +446,6 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="px-3.5 py-2.5 bg-white border border-slate/10 rounded-xl hidden sm:flex items-center gap-2">
-              <span className="text-xs font-bold text-slate">GPS Ready</span>
-            </div>
-            <div className="px-3.5 py-2.5 bg-white border border-slate/10 rounded-xl hidden sm:flex items-center gap-2">
-              <Zap className="w-4 h-4 text-slate/65" />
-              <span className="text-xs font-bold text-slate tabular-nums">88% Battery</span>
-            </div>
             <button
               type="button"
               onClick={() => setShowSettings(true)}
@@ -585,6 +577,9 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                 <h3 className="text-2xl md:text-3xl font-bold leading-tight">Emergency SOS</h3>
                 <p className="text-white/80 text-sm font-medium max-w-lg leading-relaxed">
                   Slide to start a 3-second countdown that sends your live location to emergency contacts, local help, and nearby verified travellers.
+                </p>
+                <p className="text-[11px] font-semibold text-amber-300/90 tracking-wide">
+                  Status: Preview Only — live SMS alerts and emergency dispatch are not connected yet.
                 </p>
               </div>
 

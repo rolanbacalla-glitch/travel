@@ -40,7 +40,7 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
       <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
         <span className="text-2xl font-bold tracking-tight whitespace-nowrap inline-flex items-baseline leading-none">
           <span>Travel</span>
-          <span className="font-script font-normal tracking-normal text-lagoon-light text-[1.42em] leading-[0.8] ml-1 pr-0.5">
+          <span className="font-kin font-medium tracking-normal text-lagoon-light text-[1.35em] leading-[0.85] ml-1 pr-0.5">
             Kin
           </span>
         </span>

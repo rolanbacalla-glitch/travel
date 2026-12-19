@@ -320,6 +320,10 @@ export default function VerificationPage() {
                 </p>
               </div>
 
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-medium leading-relaxed">
+                <strong>Status: Demo Flow</strong> — This verification step uses a sample SMS code and browser-only check for preview. Live SMS and ID verification are not connected yet.
+              </div>
+
               <div className="space-y-2.5">
                 <StepRow
                   icon={Phone}
