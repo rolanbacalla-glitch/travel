@@ -81,11 +81,11 @@ export function DestinationsSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
           <div className="max-w-2xl">
             <span className="text-ocean font-bold text-xs tracking-widest uppercase mb-4 block">
-              Curated Hubs
+              Top Destinations
             </span>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight text-slate leading-tight text-balance">
               Where to <span className="text-terra">go solo</span>{" "}
-              &amp; find your crew.
+              &amp; meet a crew.
             </h2>
           </div>
           <Link
@@ -172,7 +172,7 @@ export function DestinationsSection() {
                         Est. {place.price}
                       </span>
                       <span className="text-xs font-bold text-lagoon-light uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
-                        View Hub <ArrowRight className="w-3.5 h-3.5" />
+                        See Details <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   </div>

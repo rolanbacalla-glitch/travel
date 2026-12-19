@@ -26,7 +26,7 @@ export function Footer() {
               Travel <span className="text-lagoon-light">Kin</span>
             </Link>
             <p className="text-white/75 text-base max-w-sm mb-8 leading-relaxed">
-              We&rsquo;re building the safety-first network for solo travellers across the Philippines &amp; Southeast Asia. Join 12,000+ ID-verified explorers.
+              A safety-first community for solo travellers in the Philippines and Southeast Asia. Join 12,000+ verified members.
             </p>
             <div className="flex gap-3">
               {socialLinks.map((social, i) => (
@@ -49,8 +49,8 @@ export function Footer() {
             <ul className="space-y-3.5">
               {[
                 { label: "Destinations", href: "/destinations" },
-                { label: "How Crew Matching Works", href: "/crew" },
-                { label: "Field Guides", href: "/guides" },
+                { label: "Travel Crews", href: "/crew" },
+                { label: "Travel Guides", href: "/guides" },
                 { label: "Safety Commitment", href: "/safety-commitment" },
               ].map((item) => (
                 <li key={item.label}>

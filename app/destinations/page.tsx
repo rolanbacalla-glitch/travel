@@ -83,7 +83,7 @@ export default function DestinationsPage() {
   ];
 
   const REGIONS = Array.from(new Set(activeDestinations.map(d => d.region))).sort();
-  const VIBES = ["Electric", "Tranquil", "Adventurous", "Urban", "Mystic", "Historic"];
+  const VIBES = ["Social", "Tranquil", "Adventurous", "Urban", "Mystic", "Historic"];
 
   const [activeRegion, setActiveRegion] = useState("all");
   const [activeVibe, setActiveVibe] = useState("all");
@@ -273,9 +273,9 @@ export default function DestinationsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="text-xl md:text-2xl text-white/80 max-w-2xl mx-auto mb-12 leading-relaxed font-medium"
+              className="text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-12 leading-relaxed font-medium"
             >
-              Discover 87+ curated destinations across the Philippines and beyond. Verified for solo safety and meaningful connections.
+              Explore {activeDestinations.length} destinations across the Philippines — selected for solo safety, easy transport, and friendly local hosts.
             </motion.p>
 
             <motion.div

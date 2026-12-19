@@ -25,10 +25,10 @@ import { Footer } from "@/components/Footer";
 import { GUIDE_DESTINATIONS } from "@/lib/data";
 
 const PACKING_ESSENTIALS = [
-  { icon: Backpack, title: "Dry Bag", desc: "A 20L dry bag is non-negotiable for boat tours." },
-  { icon: Wifi, title: "eSim", desc: "Get an Airalo or local GOMO sim for consistent data." },
-  { icon: Phone, title: "Grab App", desc: "Essential for fair-priced transport in cities." },
-  { icon: Droplets, title: "Reef Safe Sunscreen", desc: "Protect the oceans while you tan." }
+  { icon: Backpack, title: "Dry Bag", desc: "Bring a 20L dry bag to keep your phone and clothes dry on boats." },
+  { icon: Wifi, title: "eSIM", desc: "Use Airalo or a local GOMO SIM for reliable mobile internet." },
+  { icon: Phone, title: "Grab App", desc: "Download Grab for safe rides with clear prices in cities." },
+  { icon: Droplets, title: "Reef-Safe Sunscreen", desc: "Protect your skin and the sea when you swim." }
 ];
 
 export default function GuidesPage() {
@@ -143,15 +143,14 @@ export default function GuidesPage() {
             </span>
 
             <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight drop-shadow-sm">
-              The Solo <br />
+              Solo Travel <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient">
-                Survival Kit.
+                Essentials.
               </span>
             </h1>
 
             <p className="text-lg sm:text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
-              The ultimate blueprint for navigating the Philippines solo.
-              No fluff, just the essentials for your next loop.
+              Simple, practical advice for travelling the Philippines on your own — what to pack, where to go, and how to stay safe.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -280,20 +279,20 @@ export default function GuidesPage() {
       < section className="py-20 px-6 max-w-7xl mx-auto" >
         <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <span className="text-sunset font-bold tracking-widest uppercase text-xs mb-4 block">The 2026 Selection</span>
-            <h2 className="text-5xl md:text-7xl font-bold text-slate mb-6">Explore the <span className="text-sunset">Kin-Map</span>.</h2>
+            <span className="text-sunset font-bold tracking-widest uppercase text-xs mb-4 block">Destination Guides</span>
+            <h2 className="text-5xl md:text-7xl font-bold text-slate mb-6">Explore Our <span className="text-sunset">Top Islands</span>.</h2>
             <p className="text-slate-mid text-lg md:text-xl font-medium">
-              We&rsquo;ve vetted these islands specifically for solo safety, social atmosphere, and the &ldquo;vibe&rdquo; factor.
+              We picked these places for solo safety, easy transport, and how friendly it is to meet other travellers.
             </p>
           </div>
           <div className="flex gap-4">
             <div className="text-right">
-              <p className="text-3xl font-bold text-slate">47k+</p>
-              <p className="text-xs text-slate-400 uppercase font-bold tracking-widest">Active Solo Kins</p>
+              <p className="text-3xl font-bold text-slate tabular-nums">12k+</p>
+              <p className="text-xs text-slate-400 uppercase font-bold tracking-widest">Verified Travellers</p>
             </div>
             <div className="w-[1px] h-12 bg-slate-200" />
             <div className="text-right">
-              <p className="text-3xl font-bold text-slate">98%</p>
+              <p className="text-3xl font-bold text-slate tabular-nums">98%</p>
               <p className="text-xs text-slate-400 uppercase font-bold tracking-widest">Safety Rating</p>
             </div>
           </div>
@@ -341,7 +340,7 @@ export default function GuidesPage() {
                       <span className="text-sm font-bold tabular-nums">{dest.rating}</span>
                     </div>
                     <div className="w-1 h-1 rounded-full bg-white/40" />
-                    <span className="text-sm font-medium">Verified by 2k+ kins</span>
+                    <span className="text-sm font-medium">Recommended by 2,000+ travellers</span>
                   </div>
                 </div>
               </div>
@@ -354,7 +353,7 @@ export default function GuidesPage() {
                   href={`/guides/${dest.id}`}
                   className="inline-flex items-center gap-3 text-slate font-bold uppercase tracking-widest text-xs group/link"
                 >
-                  Read Full Survival Guide
+                  Read Full Guide
                   <span className="w-10 h-10 rounded-full bg-white flex items-center justify-center group-hover/link:bg-sunset group-hover/link:text-white transition-all shadow-sm">
                     <ChevronRight className="w-5 h-5" />
                   </span>
@@ -388,10 +387,10 @@ export default function GuidesPage() {
           <div className="text-center mb-20">
             <span className="text-lagoon-light font-bold tracking-widest uppercase text-xs mb-6 block">The Essentials</span>
             <h2 className="text-5xl md:text-8xl font-bold text-white leading-tight">
-              Pack Like a <span className="text-lagoon-light">Pro.</span>
+              Pack <span className="text-lagoon-light">Light.</span>
             </h2>
             <p className="text-white/75 text-lg mb-10 max-w-lg mx-auto">
-              Don&apos;t overpack. These are the non-negotiables for a solo loop in the Philippines.
+              Bring only what you really need. These four items help on almost every trip in the Philippines.
             </p>
           </div>
 
@@ -426,10 +425,10 @@ export default function GuidesPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-sunset/5 to-transparent" />
           <div className="relative z-10 p-12 md:p-24 text-center">
             <h2 className="text-5xl md:text-7xl font-bold text-slate mb-8 leading-tight">
-              Get the <span className="text-sunset">Weekly Loop</span>.
+              Weekly <span className="text-sunset">Travel Tips</span>.
             </h2>
             <p className="text-slate-mid text-xl mb-12 max-w-xl mx-auto font-medium">
-              Join 47,000 solo travellers receiving secret spots, safety updates, and flight deals every Sunday.
+              Join 12,000+ solo travellers getting local tips, safety updates, and flight deals every Sunday.
             </p>
             <form onSubmit={handleNewsletterSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-4">
               <input
@@ -440,19 +439,19 @@ export default function GuidesPage() {
                   if (newsletterStatus !== "idle") setNewsletterStatus("idle");
                 }}
                 placeholder="you@example.com"
-                aria-label="Email address for Weekly Loop newsletter"
+                aria-label="Email address for weekly travel tips"
                 className="flex-1 px-6 py-4 rounded-xl bg-slate/5 border border-slate/10 focus:outline-none focus:ring-2 focus:ring-sunset transition-all text-slate font-semibold"
               />
               <button
                 type="submit"
                 className="px-8 py-4 bg-sunset hover:bg-sunset-dark text-white font-bold uppercase tracking-wider text-xs rounded-xl transition-all active:scale-95 shadow-md"
               >
-                Join
+                Subscribe
               </button>
             </form>
             {newsletterStatus === "subscribed" && (
               <p className="mt-4 text-sm font-bold text-sunset">
-                You&apos;re on the list! Watch your inbox on Sunday.
+                Thanks for subscribing. Your first email will arrive on Sunday.
               </p>
             )}
             {newsletterStatus === "error" && (
@@ -461,7 +460,7 @@ export default function GuidesPage() {
               </p>
             )}
             <p className="mt-6 text-xs text-slate/60 font-bold uppercase tracking-widest">
-              Zero Spam. Just high-grade intel.
+              No spam. Only useful travel tips.
             </p>
           </div>
         </div>

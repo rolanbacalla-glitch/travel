@@ -809,13 +809,13 @@ export default function VerificationPage() {
               <div className="p-4 rounded-xl bg-[#F9F8F6] border border-slate/10 text-left space-y-1.5 text-xs">
                 <p className="font-bold text-slate inline-flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-green-600" />
-                  UK GDPR Zero-Retention Receipt
+                  Privacy Confirmation
                 </p>
                 <p className="text-slate/65 font-medium">
-                  • Original ID image &amp; raw selfie deleted from session memory.
+                  • Your ID photo and selfie were deleted right after the check.
                 </p>
                 <p className="text-slate/65 font-medium">
-                  • Saved: Verified badge, phone OTP status, and one-way safety hash only.
+                  • Saved: Only your verified status, confirmed phone number, and a secure safety code.
                 </p>
               </div>
 

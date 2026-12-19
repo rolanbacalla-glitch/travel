@@ -28,10 +28,10 @@ const HERO_VIDEO_PLAYLIST: HeroVideoChapter[] = [
   {
     id: "local-kin",
     number: "02",
-    label: "Meeting Local Kin",
+    label: "Meet Local Hosts",
     src: "/videos/hero-local-kin.mp4",
     poster: "/videos/hero-local-kin-poster.jpg",
-    alt: "Traveller meeting and connecting warmly with local kin over coffee and a shared meal",
+    alt: "Traveller meeting and connecting warmly with local hosts over coffee and a shared meal",
   },
   {
     id: "crew",
@@ -287,7 +287,7 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.15 }}
           >
             <p className="text-white/90 text-xs sm:text-sm font-semibold tracking-wide mb-6">
-              12,000+ ID-Verified Solo Travellers · Safe-by-Design Community
+              12,000+ ID-Verified Solo Travellers · Safety-First Community
             </p>
 
             <h1 className="text-5xl md:text-8xl font-extrabold text-white mb-6 leading-[1.08] tracking-tight drop-shadow-sm [text-wrap:balance]">
@@ -296,9 +296,9 @@ export function Hero() {
             </h1>
 
             <p className="text-lg md:text-2xl text-white/90 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
-              Share the boat, keep your independence. Match with ID-verified
-              solo travellers on your dates, meet trusted local kin, and explore
-              with 24/7 safety backup.
+              Travel on your own schedule, and join a small group when you want company.
+              Meet verified travellers on the same dates, connect with trusted local hosts,
+              and get 24/7 safety support.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">

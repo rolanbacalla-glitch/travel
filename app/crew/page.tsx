@@ -70,7 +70,7 @@ const CREW_LOOPS: CrewLoopPreview[] = [
     format: "solo-loop",
     formatLabel: "Solo-to-Solo Loop",
     summary:
-      "Early-departure private bangka to skip midday tour crowds, kayak rental share, and relaxed beachfront dinners.",
+      "Morning boat trip to skip busy tour hours, shared kayak rental, and relaxed dinners by the beach.",
     costSplit: "~£24 private boat share",
     spotsFilled: 4,
     spotsTotal: 6,
@@ -113,7 +113,7 @@ const CREW_LOOPS: CrewLoopPreview[] = [
     format: "remote-pod",
     formatLabel: "Remote Work Pod",
     summary:
-      "Quiet morning focus blocks at reliable fibre/Starlink cafés, followed by optional coastal rides and shared dinners.",
+      "Quiet work mornings at cafés with reliable Wi-Fi, followed by optional coastal rides and shared dinners.",
     costSplit: "Shared day-pass rates",
     spotsFilled: 2,
     spotsTotal: 5,
@@ -134,7 +134,7 @@ const CREW_LOOPS: CrewLoopPreview[] = [
     format: "solo-loop",
     formatLabel: "Solo-to-Solo Loop",
     summary:
-      "Licensed canyoneering guide share, sardine-run swims off Panagsama, and shared van transfer back to Cebu City.",
+      "Shared local canyoneering guide, swimming with sardines off Panagsama, and shared van back to Cebu City.",
     costSplit: "~£22 guide & transfer split",
     spotsFilled: 2,
     spotsTotal: 4,
@@ -296,9 +296,9 @@ export default function CrewPage() {
               <span className="text-lagoon-light">verified crew</span> when it counts.
             </h1>
             <p className="text-base sm:text-xl text-white/85 max-w-2xl leading-relaxed mb-10">
-              Skip crowded tour buses and guesswork messaging. Travel Kin pairs independent
-              travellers and vetted local hosts in small groups built around shared routes,
-              honest cost splits, and pre-meet safety checks.
+              Skip crowded tour buses and unverified messages. Meet other solo travellers and
+              trusted local hosts in small groups that travel the same route, share real costs,
+              and verify their ID before meeting.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -325,10 +325,10 @@ export default function CrewPage() {
         <div className="relative z-10 border-t border-white/10 bg-slate/70 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-6 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-white">
             {[
-              { value: "4–6", label: "Travellers per crew" },
-              { value: "100%", label: "Verified before messaging" },
-              { value: "4 hubs", label: "Active Philippines routes" },
-              { value: "24/7", label: "Safety check-in desk" },
+              { value: "4–6", label: "Travellers per group" },
+              { value: "100%", label: "ID checked before messaging" },
+              { value: "4 areas", label: "Active Philippines routes" },
+              { value: "24/7", label: "Safety support team" },
             ].map((stat) => (
               <div key={stat.label}>
                 <p className="text-2xl sm:text-3xl font-bold text-lagoon-light tabular-nums">
@@ -382,11 +382,11 @@ export default function CrewPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-slate/80 via-slate/20 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-7 sm:p-8 text-white">
               <p className="text-xs font-semibold text-lagoon-light mb-2">
-                Vetted Local Kin · Pre-Trip Briefings
+                Trusted Local Hosts · Meet Before You Go
               </p>
               <p className="text-lg sm:text-xl font-bold leading-snug max-w-md">
-                See each member&apos;s verification checks, travel dates, and mutual connections
-                before you ever say hello.
+                See each member&apos;s safety checks, travel dates, and mutual connections
+                before you ever send a message.
               </p>
             </div>
           </div>
@@ -408,8 +408,8 @@ export default function CrewPage() {
                 Sample crew loops you can join
               </h2>
               <p className="text-sm sm:text-base text-slate/70 leading-relaxed">
-                Member initials are redacted here for privacy. Full itineraries, exact meetup
-                pins, and verified traveller profiles unlock after sign-up and ID check.
+                Names are hidden here for privacy. Full trip plans, exact meeting spots, and
+                verified member profiles unlock after you sign up and verify your ID.
               </p>
             </div>
 
@@ -570,9 +570,9 @@ export default function CrewPage() {
               </div>
               <h3 className="text-2xl font-bold text-slate mb-3">Solo-to-Solo Loops</h3>
               <p className="text-sm sm:text-base text-slate/75 leading-relaxed max-w-prose">
-                Small groups of 4 to 6 independent travellers aligned on the same islands and
-                dates. Ideal for private bangkas, airport transfers, sunrise surf runs, and
-                splitting costs fairly without losing your independence.
+                Small groups of 4 to 6 solo travellers visiting the same islands on the same
+                dates. Great for sharing small local boats, airport rides, and surf trips while
+                keeping your own schedule.
               </p>
             </div>
             <p className="text-xs font-semibold text-slate/60 mt-8 pt-4 border-t border-slate/10">

@@ -51,7 +51,7 @@ export function CookieBanner() {
                   Your privacy choices
                 </p>
                 <p className="text-xs text-slate/70 leading-relaxed">
-                  We use strictly necessary storage to run Travel Kin. With your permission, we also collect anonymous usage analytics to improve safety and routes. No personal contact details or GPS data are tracked.{" "}
+                  We use essential cookies so Travel Kin works properly. With your permission, we also count anonymous visits to improve safety and routes. We never track your contact details or live location.{" "}
                   <Link href="/cookie-policy" className="text-ocean font-semibold hover:underline">
                     Cookie Policy
                   </Link>
@@ -142,7 +142,7 @@ export function CookieBanner() {
                   <div>
                     <p className="text-sm font-bold text-slate">Performance &amp; Analytics</p>
                     <p className="text-xs text-slate/65 mt-1 leading-relaxed">
-                      Aggregated page views, destination searches, and onboarding completion stats with no personal data stored.
+                      Anonymous counts of which pages and destinations people visit, with no personal details stored.
                     </p>
                   </div>
                   <input

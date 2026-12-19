@@ -36,11 +36,11 @@ export function CTASection() {
             href="/guides"
             className="w-full sm:w-auto px-8 py-4 border border-white/25 text-white font-bold rounded-xl hover:bg-white/10 transition-all duration-300 focus-ring"
           >
-            Read Field Guides
+            Read Travel Guides
           </Link>
         </div>
         <p className="mt-10 text-white/75 text-xs font-bold uppercase tracking-wider">
-          Free to join · ID-checked before your first crew chat
+          Free to join · Everyone verifies their ID before messaging
         </p>
       </div>
     </section>

@@ -55,10 +55,10 @@ export function FeaturesSection() {
             {features.map((f, i) => (
               <div
                 key={i}
-                id={f.title === "Solo-First Matching" ? "crew" : undefined}
+                id={f.title === "Match by Pace & Dates" ? "crew" : undefined}
                 className={cn(
                   "group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 flex items-start gap-5 cursor-default",
-                  f.title === "Solo-First Matching" && "scroll-mt-32"
+                  f.title === "Match by Pace & Dates" && "scroll-mt-32"
                 )}
               >
                 <div className="w-12 h-12 rounded-xl bg-white/10 text-white border border-white/10 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">

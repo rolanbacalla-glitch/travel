@@ -42,21 +42,21 @@ export default function SafetyCommitmentPage() {
     {
       icon: ShieldCheck,
       title: "Verified Before Contact",
-      desc: "Anyone can explore destinations, but messaging a traveller or joining a trip strictly requires Verified Kin status — mobile OTP, government ID check, and live 3D selfie liveness matched to their profile photo.",
+      desc: "Anyone can browse destinations. To message another traveller or join a trip, every member verifies their phone number, government ID, and a quick live selfie.",
       color: "bg-blue-500",
       image: "/images/safety/community.png"
     },
     {
       icon: Clock,
-      title: "24/7 Rapid Response",
-      desc: "Our global emergency team is on standby every second. From medical assistance to travel disruptions, we provide immediate support in local languages.",
+      title: "24/7 Support Team",
+      desc: "Our support team is available day and night. If you need medical help, have a travel problem, or feel unsafe, we help you quickly in local languages.",
       color: "bg-sunset",
       image: "/images/safety/response.png"
     },
     {
       icon: MapPin,
-      title: "Safe-Zones & Guides",
-      desc: "We curate 'Travel Kin Safe Zones' and partner with licensed local guides who are vetted for their expertise, local knowledge, and commitment to solo traveller safety.",
+      title: "Safe Places & Local Guides",
+      desc: "We highlight trusted public meeting spots and work with licensed local guides who know each area well and put solo traveller safety first.",
       color: "bg-green-500",
       image: "/images/safety/guides.png"
     }
@@ -64,23 +64,23 @@ export default function SafetyCommitmentPage() {
 
   const protocols = [
     {
-      title: "ID & Live Liveness",
-      detail: "UK DIATF-aligned KYC checks verify passport or UK driving licence authenticity alongside an ISO 30107-3 live selfie check and profile photo match.",
+      title: "ID & Live Selfie Check",
+      detail: "Our trusted ID partner checks your passport or driving licence and compares it with a live selfie to confirm you are a real person.",
       icon: Lock
     },
     {
-      title: "Pre-Contact Trust Passport",
-      detail: "Inspect a traveller's verification checks, completed trips, mutual Kins, and peer safety score — or request a 2-minute video check before meeting.",
+      title: "Safety Profile Before You Meet",
+      detail: "See a member's completed checks, past trips, mutual connections, and safety reviews before meeting. You can also ask for a short video call first.",
       icon: ShieldCheck
     },
     {
       title: "Emergency SOS & Check-ins",
-      detail: "One-tap SOS connects local emergency services, shares live GPS coordinates with your emergency contact, and alerts our 24/7 response desk.",
+      detail: "Tap SOS once to reach local emergency services, send your live location to your trusted contact, and alert our 24/7 support team.",
       icon: Bell
     },
     {
-      title: "UK Online Safety Controls",
-      detail: "Verified-only direct messaging by default, instant Block & Report, private post-trip safety feedback, and ban-evasion hashing aligned with the UK Online Safety Act 2023.",
+      title: "Block, Report & Fast Review",
+      detail: "Only verified members can message you. You can block or report anyone in one tap, leave private feedback after a trip, and our team reviews reports quickly.",
       icon: Users
     }
   ];
@@ -137,12 +137,11 @@ export default function SafetyCommitmentPage() {
             <h1 className="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-white mb-6 sm:mb-8 leading-[1.08] tracking-tight drop-shadow-sm">
               <span className="md:whitespace-nowrap">Your Safety is Our</span> <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-lagoon-light via-white to-lagoon-light bg-[length:200%_auto] animate-gradient md:whitespace-nowrap">
-                Sacred Commitment.
+                Top Priority.
               </span>
             </h1>
-            <p className="text-xl md:text-2xl text-white/80 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
-              We&apos;ve built the world&apos;s most sophisticated safety infrastructure for solo travellers.
-              Because freedom only truly exists when you&apos;re protected.
+            <p className="text-xl md:text-2xl text-white/85 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+              We designed clear, simple safety tools for solo travellers — so you can explore freely and always know who you are meeting.
             </p>
             <div className="flex flex-wrap gap-6 justify-center">
               <Link href="/destinations" className="px-10 py-5 bg-sunset text-white font-bold rounded-2xl hover:scale-105 transition-transform shadow-xl">
@@ -181,10 +180,9 @@ export default function SafetyCommitmentPage() {
       <section className="py-24 bg-sand">
         <div className="container mx-auto px-6">
           <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-6xl font-bold text-slate mb-6">Our Three Pillars</h2>
+            <h2 className="text-4xl md:text-6xl font-bold text-slate mb-6">How We Keep You Safe</h2>
             <p className="text-slate-mid text-lg max-w-2xl mx-auto">
-              We built Travel Kin on a foundation of trust. Here is how we ensure
-              your journey is as safe as it is spectacular.
+              Every part of Travel Kin is built around three simple safety promises.
             </p>
           </div>
 
@@ -247,8 +245,8 @@ export default function SafetyCommitmentPage() {
         <div className="absolute top-0 right-0 w-1/3 h-full bg-sunset/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="container mx-auto px-6 relative z-10">
           <div className="mb-20 text-center max-w-3xl mx-auto">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">Redundant Systems for<br></br>Absolute Peace</h2>
-            <p className="text-white/60 text-lg">Our protocols are built on multiple layers of redundancy, ensuring that help is always available, even in the most remote locations.</p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">Extra Layers of Protection</h2>
+            <p className="text-white/75 text-lg">Simple backup tools help keep you safe, even on remote islands with weak phone signal.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {protocols.map((p, i) => (
@@ -266,7 +264,7 @@ export default function SafetyCommitmentPage() {
                 <h4 className="text-2xl font-bold mb-4">{p.title}</h4>
                 <p className="text-white/75 leading-relaxed text-sm">{p.detail}</p>
                 <div className="mt-8 pt-8 border-t border-white/10">
-                  <span className="text-xs font-bold text-lagoon-light uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Active Protocol</span>
+                  <span className="text-xs font-bold text-lagoon-light uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Included for every member</span>
                 </div>
               </motion.div>
             ))}
@@ -279,26 +277,25 @@ export default function SafetyCommitmentPage() {
         <div className="container mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center gap-20">
             <div className="lg:w-1/2">
-              <span className="inline-block px-4 py-2 bg-ocean/10 text-ocean rounded-full text-xs font-bold uppercase tracking-widest mb-6">UK Privacy &amp; Compliance</span>
-              <h2 className="text-5xl md:text-6xl font-bold text-slate mb-8">UK GDPR Built-In. Zero ID Retention.</h2>
+              <span className="inline-block px-4 py-2 bg-ocean/10 text-ocean rounded-full text-xs font-bold uppercase tracking-widest mb-6">UK Privacy &amp; Law</span>
+              <h2 className="text-5xl md:text-6xl font-bold text-slate mb-8">We Check Your ID. We Do Not Keep It.</h2>
               <p className="text-xl text-slate/70 leading-relaxed mb-10">
-                Operated by Travel Kin Ltd (England &amp; Wales), our safety architecture is built around the UK GDPR,
-                the Data Protection Act 2018 (ICO), and the UK Online Safety Act 2023 (Ofcom). We confirm who you are
-                without stockpiling your sensitive identity documents.
+                Travel Kin Ltd is based in England &amp; Wales and follows UK data protection and online safety laws.
+                We confirm who you are without storing copies of your passport or ID card.
               </p>
               <div className="space-y-6">
                 {[
                   {
-                    title: "Zero-Retention ID Verification",
-                    desc: "Raw passport, UK driving licence, and selfie images are processed exclusively by our accredited KYC partner and automatically purged upon completion. We retain only your Verified status, issuing country, and a salted one-way safety hash to block banned accounts from re-registering."
+                    title: "No Stored ID Photos",
+                    desc: "Your passport, driving licence, and selfie are checked by our trusted ID partner and deleted right after the check finishes. We only keep your verified status, issuing country, and a secure code so banned accounts cannot sign up again."
                   },
                   {
-                    title: "Explicit Biometric Consent (UK GDPR Art. 9)",
-                    desc: "Live 3D liveness and profile-photo face matching are treated as special-category biometric data under UK GDPR Article 9(2)(a) and require your explicit, revocable consent before capture."
+                    title: "Your Permission Comes First",
+                    desc: "Face matching is protected under UK law. We ask for your clear permission before you take a selfie, and you can remove that permission anytime."
                   },
                   {
-                    title: "UK Online Safety Act 2023 Readiness",
-                    desc: "Proactive user-to-user risk protections including Verified-Only messaging by default, one-tap Block & Report, automatic EXIF GPS stripping on uploaded trip photos, and rapid moderation triage."
+                    title: "Safer Messaging & Photos",
+                    desc: "Only verified members can send direct messages. We also remove hidden GPS location data from uploaded trip photos and review reported accounts quickly."
                   }
                 ].map((item, idx) => (
                   <div key={idx} className="flex gap-6 items-start">
@@ -336,8 +333,8 @@ export default function SafetyCommitmentPage() {
                       <Lock className="w-5 h-5 text-green-400" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-white/75 uppercase tracking-widest">UK Compliance Standard</p>
-                      <p className="text-sm font-mono font-bold tracking-tighter">UK GDPR · ZERO ID RETENTION</p>
+                      <p className="text-xs font-bold text-white/75 uppercase tracking-widest">UK Privacy Standard</p>
+                      <p className="text-sm font-bold">ID photos deleted after check</p>
                     </div>
                   </div>
                   <Zap className="w-6 h-6 text-lagoon-light" />
@@ -359,8 +356,7 @@ export default function SafetyCommitmentPage() {
             <ShieldCheck className="w-20 h-20 mx-auto mb-8 text-white drop-shadow-xl" />
             <h2 className="text-4xl md:text-6xl font-bold mb-8">Ready to travel with confidence?</h2>
             <p className="text-xl text-white/90 max-w-2xl mx-auto mb-12">
-              Join 50,000+ solo travellers who have discovered the peace of mind
-              that comes with the Travel Kin community.
+              Join 12,000+ solo travellers who feel safe meeting new people with Travel Kin.
             </p>
             <Link
               href="/verify"
