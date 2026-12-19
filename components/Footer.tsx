@@ -24,7 +24,7 @@ export function Footer() {
               className="text-4xl font-bold tracking-tight text-white mb-8 inline-flex items-baseline leading-none whitespace-nowrap"
             >
               <span>Travel</span>
-              <span className="font-kin font-medium tracking-normal text-lagoon-light text-[1.35em] leading-[0.85] ml-1.5 pr-1">
+              <span className="font-kin font-medium tracking-normal text-lagoon-light text-[1.35em] leading-[0.85] pr-1">
                 Kin
               </span>
             </Link>
