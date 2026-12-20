@@ -35,6 +35,12 @@ import {
   getHubLabel,
 } from "@/lib/stores/useMemories";
 import { trackEvent } from "@/lib/analytics";
+import { ReportBlockModal } from "@/components/safety/ReportBlockModal";
+import {
+  subscribeBlockedTargets,
+  unblockTarget,
+  type BlockedTargetRecord,
+} from "@/lib/safety/moderation";
 
 const HUBS = [
   { id: "all", label: "All Islands" },
@@ -57,10 +63,14 @@ export function TravelCrewHub({
   kins,
   onChat,
   tier = "verified",
+  userId = null,
+  displayName = "Traveller",
 }: {
   kins: Kin[];
   onChat: (id: string) => void;
   tier?: UserTier;
+  userId?: string | null;
+  displayName?: string;
 }) {
   const perms = getTierPermissions(tier);
   const { memories, untagKinFromMemory } = useMemoriesStore();
@@ -74,7 +84,10 @@ export function TravelCrewHub({
   const [showHubDirectory, setShowHubDirectory] = useState<boolean>(false);
   const [activePhotosKin, setActivePhotosKin] = useState<Kin | null>(null);
   const [activeTrustKin, setActiveTrustKin] = useState<Kin | null>(null);
-  const [blockedKinIds, setBlockedKinIds] = useState<string[]>([]);
+  const [localBlockedKinIds, setLocalBlockedKinIds] = useState<string[]>([]);
+  const [persistedBlocks, setPersistedBlocks] = useState<BlockedTargetRecord[]>([]);
+  const [reportTargetKin, setReportTargetKin] = useState<Kin | null>(null);
+  const [showBlockedPanel, setShowBlockedPanel] = useState(false);
   const [guestPrompt, setGuestPrompt] = useState<{
     message: string;
     ctaLabel?: string;
@@ -92,6 +105,27 @@ export function TravelCrewHub({
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (!userId) {
+      setPersistedBlocks([]);
+      return;
+    }
+    const unsub = subscribeBlockedTargets(
+      userId,
+      setPersistedBlocks,
+      () => setPersistedBlocks([])
+    );
+    return () => unsub();
+  }, [userId]);
+
+  const blockedUserRecords = persistedBlocks.filter((b) => b.targetType === "user");
+  const blockedKinIds = Array.from(
+    new Set([
+      ...localBlockedKinIds,
+      ...blockedUserRecords.map((b) => b.targetId),
+    ])
+  );
 
   const startScan = () => {
     setIsScanning(true);
@@ -160,11 +194,22 @@ export function TravelCrewHub({
 
   const handleBlockOrReport = (kin: Kin) => {
     trackEvent("kin_report_block", { verified: kin.verified, hub_id: kin.hubId });
-    setBlockedKinIds((prev) => [...prev, kin.id]);
     setActiveTrustKin(null);
-    showPrompt(
-      `${kin.name} has been hidden in this browser preview. Live Trust & Safety reporting is not connected yet.`
-    );
+    setReportTargetKin(kin);
+  };
+
+  const handleUnblock = async (targetId: string, name: string) => {
+    setLocalBlockedKinIds((prev) => prev.filter((id) => id !== targetId));
+    if (userId) {
+      try {
+        await unblockTarget(userId, targetId);
+        showPrompt(`${name} is visible again in your feeds.`);
+      } catch {
+        showPrompt("Could not unblock right now. Please try again.");
+      }
+    } else {
+      showPrompt(`${name} is visible again in this browser session.`);
+    }
   };
 
   return (
@@ -385,7 +430,39 @@ export function TravelCrewHub({
                 Not Online ({offlineOrAwayCount})
               </button>
             </div>
+
+            {blockedKinIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowBlockedPanel((v) => !v)}
+                className="text-xs font-bold text-slate/65 hover:text-slate underline-offset-4 hover:underline whitespace-nowrap"
+              >
+                Hidden ({blockedKinIds.length})
+              </button>
+            )}
           </div>
+
+          {showBlockedPanel && blockedKinIds.length > 0 && (
+            <div className="p-4 rounded-xl bg-white border border-slate/10 flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-bold text-slate/65 mr-1">Blocked / hidden:</span>
+              {blockedKinIds.map((id) => {
+                const record = blockedUserRecords.find((b) => b.targetId === id);
+                const kin = kins.find((k) => k.id === id);
+                const name = record?.targetName || kin?.name || id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleUnblock(id, name)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F9F8F6] border border-slate/10 text-xs font-bold text-slate hover:border-ocean/40"
+                  >
+                    <span>{name}</span>
+                    <span className="text-ocean">Restore</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Grid of Travellers */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -1033,6 +1110,39 @@ export function TravelCrewHub({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ReportBlockModal
+        isOpen={Boolean(reportTargetKin)}
+        onClose={() => setReportTargetKin(null)}
+        reporterId={userId}
+        reporterName={displayName}
+        targetType="user"
+        targetId={reportTargetKin?.id ?? "unknown"}
+        targetName={reportTargetKin?.name ?? "Member"}
+        contextLabel={
+          reportTargetKin
+            ? `Crew Hub · ${reportTargetKin.location}`
+            : undefined
+        }
+        onSubmitted={({ alsoBlocked, persisted }) => {
+          const target = reportTargetKin;
+          if (!target) return;
+          if (alsoBlocked && !persisted) {
+            setLocalBlockedKinIds((prev) =>
+              prev.includes(target.id) ? prev : [...prev, target.id]
+            );
+            showPrompt(`${target.name} has been hidden in this browser session.`);
+          } else if (alsoBlocked && persisted) {
+            showPrompt(
+              `Report submitted privately to moderators. ${target.name} is now blocked from your feeds.`
+            );
+          } else if (persisted) {
+            showPrompt(
+              `Report submitted privately to Travel Kin moderators.`
+            );
+          }
+        }}
+      />
     </div>
   );
 }

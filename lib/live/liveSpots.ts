@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   query,
   where,
   limit,
@@ -202,6 +203,43 @@ export function buildGoogleMapsUrl(spot: Pick<LiveSpotRecord, "mapUrl" | "lat" |
   }
   const q = [spot.venue, spot.area, spot.destinationName].filter(Boolean).join(", ");
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}
+
+export function canViewExactSpotVenue(
+  spot: Pick<LiveSpotRecord, "hostId">,
+  currentUserId: string | null | undefined,
+  hasRsvp: boolean,
+  isAdmin = false
+): boolean {
+  if (isAdmin) return true;
+  if (!currentUserId) return false;
+  return spot.hostId === currentUserId || hasRsvp;
+}
+
+export function getPublicAreaLabel(
+  spot: Pick<LiveSpotRecord, "area" | "destinationName">
+): string {
+  const area = spot.area?.trim();
+  if (area) return `${area}, ${spot.destinationName}`;
+  return spot.destinationName;
+}
+
+export async function checkUserSpotRsvp(
+  spotId: string,
+  userId: string
+): Promise<boolean> {
+  if (!db || !isValidSpotToken(spotId) || !userId) return false;
+  const path = `live_spots/${spotId}/rsvps/${userId}`;
+  try {
+    const snap = await getDoc(doc(db, "live_spots", spotId, "rsvps", userId));
+    return snap.exists();
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.GET, path);
+    } catch {
+      return false;
+    }
+  }
 }
 
 export function subscribeOpenLiveSpots(

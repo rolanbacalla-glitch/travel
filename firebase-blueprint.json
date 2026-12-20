@@ -263,6 +263,51 @@
         "submittedByIsLocalGuide",
         "status"
       ]
+    },
+    "BlockedTarget": {
+      "title": "BlockedTarget",
+      "description": "Private block entry owned by a user to hide a specific member or live spot from their feeds",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["user", "live_spot"] },
+        "targetName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "reason": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["ownerId", "targetId", "targetType", "targetName"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Safety or conduct report filed by a signed-in user for moderation review in /admin/reports",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "targetType": { "type": "string", "enum": ["user", "live_spot"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "contextLabel": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["harassment", "unsafe_behavior", "spam_scam", "impersonation", "venue_safety", "other"] },
+        "details": { "type": "string", "maxLength": 1000 },
+        "alsoBlocked": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "reviewerNotes": { "type": "string", "maxLength": 600 },
+        "actionTaken": { "type": "string", "enum": ["none", "warned", "spot_closed", "account_suspended"] }
+      },
+      "required": [
+        "id",
+        "reporterId",
+        "reporterName",
+        "targetType",
+        "targetId",
+        "targetName",
+        "category",
+        "details",
+        "alsoBlocked",
+        "status"
+      ]
     }
   },
   "firestore": {
@@ -313,6 +358,14 @@
     "/destination_requests/{requestId}": {
       "schema": { "$ref": "#/entities/DestinationRequest" },
       "description": "Queue of unlisted destination drafts and Local Guide suggestions awaiting admin review"
+    },
+    "/users/{userId}/blocked_users/{targetId}": {
+      "schema": { "$ref": "#/entities/BlockedTarget" },
+      "description": "Private list of members and live spots blocked or hidden by the account owner"
+    },
+    "/safety_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Moderation queue of member and live spot safety reports readable by reporter or admins"
     }
   }
 }

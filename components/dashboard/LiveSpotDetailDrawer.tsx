@@ -16,16 +16,19 @@ import {
   BadgeCheck,
   Trash2,
   CircleOff,
+  Flag,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BILL_STYLE_LABELS,
   buildGoogleMapsUrl,
+  canViewExactSpotVenue,
   closeLiveSpot,
   deleteLiveSpot,
   formatSpotRelativeTime,
   formatTimeLeft,
   getCategoryMeta,
+  getPublicAreaLabel,
   getSpotShareUrl,
   isSpotExpired,
   joinLiveSpot,
@@ -39,6 +42,7 @@ import {
   type LiveSpotUpdateRecord,
 } from "@/lib/live/liveSpots";
 import { saveTimerPrefill } from "@/lib/safety/offlineQueue";
+import { ReportBlockModal } from "@/components/safety/ReportBlockModal";
 import { cn } from "@/lib/utils";
 
 interface LiveSpotDetailDrawerProps {
@@ -66,6 +70,7 @@ export function LiveSpotDetailDrawer({
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const spotId = spot?.id ?? null;
 
@@ -98,14 +103,22 @@ export function LiveSpotDetailDrawer({
   const catMeta = getCategoryMeta(spot.category);
   const isFull = spot.rsvpCount >= spot.maxSeats;
   const canPostUpdate = Boolean(!expired && currentUserId && (isHost || myRsvp));
+  const showExactVenue = canViewExactSpotVenue(
+    spot,
+    currentUserId,
+    Boolean(myRsvp),
+    isAdmin
+  );
+  const areaLabel = getPublicAreaLabel(spot);
 
   const handleShare = async () => {
     const url = getSpotShareUrl(spot.id);
+    const shareTitle = showExactVenue ? spot.venue : spot.title;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `${spot.venue} — Travel Kin Live Spot`,
-          text: `${spot.hostName} is at ${spot.venue} (${spot.destinationName}). Come check it out!`,
+          title: `${shareTitle} — Travel Kin Live Spot`,
+          text: `${spot.hostName} is hosting a live hangout in ${spot.destinationName}. RSVP to unlock the exact venue.`,
           url,
         });
       } else if (navigator.clipboard) {
@@ -235,8 +248,14 @@ export function LiveSpotDetailDrawer({
                   </>
                 )}
               </div>
-              <h3 className="text-xl font-bold text-slate leading-snug">{spot.venue}</h3>
-              <p className="text-sm text-slate/70">{spot.title}</p>
+              <h3 className="text-xl font-bold text-slate leading-snug">
+                {showExactVenue ? spot.venue : spot.title}
+              </h3>
+              <p className="text-sm text-slate/70">
+                {showExactVenue
+                  ? spot.title
+                  : "Exact venue name & map pin unlock after you RSVP"}
+              </p>
             </div>
             <button
               type="button"
@@ -260,10 +279,7 @@ export function LiveSpotDetailDrawer({
             <div className="space-y-2.5 text-sm text-slate/80">
               <p className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-ocean shrink-0" />
-                <span>
-                  {spot.area ? `${spot.area}, ` : ""}
-                  {spot.destinationName}
-                </span>
+                <span>{areaLabel}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-ocean shrink-0" />
@@ -354,7 +370,7 @@ export function LiveSpotDetailDrawer({
                   <span>{copied ? "Link copied" : "Share Invite"}</span>
                 </button>
 
-                {canInteractVerified ? (
+                {showExactVenue ? (
                   <a
                     href={buildGoogleMapsUrl(spot)}
                     target="_blank"
@@ -369,8 +385,8 @@ export function LiveSpotDetailDrawer({
                     href={`/spot/${spot.id}`}
                     className="py-2.5 px-3 rounded-xl bg-[#F9F8F6] hover:bg-slate/10 border border-slate/10 text-xs font-bold text-slate flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-ocean" />
-                    <span>Invite Page</span>
+                    <Lock className="w-3.5 h-3.5 text-ocean" />
+                    <span>Map after RSVP</span>
                   </Link>
                 )}
               </div>
@@ -390,7 +406,10 @@ export function LiveSpotDetailDrawer({
                 href="/dashboard?tab=safety"
                 onClick={() => {
                   saveTimerPrefill({
-                    destination: `${spot.venue}${spot.area ? `, ${spot.area}` : ""}`.slice(0, 80),
+                    destination: (showExactVenue
+                      ? `${spot.venue}${spot.area ? `, ${spot.area}` : ""}`
+                      : areaLabel
+                    ).slice(0, 80),
                     mode: catMeta.isNightlife ? "dead_zone" : "en_route",
                     minutes: catMeta.isNightlife ? 120 : 60,
                     graceMinutes: 20,
@@ -511,9 +530,44 @@ export function LiveSpotDetailDrawer({
                 </button>
               </div>
             )}
+            {/* Report / Block for non-host viewers */}
+            {!isHost && (
+              <div className="pt-3 border-t border-slate/10 flex items-center justify-between gap-3">
+                <span className="text-[11px] text-slate/55">
+                  Spot feel misleading or unsafe?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:underline shrink-0"
+                >
+                  <Flag className="w-3.5 h-3.5" />
+                  Report / Hide
+                </button>
+              </div>
+            )}
           </div>
         </motion.aside>
       </div>
+
+      <ReportBlockModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        reporterId={currentUserId}
+        reporterName={currentUserName}
+        targetType="live_spot"
+        targetId={spot.id}
+        targetName={showExactVenue ? spot.venue : spot.title}
+        contextLabel={`${areaLabel} · Host: ${spot.hostName}`}
+        onSubmitted={({ alsoBlocked, persisted }) => {
+          if (alsoBlocked && persisted) {
+            showTempFeedback("Report sent to moderators and spot hidden from your feed.");
+            setTimeout(() => onClose(), 800);
+          } else if (persisted) {
+            showTempFeedback("Report sent privately to Travel Kin moderators.");
+          }
+        }}
+      />
     </AnimatePresence>
   );
 }

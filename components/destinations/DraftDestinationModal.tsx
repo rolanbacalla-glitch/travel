@@ -450,8 +450,9 @@ export function DraftDestinationModal({
                                 {spot.title}
                               </p>
                               <p className="text-[11px] text-slate/65 truncate">
-                                {spot.venue} · {spot.area || spot.destinationName}
+                                {spot.area ? `${spot.area}, ${spot.destinationName}` : spot.destinationName}
                                 {spot.hostIsLocalGuide ? " · Local Guide" : ""}
+                                {" · Venue after RSVP"}
                               </p>
                             </div>
                             <span className="text-[11px] font-bold text-emerald-700 whitespace-nowrap shrink-0 tabular-nums">

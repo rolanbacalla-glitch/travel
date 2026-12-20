@@ -600,7 +600,18 @@ export default function DashboardPage() {
                 </div>
 
                 {exploreSubTab === "crew" ? (
-                  <TravelCrewHub kins={KINS} onChat={goToChat} tier={effectiveTier} />
+                  <TravelCrewHub
+                    kins={KINS}
+                    onChat={goToChat}
+                    tier={effectiveTier}
+                    userId={user?.uid ?? null}
+                    displayName={
+                      profile.name ||
+                      user?.displayName ||
+                      user?.email?.split("@")[0] ||
+                      "Traveller"
+                    }
+                  />
                 ) : exploreSubTab === "live" ? (
                   <LiveSpotsView
                     tier={effectiveTier}

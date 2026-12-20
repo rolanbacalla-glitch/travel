@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert, BadgeCheck, ListChecks, Sparkles, FileText } from "lucide-react";
+import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert, BadgeCheck, ListChecks, Sparkles, FileText, Flag } from "lucide-react";
 import { db, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { doc, getDoc } from "firebase/firestore";
@@ -181,6 +181,12 @@ export default function AdminLayout({
               <Link href="/admin/safety" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/safety" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
                 <ShieldAlert className={cn("w-5 h-5", pathname === "/admin/safety" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Safety Beacons</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/reports" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/reports" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
+                <Flag className={cn("w-5 h-5", pathname === "/admin/reports" && "text-lagoon-light")} />
+                <span className="text-sm tracking-wide">Safety Reports</span>
               </Link>
             </li>
             <li>

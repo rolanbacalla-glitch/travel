@@ -676,5 +676,127 @@ service cloud.firestore {
         && (!request.resource.data.submittedByIsLocalGuide || callerIsLocalGuide())
       );
     }
+
+    function isValidBlockedTarget(data, userId, targetId) {
+      return data.keys().hasAll(['ownerId', 'targetId', 'targetType', 'targetName', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'targetId', 'targetType', 'targetName', 'reason', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.targetId)
+        && data.targetId == targetId
+        && data.targetType in ['user', 'live_spot']
+        && data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 100
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSafetyReport(data, reportId) {
+      return data.keys().hasAll([
+          'id',
+          'reporterId',
+          'reporterName',
+          'targetType',
+          'targetId',
+          'targetName',
+          'category',
+          'details',
+          'alsoBlocked',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'reporterId',
+          'reporterName',
+          'targetType',
+          'targetId',
+          'targetName',
+          'contextLabel',
+          'category',
+          'details',
+          'alsoBlocked',
+          'status',
+          'reviewerNotes',
+          'actionTaken',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == reportId
+        && isValidId(data.reporterId)
+        && data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 60
+        && data.targetType in ['user', 'live_spot']
+        && isValidId(data.targetId)
+        && data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 100
+        && (!('contextLabel' in data) || (data.contextLabel is string && data.contextLabel.size() <= 120))
+        && data.category in ['harassment', 'unsafe_behavior', 'spam_scam', 'impersonation', 'venue_safety', 'other']
+        && data.details is string && data.details.size() <= 1000
+        && data.alsoBlocked is bool
+        && data.status in ['open', 'reviewing', 'resolved', 'dismissed']
+        && (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 600))
+        && (!('actionTaken' in data) || data.actionTaken in ['none', 'warned', 'spot_closed', 'account_suspended'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Blocked Members & Live Spots: strictly private to account owner or admin
+    match /users/{userId}/blocked_users/{targetId} {
+      allow get: if isAdmin() || (isValidId(userId) && isValidId(targetId) && isOwner(userId));
+      allow list: if isAdmin() || (isValidId(userId) && isOwner(userId));
+      allow delete: if isAdmin() || (isValidId(userId) && isValidId(targetId) && isOwner(userId));
+
+      allow create: if isAdmin() || (
+        isValidId(userId)
+        && isValidId(targetId)
+        && isOwner(userId)
+        && targetId != userId
+        && isValidBlockedTarget(request.resource.data, userId, targetId)
+        && request.resource.data.createdAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(userId)
+        && isValidId(targetId)
+        && isOwner(userId)
+        && isValidBlockedTarget(request.resource.data, userId, targetId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.targetId == resource.data.targetId
+        && request.resource.data.targetType == resource.data.targetType
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['targetName', 'reason'])
+      );
+    }
+
+    // Safety Reports & Moderation Queue: reporter creates (open only) and reads own; admins moderate
+    match /safety_reports/{reportId} {
+      allow get: if isAdmin() || (isValidId(reportId) && isSignedIn() && resource.data.reporterId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
+      allow delete: if isAdmin();
+
+      allow create: if isAdmin() || (
+        isValidId(reportId)
+        && isSignedIn()
+        && isValidSafetyReport(request.resource.data, reportId)
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetId != request.auth.uid
+        && request.resource.data.status == 'open'
+        && !('reviewerNotes' in request.resource.data)
+        && !('actionTaken' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin()
+        && isValidId(reportId)
+        && isValidSafetyReport(request.resource.data, reportId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.reporterId == resource.data.reporterId
+        && request.resource.data.targetType == resource.data.targetType
+        && request.resource.data.targetId == resource.data.targetId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewerNotes', 'actionTaken', 'updatedAt']);
+    }
   }
 }

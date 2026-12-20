@@ -26,16 +26,17 @@ Travel Kin helps solo travellers explore confidently by combining **curated dest
 - **Spelling Typo Correction:** Zero-dependency Damerau-Levenshtein fuzzy matcher on `/destinations`, `/guides`, and `DraftDestinationModal`.
 - **Low-Signal / Underground Venue Check-Ins:** Dead-zone mode with `+15m/+20m/+30m` grace buffers, optional battery snapshot, offline action queue replay on reconnect, viewer-side deadline derivation on `/sos/[token]`, and one-tap **Set Check-In** launch from Live Spots.
 - **EXIF/GPS stripping** on uploaded trip photos and opt-in cookie consent gating analytics.
+- **Persistent Block, Report & Moderation Queue (`/admin/reports`):** Private `users/{uid}/blocked_users` and `safety_reports` collections in Firestore, shared `ReportBlockModal` on Crew Hub and Live Spots, real-time hiding/restoring of blocked targets, and admin actions to review, close reported Live Spots, or suspend accounts.
+- **Live Spot RSVP Venue Privacy:** Exact venue names, Google Maps pins, share-sheet titles, and check-in prefill names unlock only after RSVP (or for the host/admin).
+- **Progressive Philippines Discovery:** 35 PH destinations with curated homepage carousel, `Start here` route guide banner, 4 horizontal shelves, macro-region quick-tabs, and progressive pagination—without exposing public catalog counts.
 
 ---
 
 ## 3. Recommended Items & Audit Gaps Still Open
 | Priority | Area | Item | Status |
 | :--- | :--- | :--- | :--- |
-| **High** | Safety & Trust | Persistent Block, Report & Moderation Queue (incl. Live Spots) | Open (`p0_block_report_queue`) |
 | **High** | Safety & Trust | Real Phone OTP & KYC / Liveness Verification | Open (`p0_real_kyc_otp`) |
 | **High** | Safety & Dead-Zone | Unattended Server-Side SMS Escalation for Zero-Signal Venues | Open (requires Cloud Scheduler + SMS provider) |
-| **Medium** | Privacy | Hide exact Live Spot venue/map pin until after RSVP | Open |
 | **Medium** | Destinations | Solo Safety Snapshot on guides (night walkability, Grab, ATM/cash tips, phone-snatch & drink-spiking reminders) | Open |
 | **Medium** | Admin Queue | Fuzzy duplicate grouping + Firestore `orderBy("createdAt", "desc")` in `/admin/requests` | Open |
 | **Low** | Copy Hygiene | Clean up residual `£` split prices outside destinations (`lib/data.ts:157`, `app/crew`, `app/become-a-guide`, `CommunityFeed`, `ItineraryView`, unused `budgetTip`) | Open |

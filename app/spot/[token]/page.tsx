@@ -18,9 +18,12 @@ import {
 import {
   BILL_STYLE_LABELS,
   buildGoogleMapsUrl,
+  canViewExactSpotVenue,
+  checkUserSpotRsvp,
   formatSpotRelativeTime,
   formatTimeLeft,
   getCategoryMeta,
+  getPublicAreaLabel,
   isSpotExpired,
   isValidSpotToken,
   subscribeLiveSpotByToken,
@@ -29,6 +32,7 @@ import {
   type LiveSpotUpdateRecord,
 } from "@/lib/live/liveSpots";
 import { useAuthContext } from "@/components/providers/AuthProvider";
+import { isBootstrappedAdminEmail } from "@/lib/firebase";
 
 export default function LiveSpotInvitePage() {
   const { token } = useParams();
@@ -37,6 +41,7 @@ export default function LiveSpotInvitePage() {
 
   const [spot, setSpot] = useState<LiveSpotRecord | null>(null);
   const [updates, setUpdates] = useState<LiveSpotUpdateRecord[]>([]);
+  const [hasRsvp, setHasRsvp] = useState(false);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -69,6 +74,20 @@ export default function LiveSpotInvitePage() {
       unsubUpdates();
     };
   }, [spotToken]);
+
+  useEffect(() => {
+    if (!spotToken || !isValidSpotToken(spotToken) || !user?.uid) {
+      setHasRsvp(false);
+      return;
+    }
+    let cancelled = false;
+    void checkUserSpotRsvp(spotToken, user.uid).then((exists) => {
+      if (!cancelled) setHasRsvp(exists);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [spotToken, user?.uid]);
 
   const handleCopy = async () => {
     if (typeof window === "undefined" || !navigator.clipboard) return;
@@ -111,6 +130,9 @@ export default function LiveSpotInvitePage() {
 
   const expired = isSpotExpired(spot, nowMs);
   const catMeta = getCategoryMeta(spot.category);
+  const isAdmin = isBootstrappedAdminEmail(user?.email);
+  const showExactVenue = canViewExactSpotVenue(spot, user?.uid ?? null, hasRsvp, isAdmin);
+  const areaLabel = getPublicAreaLabel(spot);
 
   return (
     <main className="min-h-screen bg-[#F8F9FA] px-4 py-10 sm:py-16">
@@ -149,18 +171,19 @@ export default function LiveSpotInvitePage() {
               <span className="text-slate/65">{BILL_STYLE_LABELS[spot.billStyle]}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate tracking-tight">
-              {spot.venue}
+              {showExactVenue ? spot.venue : spot.title}
             </h1>
-            <p className="text-sm sm:text-base text-slate/75">{spot.title}</p>
+            <p className="text-sm sm:text-base text-slate/75">
+              {showExactVenue
+                ? spot.title
+                : "Exact venue name & map pin unlock once you RSVP."}
+            </p>
           </div>
 
           <div className="space-y-2.5 text-sm text-slate/80 pt-4 border-t border-slate/10">
             <p className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-ocean shrink-0" />
-              <span>
-                {spot.area ? `${spot.area}, ` : ""}
-                {spot.destinationName}
-              </span>
+              <span>{areaLabel}</span>
             </p>
             <p className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-ocean shrink-0" />
@@ -204,7 +227,7 @@ export default function LiveSpotInvitePage() {
             </button>
           </div>
 
-          {user && !expired && (
+          {showExactVenue && !expired && (
             <a
               href={buildGoogleMapsUrl(spot)}
               target="_blank"

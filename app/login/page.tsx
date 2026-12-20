@@ -157,7 +157,7 @@ function formatAuthError(err: unknown): FormattedAuthError {
     case "auth/unauthorized-domain":
       return {
         message:
-          "Sign-in is temporarily unavailable on this domain. Please try again later or contact support.",
+          "Google sign-in is not enabled on this domain yet. Use email & password below, or add this domain in Firebase Auth Authorized Domains.",
         showSupportLink: true,
       };
     case "auth/operation-not-allowed":

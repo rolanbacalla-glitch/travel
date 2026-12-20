@@ -29,8 +29,10 @@ import { getTierPermissions, type UserTier } from "@/lib/access";
 import {
   BILL_STYLE_LABELS,
   SPOT_CATEGORIES,
+  canViewExactSpotVenue,
   formatTimeLeft,
   getCategoryMeta,
+  getPublicAreaLabel,
   getSpotShareUrl,
   isSpotExpired,
   subscribeOpenLiveSpots,
@@ -38,6 +40,7 @@ import {
   type LiveSpotRecord,
   type LiveSpotTiming,
 } from "@/lib/live/liveSpots";
+import { subscribeBlockedTargets, type BlockedTargetRecord } from "@/lib/safety/moderation";
 import { CreateLiveSpotModal } from "@/components/dashboard/CreateLiveSpotModal";
 import { LiveSpotDetailDrawer } from "@/components/dashboard/LiveSpotDetailDrawer";
 import { cn } from "@/lib/utils";
@@ -73,6 +76,7 @@ export function LiveSpotsView({
   );
 
   const [spots, setSpots] = useState<LiveSpotRecord[]>([]);
+  const [blockedTargets, setBlockedTargets] = useState<BlockedTargetRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -144,9 +148,33 @@ export function LiveSpotsView({
     return () => unsub();
   }, [userId]);
 
+  useEffect(() => {
+    if (!userId) {
+      setBlockedTargets([]);
+      return;
+    }
+    const unsub = subscribeBlockedTargets(
+      userId,
+      setBlockedTargets,
+      () => setBlockedTargets([])
+    );
+    return () => unsub();
+  }, [userId]);
+
+  const blockedIdSet = useMemo(
+    () => new Set(blockedTargets.map((b) => b.targetId)),
+    [blockedTargets]
+  );
+
   const activeSpots = useMemo(
-    () => spots.filter((s) => !isSpotExpired(s, nowMs)),
-    [spots, nowMs]
+    () =>
+      spots.filter(
+        (s) =>
+          !isSpotExpired(s, nowMs) &&
+          !blockedIdSet.has(s.id) &&
+          !blockedIdSet.has(s.hostId)
+      ),
+    [spots, nowMs, blockedIdSet]
   );
 
   const selectedSpot = useMemo(
@@ -216,9 +244,11 @@ export function LiveSpotsView({
     const url = getSpotShareUrl(spot.id);
     try {
       if (navigator.share) {
+        const showExact = canViewExactSpotVenue(spot, userId, false, isAdmin);
+        const label = showExact ? spot.venue : spot.title;
         await navigator.share({
-          title: `${spot.venue} — Travel Kin Live Spot`,
-          text: `${spot.hostName} is inviting travellers to ${spot.venue}.`,
+          title: `${label} — Travel Kin Live Spot`,
+          text: `${spot.hostName} is hosting a live hangout in ${spot.destinationName}. RSVP to unlock the exact venue.`,
           url,
         });
       } else if (navigator.clipboard) {
@@ -604,19 +634,25 @@ export function LiveSpotsView({
                       </div>
 
                       <div>
-                        <h3 className="text-lg font-bold text-slate leading-snug group-hover:text-ocean transition-colors">
-                          {spot.venue}
-                        </h3>
-                        <p className="text-sm text-slate/75 line-clamp-1 mt-0.5">
-                          {spot.title}
-                        </p>
+                        {(() => {
+                          const showExact = canViewExactSpotVenue(spot, userId, false, isAdmin);
+                          return (
+                            <>
+                              <h3 className="text-lg font-bold text-slate leading-snug group-hover:text-ocean transition-colors">
+                                {showExact ? spot.venue : spot.title}
+                              </h3>
+                              <p className="text-sm text-slate/75 line-clamp-1 mt-0.5">
+                                {showExact ? spot.title : "Exact venue unlocks after RSVP"}
+                              </p>
+                            </>
+                          );
+                        })()}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate/65 font-medium">
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5 shrink-0" />
-                          {spot.area ? `${spot.area}, ` : ""}
-                          {spot.destinationName}
+                          {getPublicAreaLabel(spot)}
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 shrink-0" />
@@ -660,7 +696,7 @@ export function LiveSpotsView({
           <div className="flex items-center gap-2 text-xs text-slate/60 pt-2">
             <ShieldCheck className="w-4 h-4 text-ocean shrink-0" />
             <span>
-              Exact map pins are reserved for ID-verified members. Every spot auto-closes when its timer expires.
+              Exact venue names and map pins unlock after you RSVP. Every spot auto-closes when its timer expires.
             </span>
           </div>
         </>
