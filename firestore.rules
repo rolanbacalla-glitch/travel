@@ -585,5 +585,96 @@ service cloud.firestore {
         );
       }
     }
+
+    function isValidDestinationRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id',
+          'query',
+          'title',
+          'slug',
+          'region',
+          'tag',
+          'tagline',
+          'description',
+          'localInsight',
+          'hasDraft',
+          'submittedById',
+          'submittedByName',
+          'submittedByIsLocalGuide',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'query',
+          'title',
+          'slug',
+          'region',
+          'tag',
+          'spendTier',
+          'tagline',
+          'description',
+          'idealStay',
+          'bestMonths',
+          'entryHub',
+          'pace',
+          'highlightsSummary',
+          'logisticsSummary',
+          'localInsight',
+          'hasDraft',
+          'submittedById',
+          'submittedByName',
+          'submittedByIsLocalGuide',
+          'status',
+          'reviewerNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == requestId
+        && data.query is string && data.query.size() >= 2 && data.query.size() <= 80
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9-]+$')
+        && data.region is string && data.region.size() <= 80
+        && data.tag in ['islands', 'mountains', 'jungles', 'cities']
+        && (!('spendTier' in data) || data.spendTier in ['Budget-friendly', 'Moderate', 'Higher-end'])
+        && data.tagline is string && data.tagline.size() <= 180
+        && data.description is string && data.description.size() <= 1200
+        && (!('idealStay' in data) || (data.idealStay is string && data.idealStay.size() <= 60))
+        && (!('bestMonths' in data) || (data.bestMonths is string && data.bestMonths.size() <= 60))
+        && (!('entryHub' in data) || (data.entryHub is string && data.entryHub.size() <= 100))
+        && (!('pace' in data) || (data.pace is string && data.pace.size() <= 80))
+        && (!('highlightsSummary' in data) || (data.highlightsSummary is string && data.highlightsSummary.size() <= 1200))
+        && (!('logisticsSummary' in data) || (data.logisticsSummary is string && data.logisticsSummary.size() <= 1000))
+        && data.localInsight is string && data.localInsight.size() <= 800
+        && data.hasDraft is bool
+        && isValidId(data.submittedById)
+        && data.submittedByName is string && data.submittedByName.size() >= 1 && data.submittedByName.size() <= 60
+        && data.submittedByIsLocalGuide is bool
+        && data.status in ['pending', 'approved', 'dismissed']
+        && (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Destination Request & Draft Queue: submitter or admin read; signed-in create (pending only); admin-only moderation
+    match /destination_requests/{requestId} {
+      allow get: if isAdmin() || (isValidId(requestId) && isSignedIn() && resource.data.submittedById == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.submittedById == request.auth.uid);
+      allow update, delete: if isAdmin();
+
+      allow create: if isAdmin() || (
+        isValidId(requestId)
+        && isSignedIn()
+        && isValidDestinationRequest(request.resource.data, requestId)
+        && request.resource.data.submittedById == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && !('reviewerNotes' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (!request.resource.data.submittedByIsLocalGuide || callerIsLocalGuide())
+      );
+    }
   }
 }

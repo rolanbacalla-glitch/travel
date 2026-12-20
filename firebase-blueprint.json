@@ -218,6 +218,51 @@
         "message": { "type": "string", "minLength": 1, "maxLength": 240 }
       },
       "required": ["spotId", "authorId", "authorName", "isHost", "message"]
+    },
+    "DestinationRequest": {
+      "title": "DestinationRequest",
+      "description": "Traveller or Local Guide request for a new unlisted destination, optionally paired with a Gemini draft preview",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "query": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "region": { "type": "string", "maxLength": 80 },
+        "tag": { "type": "string", "enum": ["islands", "mountains", "jungles", "cities"] },
+        "spendTier": { "type": "string", "enum": ["Budget-friendly", "Moderate", "Higher-end"] },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "idealStay": { "type": "string", "maxLength": 60 },
+        "bestMonths": { "type": "string", "maxLength": 60 },
+        "entryHub": { "type": "string", "maxLength": 100 },
+        "pace": { "type": "string", "maxLength": 80 },
+        "highlightsSummary": { "type": "string", "maxLength": 1200 },
+        "logisticsSummary": { "type": "string", "maxLength": 1000 },
+        "localInsight": { "type": "string", "maxLength": 800 },
+        "hasDraft": { "type": "boolean" },
+        "submittedById": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedByName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "submittedByIsLocalGuide": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "dismissed"] },
+        "reviewerNotes": { "type": "string", "maxLength": 500 }
+      },
+      "required": [
+        "id",
+        "query",
+        "title",
+        "slug",
+        "region",
+        "tag",
+        "tagline",
+        "description",
+        "localInsight",
+        "hasDraft",
+        "submittedById",
+        "submittedByName",
+        "submittedByIsLocalGuide",
+        "status"
+      ]
     }
   },
   "firestore": {
@@ -264,6 +309,10 @@
     "/launch_roadmap/{itemId}": {
       "schema": { "$ref": "#/entities/LaunchRoadmapItem" },
       "description": "Admin-only pre-launch checklist progress and notes synced across sessions"
+    },
+    "/destination_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/DestinationRequest" },
+      "description": "Queue of unlisted destination drafts and Local Guide suggestions awaiting admin review"
     }
   }
 }

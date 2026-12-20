@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert, BadgeCheck, ListChecks } from "lucide-react";
+import { LayoutDashboard, BarChart3, Map, Settings, Users, Loader2, LogOut, ArrowLeft, ExternalLink, ShieldAlert, BadgeCheck, ListChecks, Sparkles } from "lucide-react";
 import { db, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { doc, getDoc } from "firebase/firestore";
@@ -145,6 +145,12 @@ export default function AdminLayout({
               <Link href="/admin/destinations" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/destinations" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
                 <Map className={cn("w-5 h-5", pathname === "/admin/destinations" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Destinations</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/requests" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/requests" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
+                <Sparkles className={cn("w-5 h-5", pathname === "/admin/requests" && "text-lagoon-light")} />
+                <span className="text-sm tracking-wide">Destination Queue</span>
               </Link>
             </li>
             <li>

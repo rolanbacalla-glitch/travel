@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { trackEvent } from "@/lib/analytics";
+import { DraftDestinationModal } from "@/components/destinations/DraftDestinationModal";
 
 const CATEGORIES = [
   { id: "all", label: "All Destinations", icon: Globe },
@@ -56,6 +57,14 @@ export default function DestinationsPage() {
 
   const [dbDestinations, setDbDestinations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [draftModalOpen, setDraftModalOpen] = useState(false);
+  const [draftQuery, setDraftQuery] = useState("");
+
+  const openDraftModal = (query: string) => {
+    setDraftQuery(query.trim());
+    setSearchFocused(false);
+    setDraftModalOpen(true);
+  };
 
   useEffect(() => {
     const fetchDestinations = async () => {
@@ -410,17 +419,29 @@ export default function DestinationsPage() {
                         </button>
                       </>
                     ) : (
-                      <div className="px-5 py-5 flex items-center justify-between gap-4">
+                      <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <p className="text-sm text-slate/70">
                           No destinations matching <span className="font-semibold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery("")}
-                          className="text-xs font-bold text-sunset hover:underline shrink-0"
-                        >
-                          Clear
-                        </button>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {searchQuery.trim().length >= 2 && (
+                            <button
+                              type="button"
+                              onClick={() => openDraftModal(searchQuery)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-bold transition-colors whitespace-nowrap"
+                            >
+                              <Sparkles className="w-3.5 h-3.5" />
+                              Draft &amp; request
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            className="text-xs font-bold text-slate/60 hover:text-slate hover:underline shrink-0"
+                          >
+                            Clear
+                          </button>
+                        </div>
                       </div>
                     )}
                   </motion.div>
@@ -730,17 +751,40 @@ export default function DestinationsPage() {
                 <Search className="w-8 h-8 text-slate/40" />
               </div>
               <h2 className="text-2xl font-bold text-slate mb-3">No matching hubs found.</h2>
-              <p className="text-slate/70 font-medium text-base">Try adjusting your filters or search query.</p>
-              <button
-                onClick={() => { setSearchQuery(""); setActiveCategory("all"); setActiveRegion("all"); setActiveVibe("all"); setActiveSpendTier("all"); }}
-                className="mt-6 text-sunset font-bold uppercase tracking-wider text-xs hover:underline"
-              >
-                Clear all filters
-              </button>
+              <p className="text-slate/70 font-medium text-base max-w-md mx-auto">
+                {searchQuery.trim().length >= 2
+                  ? "This place is not in our curated directory yet. Generate a draft preview or send it to our team."
+                  : "Try adjusting your filters or search query."}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+                {searchQuery.trim().length >= 2 && (
+                  <button
+                    type="button"
+                    onClick={() => openDraftModal(searchQuery)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-sunset hover:bg-sunset-dark text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Draft guide for &ldquo;{searchQuery.trim()}&rdquo;
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(""); setActiveCategory("all"); setActiveRegion("all"); setActiveVibe("all"); setActiveSpendTier("all"); }}
+                  className="text-sunset font-bold uppercase tracking-wider text-xs hover:underline px-3 py-2"
+                >
+                  Clear all filters
+                </button>
+              </div>
             </motion.div>
           )}
         </div>
       </main>
+
+      <DraftDestinationModal
+        isOpen={draftModalOpen}
+        initialQuery={draftQuery}
+        onClose={() => setDraftModalOpen(false)}
+      />
 
       <Footer />
     </div>

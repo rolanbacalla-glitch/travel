@@ -11,6 +11,7 @@
     "check": "tsc --noEmit && next lint"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@google/generative-ai": "^0.24.1",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-progress": "^1.1.8",
