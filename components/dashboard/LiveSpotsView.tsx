@@ -60,6 +60,10 @@ interface LiveSpotsViewProps {
   displayName: string;
   isLocalGuide: boolean;
   isAdmin: boolean;
+  hubFilter?: string;
+  onHubChange?: (hub: string) => void;
+  searchQuery?: string;
+  onClearSearch?: () => void;
 }
 
 export function LiveSpotsView({
@@ -68,6 +72,10 @@ export function LiveSpotsView({
   displayName,
   isLocalGuide,
   isAdmin,
+  hubFilter: controlledHubFilter,
+  onHubChange,
+  searchQuery = "",
+  onClearSearch,
 }: LiveSpotsViewProps) {
   const perms = getTierPermissions(tier);
   const hubOptions = useMemo(
@@ -82,7 +90,16 @@ export function LiveSpotsView({
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   // Priority filters
-  const [hubFilter, setHubFilter] = useState<string>("all");
+  const [internalHubFilter, setInternalHubFilter] = useState<string>("all");
+  const isHubControlled = controlledHubFilter !== undefined && Boolean(onHubChange);
+  const hubFilter = controlledHubFilter ?? internalHubFilter;
+  const setHubFilter = (hub: string) => {
+    if (onHubChange) {
+      onHubChange(hub);
+    } else {
+      setInternalHubFilter(hub);
+    }
+  };
   const [categoryFilter, setCategoryFilter] = useState<LiveSpotCategory | "all">("all");
   const [timingFilter, setTimingFilter] = useState<LiveSpotTiming | "all">("all");
 
@@ -187,11 +204,14 @@ export function LiveSpotsView({
     (localGuidesOnly ? 1 : 0) +
     (openSeatsOnly ? 1 : 0);
 
+  const trimmedSearch = searchQuery.trim().toLowerCase();
+
   const hasAnyFilter =
     hubFilter !== "all" ||
     categoryFilter !== "all" ||
     timingFilter !== "all" ||
-    secondaryFilterCount > 0;
+    secondaryFilterCount > 0 ||
+    Boolean(trimmedSearch);
 
   const filteredSpots = useMemo(() => {
     return activeSpots.filter((spot) => {
@@ -201,6 +221,24 @@ export function LiveSpotsView({
       if (spendTierFilter !== "all" && spot.spendTier !== spendTierFilter) return false;
       if (localGuidesOnly && !spot.hostIsLocalGuide) return false;
       if (openSeatsOnly && spot.rsvpCount >= spot.maxSeats) return false;
+      if (trimmedSearch) {
+        // Never match hidden spot.venue unless the viewer is already authorized to see it
+        const showExact = canViewExactSpotVenue(spot, userId, false, isAdmin);
+        const categoryLabel = getCategoryMeta(spot.category).label;
+        const haystack = [
+          spot.title,
+          getPublicAreaLabel(spot),
+          spot.destinationName,
+          spot.hostName,
+          spot.note || "",
+          categoryLabel,
+          spot.spendTier || "",
+          showExact ? spot.venue : "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(trimmedSearch)) return false;
+      }
       return true;
     });
   }, [
@@ -211,6 +249,9 @@ export function LiveSpotsView({
     spendTierFilter,
     localGuidesOnly,
     openSeatsOnly,
+    trimmedSearch,
+    userId,
+    isAdmin,
   ]);
 
   const clearAllFilters = () => {
@@ -220,6 +261,7 @@ export function LiveSpotsView({
     setSpendTierFilter("all");
     setLocalGuidesOnly(false);
     setOpenSeatsOnly(false);
+    onClearSearch?.();
   };
 
   const showTempNotice = (msg: string) => {
@@ -262,6 +304,9 @@ export function LiveSpotsView({
   };
 
   const buildEmptyDiagnosis = () => {
+    if (trimmedSearch) {
+      return `No live spots match "${searchQuery.trim()}".`;
+    }
     const parts: string[] = [];
     if (spendTierFilter !== "all") parts.push(spendTierFilter);
     if (categoryFilter !== "all") parts.push(getCategoryMeta(categoryFilter).label.toLowerCase());
@@ -357,21 +402,23 @@ export function LiveSpotsView({
           {/* Priority Filter Bar */}
           <div className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              {/* Hub + Timing */}
+              {/* Hub (standalone only) + Timing */}
               <div className="flex flex-wrap items-center gap-2.5">
-                <select
-                  aria-label="Filter by destination hub"
-                  value={hubFilter}
-                  onChange={(e) => setHubFilter(e.target.value)}
-                  className="px-4 py-2.5 rounded-xl bg-white border border-slate/10 text-xs font-bold text-slate outline-none focus:border-ocean shadow-sm"
-                >
-                  <option value="all">All Hubs</option>
-                  {hubOptions.map((hub) => (
-                    <option key={hub.id} value={hub.id}>
-                      {hub.title}
-                    </option>
-                  ))}
-                </select>
+                {!isHubControlled && (
+                  <select
+                    aria-label="Filter by destination hub"
+                    value={hubFilter}
+                    onChange={(e) => setHubFilter(e.target.value)}
+                    className="px-4 py-2.5 rounded-xl bg-white border border-slate/10 text-xs font-bold text-slate outline-none focus:border-ocean shadow-sm"
+                  >
+                    <option value="all">All Hubs</option>
+                    {hubOptions.map((hub) => (
+                      <option key={hub.id} value={hub.id}>
+                        {hub.title}
+                      </option>
+                    ))}
+                  </select>
+                )}
 
                 <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm">
                   {(

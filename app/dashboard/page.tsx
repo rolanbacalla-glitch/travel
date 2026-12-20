@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { auth, db, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
@@ -8,7 +8,6 @@ import {
   Users,
   ShieldCheck,
   MessageSquare,
-  Bell,
   SlidersHorizontal,
   LogOut,
   LogIn,
@@ -22,7 +21,8 @@ import {
   ArrowRight,
   Wallet,
   MapPin,
-  Radio
+  Radio,
+  X
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -44,10 +44,13 @@ import MessagesView from "@/components/messages/MessagesView";
 import { ProfileSettings } from "@/components/dashboard/ProfileSettings";
 import { TripBudgetTools } from "@/components/dashboard/TripBudgetTools";
 import { KINS } from "@/lib/data/kins";
+import { destinations } from "@/lib/data";
 
-type DashboardView = "explore" | "plans" | "messages" | "safety" | "memories" | "profile";
-type ExploreSubTab = "crew" | "live" | "pulse";
-type PlansSubTab = "schedule" | "budget";
+type DashboardView = "explore" | "plans" | "messages" | "safety" | "profile";
+type ExploreSubTab = "live" | "crew" | "pulse";
+type PlansSubTab = "schedule" | "budget" | "memories";
+
+const FEATURED_HUB_IDS = ["siargao", "el-nido", "cebu", "coron"] as const;
 
 export default function DashboardPage() {
   const { user, isAdmin: authIsAdmin } = useAuthContext();
@@ -56,9 +59,12 @@ export default function DashboardPage() {
   // For guests exploring the demo, allow switching between Guest, Member, ID Verified, and Local Guide
   const [previewTier, setPreviewTier] = useState<UserTier>("guest");
   const [activeTab, setActiveTab] = useState<DashboardView>("explore");
-  const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTab>("crew");
+  const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTab>("live");
   const [plansSubTab, setPlansSubTab] = useState<PlansSubTab>("schedule");
+  const [selectedHub, setSelectedHub] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const profile = useProfileStore();
   const [firestoreIsAdmin, setFirestoreIsAdmin] = useState(false);
 
@@ -77,14 +83,42 @@ export default function DashboardPage() {
 
   const tierInfo = getTierPermissions(effectiveTier);
 
+  const hubOptions = useMemo(() => {
+    const allPh = destinations.filter((d) => d.id !== "philippines");
+    const featured = FEATURED_HUB_IDS.map((id) =>
+      allPh.find((d) => d.id === id)
+    ).filter((d): d is NonNullable<typeof d> => Boolean(d));
+    const more = allPh.filter(
+      (d) => !(FEATURED_HUB_IDS as readonly string[]).includes(d.id)
+    );
+    return { featured, more, all: allPh };
+  }, []);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
-      if (tab === "hub" || tab === "explore") {
+      const hubParam = params.get("hub");
+      if (hubParam && destinations.some((d) => d.id === hubParam && d.id !== "philippines")) {
+        setSelectedHub(hubParam);
+      }
+      if (tab === "hub" || tab === "crew") {
         setActiveTab("explore");
         setExploreSubTab("crew");
-      } else if (tab === "live") {
+      } else if (tab === "explore" || tab === "live") {
         setActiveTab("explore");
         setExploreSubTab("live");
       } else if (tab === "pulse") {
@@ -93,10 +127,13 @@ export default function DashboardPage() {
       } else if (tab === "budget") {
         setActiveTab("plans");
         setPlansSubTab("budget");
+      } else if (tab === "memories") {
+        setActiveTab("plans");
+        setPlansSubTab("memories");
       } else if (tab === "itinerary" || tab === "plans") {
         setActiveTab("plans");
         setPlansSubTab("schedule");
-      } else if (tab === "messages" || tab === "safety" || tab === "memories" || tab === "profile") {
+      } else if (tab === "messages" || tab === "safety" || tab === "profile") {
         setActiveTab(tab);
       }
     }
@@ -144,24 +181,58 @@ export default function DashboardPage() {
     return () => unsubscribe();
   }, []);
 
-  const handleTabChange = (tab: DashboardView, subTab?: ExploreSubTab) => {
+  const handleTabChange = (
+    tab: DashboardView,
+    subTab?: ExploreSubTab | PlansSubTab
+  ) => {
     setActiveTab(tab);
     setIsAccountMenuOpen(false);
-    if (subTab) {
+    if (tab === "explore" && (subTab === "live" || subTab === "crew" || subTab === "pulse")) {
       setExploreSubTab(subTab);
+    } else if (tab === "plans" && (subTab === "schedule" || subTab === "budget" || subTab === "memories")) {
+      setPlansSubTab(subTab);
     }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      const queryTab =
-        tab === "explore" && subTab === "pulse"
-          ? "pulse"
-          : tab === "explore" && subTab === "live"
-          ? "live"
-          : tab;
+      let queryTab: string = tab;
+      if (tab === "explore") {
+        const nextExplore = (subTab === "live" || subTab === "crew" || subTab === "pulse") ? subTab : exploreSubTab;
+        queryTab = nextExplore === "crew" ? "crew" : nextExplore === "pulse" ? "pulse" : "live";
+      } else if (tab === "plans") {
+        const nextPlans = (subTab === "schedule" || subTab === "budget" || subTab === "memories") ? subTab : plansSubTab;
+        queryTab = nextPlans === "budget" ? "budget" : nextPlans === "memories" ? "memories" : "plans";
+      }
       url.searchParams.set("tab", queryTab);
       window.history.replaceState({}, "", url.toString());
     }
   };
+
+  const handleHubChange = (hub: string) => {
+    setSelectedHub(hub);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (hub === "all") {
+        url.searchParams.delete("hub");
+      } else {
+        url.searchParams.set("hub", hub);
+      }
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
+
+  const showHeaderSearch =
+    activeTab === "explore" && (exploreSubTab === "live" || exploreSubTab === "crew");
+
+  const pageTitle =
+    activeTab === "explore"
+      ? "Community"
+      : activeTab === "plans"
+      ? "My Trip"
+      : activeTab === "messages"
+      ? "Messages"
+      : activeTab === "safety"
+      ? "Safety"
+      : "Settings";
 
   const goToChat = (kinId: string) => {
     store.setActiveId(kinId);
@@ -214,13 +285,20 @@ export default function DashboardPage() {
             active={activeTab === "explore"}
             onClick={() => handleTabChange("explore", exploreSubTab)}
             icon={Compass}
-            label="Explore"
+            label="Community"
           />
+          <Link
+            href="/destinations"
+            className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all group"
+          >
+            <MapPin className="w-5 h-5 text-slate/65 group-hover:text-slate" strokeWidth={1.75} />
+            <span className="text-sm tracking-tight">Destinations</span>
+          </Link>
           <SidebarItem
             active={activeTab === "plans"}
-            onClick={() => handleTabChange("plans")}
+            onClick={() => handleTabChange("plans", plansSubTab)}
             icon={Calendar}
-            label="Day Plan"
+            label="My Trip"
           />
           <SidebarItem
             active={activeTab === "messages"}
@@ -234,34 +312,30 @@ export default function DashboardPage() {
             onClick={() => handleTabChange("safety")}
             icon={ShieldCheck}
             label="Safety"
+            className={activeTab === "safety" ? "bg-ocean text-white hover:bg-ocean" : "text-slate"}
           />
         </nav>
 
         <div className="pt-6 border-t border-slate/10 space-y-1.5">
-          {isAdmin && (
+          {isAdmin ? (
             <Link
               href="/admin"
               className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate bg-slate/5 hover:bg-slate/10 transition-all"
             >
               <ShieldCheck className="w-5 h-5 text-sunset" strokeWidth={1.75} />
-              <span className="text-sm tracking-tight">Admin Portal</span>
+              <span className="text-sm tracking-tight">Admin</span>
+            </Link>
+          ) : (
+            <Link
+              href="/become-a-guide"
+              className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all"
+            >
+              <MapPin className="w-5 h-5 text-slate/65" strokeWidth={1.75} />
+              <span className="text-sm tracking-tight">
+                {profile.isLocalGuide ? "Local Guide Hub" : "Become a Guide"}
+              </span>
             </Link>
           )}
-          <Link
-            href={isAdmin ? "/admin/guides" : "/become-a-guide"}
-            className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all"
-          >
-            <MapPin className="w-5 h-5 text-slate/65" strokeWidth={1.75} />
-            <span className="text-sm tracking-tight">
-              {isAdmin ? "Guide Reviews" : profile.isLocalGuide ? "Local Guide Hub" : "Become a Guide"}
-            </span>
-          </Link>
-          <SidebarItem
-            active={activeTab === "memories"}
-            onClick={() => handleTabChange("memories")}
-            icon={Camera}
-            label="Trip Photos"
-          />
           <SidebarItem
             active={activeTab === "profile"}
             onClick={() => handleTabChange("profile")}
@@ -378,70 +452,84 @@ export default function DashboardPage() {
           )
         )}
 
-        {/* Header */}
-        <header className="px-6 md:px-10 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/95 backdrop-blur-md border-b border-slate/10 sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl md:text-2xl font-sans tracking-tight text-slate font-extrabold">
-                  {effectiveTier === "guest"
-                    ? "Explore Travel Kin"
-                    : `Welcome back, ${(profile.name || "Traveller").split(" ")[0]}`}
-                </h1>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border",
-                    effectiveTier === "admin"
-                      ? "bg-slate text-white border-slate"
-                      : effectiveTier === "verified" || effectiveTier === "host"
-                      ? "bg-green-50 text-green-700 border-green-200"
-                      : effectiveTier === "member"
-                      ? "bg-amber-50 text-amber-800 border-amber-200"
-                      : "bg-slate/5 text-slate/70 border-slate/10"
-                  )}
+        {/* Header: single non-wrapping row */}
+        <header className="h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-white/95 backdrop-blur-md border-b border-slate/10 sticky top-0 z-20">
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="text-lg sm:text-xl font-sans tracking-tight text-slate font-extrabold whitespace-nowrap shrink-0">
+              {pageTitle}
+            </h1>
+
+            {activeTab === "explore" && (
+              <div className="hidden sm:flex items-center gap-1.5 pl-3 border-l border-slate/10 min-w-0">
+                <MapPin className="w-4 h-4 text-slate/55 shrink-0" strokeWidth={1.75} />
+                <select
+                  aria-label="Filter Community by destination"
+                  value={selectedHub}
+                  onChange={(e) => handleHubChange(e.target.value)}
+                  className="bg-transparent text-sm font-bold text-slate outline-none cursor-pointer pr-1 truncate max-w-[200px]"
                 >
-                  {(effectiveTier === "admin" || effectiveTier === "verified" || effectiveTier === "host") && (
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                  )}
-                  {tierInfo.label}
-                </span>
+                  <option value="all">All Islands</option>
+                  <optgroup label="Featured Hubs">
+                    {hubOptions.featured.map((hub) => (
+                      <option key={hub.id} value={hub.id}>
+                        {hub.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="More Destinations">
+                    {hubOptions.more.map((hub) => (
+                      <option key={hub.id} value={hub.id}>
+                        {hub.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
-              <p className="text-slate/65 text-xs font-medium">
-                12 ID-verified travellers nearby · Siargao &amp; El Nido
-              </p>
-            </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="hidden lg:flex items-center divide-x divide-slate/10 bg-[#F8F9FA] border border-slate/10 rounded-full px-2 py-1 text-xs font-semibold text-slate">
-              <span className="px-3 py-1">Siargao</span>
-              <span className="px-3 py-1 text-slate/65">Today</span>
-              <span className="px-3 py-1 text-slate font-bold tabular-nums">8 Travellers</span>
-            </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            {showHeaderSearch && (
+              <div className="relative hidden sm:block">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate/55 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    exploreSubTab === "live"
+                      ? "Search live spots..."
+                      : "Search travellers..."
+                  }
+                  aria-label={
+                    exploreSubTab === "live"
+                      ? "Search live spots"
+                      : "Search travellers"
+                  }
+                  className="py-1.5 pl-9 pr-8 w-44 lg:w-64 bg-[#F8F9FA] border border-slate/10 rounded-full text-sm text-slate placeholder:text-slate/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate/15 transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate/50 hover:text-slate"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
 
-            <div className="relative flex-1 min-w-[160px] sm:flex-initial">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate/60" />
-              <input
-                placeholder="Search travellers or places..."
-                className="py-2 pl-10 pr-4 w-full sm:w-60 bg-[#F8F9FA] border border-slate/10 rounded-full text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate/15 transition-all"
-              />
-            </div>
-
-            <button
-              aria-label="Notifications"
-              className="p-2.5 bg-white border border-slate/10 rounded-full hover:bg-slate/5 transition-all"
-            >
-              <Bell className="w-4 h-4 text-slate/70" />
-            </button>
-
-            <div className="relative">
+            <div className="relative shrink-0" ref={accountMenuRef}>
               <button
+                type="button"
                 onClick={() => setIsAccountMenuOpen((prev) => !prev)}
                 aria-label="Account menu"
                 aria-expanded={isAccountMenuOpen}
                 className={cn(
-                  "w-10 h-10 relative rounded-xl overflow-hidden border transition-all flex-shrink-0 bg-slate/5 flex items-center justify-center",
-                  activeTab === "profile" || activeTab === "memories" || isAccountMenuOpen
+                  "w-9 h-9 relative rounded-xl overflow-hidden border transition-all flex-shrink-0 bg-slate/5 flex items-center justify-center",
+                  activeTab === "profile" || isAccountMenuOpen
                     ? "border-sunset ring-2 ring-sunset/20"
                     : "border-slate/15 hover:border-slate/30"
                 )}
@@ -451,7 +539,7 @@ export default function DashboardPage() {
                     src={profile.avatar}
                     alt="Profile"
                     fill
-                    sizes="40px"
+                    sizes="36px"
                     referrerPolicy="no-referrer"
                     unoptimized
                     className="object-cover"
@@ -470,37 +558,21 @@ export default function DashboardPage() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate/10 p-2 z-40"
+                    className="absolute right-0 mt-2.5 w-56 bg-white rounded-2xl shadow-xl border border-slate/10 p-2 z-40"
                   >
                     <div className="px-3 py-2 border-b border-slate/10 mb-1">
                       <p className="text-sm font-bold text-slate truncate">
                         {effectiveTier === "guest" ? "Guest Preview" : (profile.name || "Traveller")}
                       </p>
-                      <p className="text-xs text-slate/65 truncate">
+                      <p className="text-xs text-slate/65 truncate inline-flex items-center gap-1 mt-0.5">
+                        {(effectiveTier === "admin" || effectiveTier === "verified" || effectiveTier === "host") && (
+                          <ShieldCheck className="w-3.5 h-3.5 text-green-600 shrink-0" />
+                        )}
                         {tierInfo.label}
                       </p>
                     </div>
-                    {isAdmin && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setIsAccountMenuOpen(false)}
-                        className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-bold text-slate hover:bg-slate/5 transition-colors"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-sunset" strokeWidth={1.75} />
-                        Admin Portal
-                      </Link>
-                    )}
                     <button
-                      onClick={() => handleTabChange("memories")}
-                      className={cn(
-                        "w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors",
-                        activeTab === "memories" ? "bg-slate/5 text-slate" : "text-slate/70 hover:bg-slate/5 hover:text-slate"
-                      )}
-                    >
-                      <Camera className="w-4 h-4" strokeWidth={1.75} />
-                      Trip Photos
-                    </button>
-                    <button
+                      type="button"
                       onClick={() => handleTabChange("profile")}
                       className={cn(
                         "w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-colors",
@@ -510,6 +582,16 @@ export default function DashboardPage() {
                       <User className="w-4 h-4" strokeWidth={1.75} />
                       Profile &amp; Settings
                     </button>
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setIsAccountMenuOpen(false)}
+                        className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-bold text-slate hover:bg-slate/5 transition-colors"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-sunset" strokeWidth={1.75} />
+                        Admin
+                      </Link>
+                    )}
                     <div className="h-px bg-slate/10 my-1" />
                     {isGuestAccount ? (
                       <div className="space-y-1">
@@ -530,6 +612,7 @@ export default function DashboardPage() {
                       </div>
                     ) : (
                       <button
+                        type="button"
                         onClick={handleSignOut}
                         className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
                       >
@@ -544,8 +627,58 @@ export default function DashboardPage() {
           </div>
         </header>
 
+        {/* Mobile-only compact Destination + Search strip for Community */}
+        {activeTab === "explore" && (
+          <div className="sm:hidden px-4 py-2.5 bg-white border-b border-slate/10 flex items-center gap-2">
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F8F9FA] border border-slate/10 min-w-0 shrink-0 max-w-[46%]">
+              <MapPin className="w-3.5 h-3.5 text-slate/55 shrink-0" />
+              <select
+                aria-label="Filter Community by destination"
+                value={selectedHub}
+                onChange={(e) => handleHubChange(e.target.value)}
+                className="bg-transparent text-xs font-bold text-slate outline-none truncate w-full"
+              >
+                <option value="all">All Islands</option>
+                {hubOptions.featured.map((hub) => (
+                  <option key={hub.id} value={hub.id}>
+                    {hub.title}
+                  </option>
+                ))}
+                {hubOptions.more.map((hub) => (
+                  <option key={hub.id} value={hub.id}>
+                    {hub.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {showHeaderSearch && (
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate/55 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={exploreSubTab === "live" ? "Search spots..." : "Search travellers..."}
+                  aria-label={exploreSubTab === "live" ? "Search live spots" : "Search travellers"}
+                  className="w-full py-1.5 pl-8 pr-7 bg-[#F8F9FA] border border-slate/10 rounded-lg text-xs text-slate placeholder:text-slate/50 focus:bg-white focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate/50 hover:text-slate"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Dynamic Content */}
-        <div className="p-6 md:p-10">
+        <div className="p-4 sm:p-6 lg:p-8">
           <AnimatePresence mode="wait">
             {activeTab === "explore" && (
               <motion.div
@@ -554,65 +687,62 @@ export default function DashboardPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                {/* Sub-navigation */}
-                <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm max-w-full overflow-x-auto scrollbar-hide">
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("explore", "crew")}
-                    className={cn(
-                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
-                      exploreSubTab === "crew"
-                        ? "bg-slate text-white"
-                        : "text-slate/65 hover:text-slate"
-                    )}
+                {/* Community Sub-navigation: Activity-first (Live Now default) */}
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm max-w-full overflow-x-auto scrollbar-hide">
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange("explore", "live")}
+                      className={cn(
+                        "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                        exploreSubTab === "live"
+                          ? "bg-slate text-white"
+                          : "text-slate/65 hover:text-slate"
+                      )}
+                    >
+                      <Radio className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      Live Now
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange("explore", "crew")}
+                      className={cn(
+                        "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                        exploreSubTab === "crew"
+                          ? "bg-slate text-white"
+                          : "text-slate/65 hover:text-slate"
+                      )}
+                    >
+                      <Users className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      Travellers
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange("explore", "pulse")}
+                      className={cn(
+                        "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                        exploreSubTab === "pulse"
+                          ? "bg-slate text-white"
+                          : "text-slate/65 hover:text-slate"
+                      )}
+                    >
+                      <Zap className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      Group Board
+                    </button>
+                  </div>
+
+                  <Link
+                    href="/destinations"
+                    className="md:hidden inline-flex items-center gap-1 text-xs font-bold text-ocean hover:underline whitespace-nowrap shrink-0"
                   >
-                    <Users className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                    Travellers
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("explore", "live")}
-                    className={cn(
-                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
-                      exploreSubTab === "live"
-                        ? "bg-slate text-white"
-                        : "text-slate/65 hover:text-slate"
-                    )}
-                  >
-                    <Radio className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                    Live Now
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("explore", "pulse")}
-                    className={cn(
-                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
-                      exploreSubTab === "pulse"
-                        ? "bg-slate text-white"
-                        : "text-slate/65 hover:text-slate"
-                    )}
-                  >
-                    <Zap className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                    Group Board
-                  </button>
+                    <MapPin className="w-3.5 h-3.5" />
+                    Destinations
+                  </Link>
                 </div>
 
-                {exploreSubTab === "crew" ? (
-                  <TravelCrewHub
-                    kins={KINS}
-                    onChat={goToChat}
-                    tier={effectiveTier}
-                    userId={user?.uid ?? null}
-                    displayName={
-                      profile.name ||
-                      user?.displayName ||
-                      user?.email?.split("@")[0] ||
-                      "Traveller"
-                    }
-                  />
-                ) : exploreSubTab === "live" ? (
+                {exploreSubTab === "live" ? (
                   <LiveSpotsView
                     tier={effectiveTier}
                     userId={user?.uid ?? null}
@@ -624,6 +754,28 @@ export default function DashboardPage() {
                     }
                     isLocalGuide={profile.isLocalGuide}
                     isAdmin={isAdmin}
+                    hubFilter={selectedHub}
+                    onHubChange={handleHubChange}
+                    searchQuery={searchQuery}
+                    onClearSearch={() => setSearchQuery("")}
+                  />
+                ) : exploreSubTab === "crew" ? (
+                  <TravelCrewHub
+                    kins={KINS}
+                    onChat={goToChat}
+                    tier={effectiveTier}
+                    userId={user?.uid ?? null}
+                    displayName={
+                      profile.name ||
+                      user?.displayName ||
+                      user?.email?.split("@")[0] ||
+                      "Traveller"
+                    }
+                    selectedHub={selectedHub}
+                    onHubChange={handleHubChange}
+                    searchQuery={searchQuery}
+                    onClearSearch={() => setSearchQuery("")}
+                    onSwitchToLive={() => handleTabChange("explore", "live")}
                   />
                 ) : (
                   <CommunityFeed tier={effectiveTier} />
@@ -638,41 +790,56 @@ export default function DashboardPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm">
+                <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm max-w-full overflow-x-auto scrollbar-hide">
                   <button
                     type="button"
-                    onClick={() => setPlansSubTab("schedule")}
+                    onClick={() => handleTabChange("plans", "schedule")}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all whitespace-nowrap",
+                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                       plansSubTab === "schedule"
                         ? "bg-slate text-white"
                         : "text-slate/65 hover:text-slate"
                     )}
                   >
-                    <Calendar className="w-4 h-4" strokeWidth={1.75} />
+                    <Calendar className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                     Day Plan
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPlansSubTab("budget")}
+                    onClick={() => handleTabChange("plans", "budget")}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all whitespace-nowrap",
+                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                       plansSubTab === "budget"
                         ? "bg-slate text-white"
                         : "text-slate/65 hover:text-slate"
                     )}
                   >
-                    <Wallet className="w-4 h-4" strokeWidth={1.75} />
+                    <Wallet className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                     Currency &amp; Split
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange("plans", "memories")}
+                    className={cn(
+                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                      plansSubTab === "memories"
+                        ? "bg-slate text-white"
+                        : "text-slate/65 hover:text-slate"
+                    )}
+                  >
+                    <Camera className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                    Trip Photos
                   </button>
                 </div>
 
                 {plansSubTab === "schedule" ? (
                   <ItineraryView tier={effectiveTier} />
-                ) : (
+                ) : plansSubTab === "budget" ? (
                   <TripBudgetTools />
+                ) : (
+                  <MemoriesView tier={effectiveTier} />
                 )}
               </motion.div>
             )}
@@ -701,18 +868,6 @@ export default function DashboardPage() {
               </motion.div>
             )}
 
-            {activeTab === "memories" && (
-              <motion.div
-                key="memories"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <MemoriesView tier={effectiveTier} />
-              </motion.div>
-            )}
-
             {activeTab === "profile" && (
               <motion.div
                 key="profile"
@@ -730,8 +885,8 @@ export default function DashboardPage() {
 
       {/* ── Mobile Navigation ── */}
       <nav aria-label="Mobile navigation" className="md:hidden sticky bottom-0 left-0 right-0 min-h-[4.5rem] py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-white border-t border-slate/10 flex items-center justify-around px-2 sm:px-4 z-30">
-        <MobileNavItem active={activeTab === "explore"} onClick={() => handleTabChange("explore", exploreSubTab)} icon={Compass} label="Explore" />
-        <MobileNavItem active={activeTab === "plans"} onClick={() => handleTabChange("plans")} icon={Calendar} label="Day Plan" />
+        <MobileNavItem active={activeTab === "explore"} onClick={() => handleTabChange("explore", exploreSubTab)} icon={Compass} label="Community" />
+        <MobileNavItem active={activeTab === "plans"} onClick={() => handleTabChange("plans", plansSubTab)} icon={Calendar} label="My Trip" />
         <MobileNavItem active={activeTab === "messages"} onClick={() => handleTabChange("messages")} icon={MessageSquare} label="Messages" badge={totalUnread} />
         <MobileNavItem active={activeTab === "safety"} onClick={() => handleTabChange("safety")} icon={ShieldCheck} label="Safety" />
       </nav>

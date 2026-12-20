@@ -5,8 +5,6 @@ import {
   Users,
   Search,
   MapPin,
-  Star,
-  Waves,
   Compass,
   Navigation,
   ShieldCheck,
@@ -27,6 +25,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Kin } from "@/lib/data/kins";
+import { destinations } from "@/lib/data";
 import { VibeConsensus } from "@/components/dashboard/VibeConsensus";
 import { UserTier, getTierPermissions } from "@/lib/access";
 import {
@@ -51,10 +50,10 @@ const HUBS = [
 ] as const;
 
 const MORE_HUBS_DIRECTORY = [
-  { id: "siargao", name: "Siargao Island", country: "Philippines", activeCount: 38, highlight: "Surf & lagoons" },
-  { id: "el-nido", name: "El Nido, Palawan", country: "Philippines", activeCount: 29, highlight: "Island boat trips" },
-  { id: "cebu", name: "Moalboal, Cebu", country: "Philippines", activeCount: 24, highlight: "Reef diving & waterfalls" },
-  { id: "coron", name: "Coron, Palawan", country: "Philippines", activeCount: 19, highlight: "Clear lakes & coral" },
+  { id: "siargao", name: "Siargao Island", country: "Philippines", highlight: "Surf & lagoons" },
+  { id: "el-nido", name: "El Nido, Palawan", country: "Philippines", highlight: "Island boat trips" },
+  { id: "cebu", name: "Moalboal, Cebu", country: "Philippines", highlight: "Reef diving & waterfalls" },
+  { id: "coron", name: "Coron, Palawan", country: "Philippines", highlight: "Clear lakes & coral" },
 ];
 
 type AvailabilityFilter = "all" | "online" | "away_offline";
@@ -65,19 +64,38 @@ export function TravelCrewHub({
   tier = "verified",
   userId = null,
   displayName = "Traveller",
+  selectedHub: controlledHub,
+  onHubChange,
+  searchQuery = "",
+  onClearSearch,
+  onSwitchToLive,
 }: {
   kins: Kin[];
   onChat: (id: string) => void;
   tier?: UserTier;
   userId?: string | null;
   displayName?: string;
+  selectedHub?: string;
+  onHubChange?: (hub: string) => void;
+  searchQuery?: string;
+  onClearSearch?: () => void;
+  onSwitchToLive?: () => void;
 }) {
   const perms = getTierPermissions(tier);
   const { memories, untagKinFromMemory } = useMemoriesStore();
 
   const [isScanning, setIsScanning] = useState(false);
   const [hasScanned, setHasScanned] = useState(true);
-  const [selectedHub, setSelectedHub] = useState<string>("all");
+  const [internalHub, setInternalHub] = useState<string>("all");
+  const isHubControlled = controlledHub !== undefined && Boolean(onHubChange);
+  const selectedHub = controlledHub ?? internalHub;
+  const setSelectedHub = (hub: string) => {
+    if (onHubChange) {
+      onHubChange(hub);
+    } else {
+      setInternalHub(hub);
+    }
+  };
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
   const [verifiedOnly, setVerifiedOnly] = useState<boolean>(false);
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
@@ -95,16 +113,17 @@ export function TravelCrewHub({
   } | null>(null);
 
   useEffect(() => {
+    if (isHubControlled) return;
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const hubParam = params.get("hub");
       if (hubParam) {
         const matched = HUBS.some((h) => h.id === hubParam);
-        setSelectedHub(matched ? hubParam : "all");
+        setInternalHub(matched ? hubParam : "all");
         setHasScanned(true);
       }
     }
-  }, []);
+  }, [isHubControlled]);
 
   useEffect(() => {
     if (!userId) {
@@ -136,11 +155,18 @@ export function TravelCrewHub({
   };
 
   const activeHubLabel =
-    HUBS.find((h) => h.id === selectedHub)?.label || "All Islands";
+    HUBS.find((h) => h.id === selectedHub)?.label ||
+    destinations.find((d) => d.id === selectedHub)?.title ||
+    "All Islands";
 
+  const trimmedQuery = searchQuery.trim().toLowerCase();
   const visibleKins = kins.filter((k) => !blockedKinIds.includes(k.id));
-  const onlineCount = visibleKins.filter((k) => k.status === "online").length;
-  const offlineOrAwayCount = visibleKins.filter((k) => k.status !== "online").length;
+
+  const hasActiveFilter =
+    selectedHub !== "all" ||
+    availabilityFilter !== "all" ||
+    verifiedOnly ||
+    Boolean(trimmedQuery);
 
   const filteredKins = visibleKins.filter((k) => {
     const matchesHub = selectedHub === "all" || k.hubId === selectedHub;
@@ -151,8 +177,23 @@ export function TravelCrewHub({
         : availabilityFilter === "online"
         ? k.status === "online"
         : k.status !== "online";
-    return matchesHub && matchesVerified && matchesAvailability;
+    const matchesSearch =
+      !trimmedQuery ||
+      k.name.toLowerCase().includes(trimmedQuery) ||
+      k.location.toLowerCase().includes(trimmedQuery) ||
+      k.vibe.toLowerCase().includes(trimmedQuery) ||
+      k.hubId.toLowerCase().includes(trimmedQuery) ||
+      k.vibeStats.tags.some((tag) => tag.toLowerCase().includes(trimmedQuery)) ||
+      k.vibeStats.lastDiscovery.toLowerCase().includes(trimmedQuery);
+    return matchesHub && matchesVerified && matchesAvailability && matchesSearch;
   });
+
+  const handleResetFilters = () => {
+    setSelectedHub("all");
+    setAvailabilityFilter("all");
+    setVerifiedOnly(false);
+    onClearSearch?.();
+  };
 
   const showPrompt = (message: string, ctaLabel?: string, ctaHref?: string) => {
     setGuestPrompt({ message, ctaLabel, ctaHref });
@@ -290,156 +331,100 @@ export function TravelCrewHub({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="space-y-8"
+          className="space-y-6"
         >
-          {/* Clean Monochrome Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[
-              {
-                label: "Sample Profiles",
-                val: `${filteredKins.length} shown`,
-                icon: Users,
-              },
-              {
-                label: "Group Format",
-                val: "Small Crews",
-                icon: Star,
-              },
-              {
-                label: "Top Activity Today",
-                val: "Surf & Lagoons",
-                icon: Waves,
-              },
-            ].map((stat, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-4 p-5 bg-white border border-slate/10 rounded-2xl shadow-sm"
-              >
-                <div className="p-3 rounded-xl bg-slate/5 text-slate/75 shrink-0">
-                  <stat.icon className="w-5 h-5" strokeWidth={1.75} />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate/60">
-                    {stat.label}
-                  </p>
-                  <p className="text-2xl font-extrabold tracking-tight tabular-nums text-slate">
-                    {stat.val}
-                  </p>
-                </div>
+          {/* Single Compact Toolbar Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate/10">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Online Availability Segmented Toggle (no static counts or decorative dots) */}
+              <div className="inline-flex items-center p-1 bg-white border border-slate/15 rounded-xl w-fit">
+                <button
+                  type="button"
+                  onClick={() => setAvailabilityFilter("all")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                    availabilityFilter === "all"
+                      ? "bg-slate text-white"
+                      : "text-slate/70 hover:text-slate"
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAvailabilityFilter("online")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                    availabilityFilter === "online"
+                      ? "bg-slate text-white"
+                      : "text-slate/70 hover:text-slate"
+                  }`}
+                >
+                  Available
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAvailabilityFilter("away_offline")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                    availabilityFilter === "away_offline"
+                      ? "bg-slate text-white"
+                      : "text-slate/70 hover:text-slate"
+                  }`}
+                >
+                  Not Online
+                </button>
               </div>
-            ))}
-          </div>
 
-          {/* Section Title + Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate/60">
-                Nearby Travellers
-              </p>
-              <h2 className="text-3xl text-slate font-bold">
-                Travellers in {activeHubLabel}
-              </h2>
-              <p className="text-slate/65 text-sm font-medium">
-                Filter by island, ID check, or who is available online right now.
-              </p>
+              {/* Standalone hub selector only when header is not controlling it */}
+              {!isHubControlled && (
+                <select
+                  aria-label="Filter by destination"
+                  value={selectedHub}
+                  onChange={(e) => setSelectedHub(e.target.value)}
+                  className="px-3.5 py-2 rounded-xl bg-white border border-slate/15 text-xs font-bold text-slate outline-none focus:border-ocean"
+                >
+                  {HUBS.map((hub) => (
+                    <option key={hub.id} value={hub.id}>
+                      {hub.label}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setVerifiedOnly((v) => !v)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs border transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-bold text-xs border transition-all whitespace-nowrap ${
                   verifiedOnly
                     ? "bg-slate text-white border-slate"
                     : "bg-white text-slate border-slate/15 hover:bg-slate/5"
                 }`}
               >
-                <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
-                <span>{verifiedOnly ? "ID Verified Only" : "Show ID Verified"}</span>
+                <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>ID Verified Only</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedHub("all");
-                  setAvailabilityFilter("all");
-                  setVerifiedOnly(false);
-                }}
-                className="flex items-center gap-2 px-4 py-2.5 bg-white text-slate/75 border border-slate/15 rounded-xl font-bold text-xs hover:text-slate hover:bg-slate/5 transition-all"
-              >
-                <Search className="w-3.5 h-3.5" />
-                Reset Filters
-              </button>
-            </div>
-          </div>
 
-          {/* Filter Row: Island Hubs + Online Availability Filter */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate/10">
-            {/* Island Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              {HUBS.map((hub) => (
+              {hasActiveFilter && (
                 <button
-                  key={hub.id}
                   type="button"
-                  onClick={() => setSelectedHub(hub.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap border ${
-                    selectedHub === hub.id
-                      ? "bg-slate text-white border-slate"
-                      : "bg-white text-slate/70 border-slate/15 hover:text-slate"
-                  }`}
+                  onClick={handleResetFilters}
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-white text-slate/75 border border-slate/15 rounded-xl font-bold text-xs hover:text-slate hover:bg-slate/5 transition-all whitespace-nowrap"
                 >
-                  {hub.label}
+                  <X className="w-3.5 h-3.5" />
+                  Reset Filters
                 </button>
-              ))}
-            </div>
+              )}
 
-            {/* Online Availability Filter */}
-            <div className="inline-flex items-center p-1 bg-white border border-slate/15 rounded-xl w-fit">
-              <button
-                type="button"
-                onClick={() => setAvailabilityFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  availabilityFilter === "all"
-                    ? "bg-slate text-white"
-                    : "text-slate/70 hover:text-slate"
-                }`}
-              >
-                All ({kins.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAvailabilityFilter("online")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
-                  availabilityFilter === "online"
-                    ? "bg-slate text-white"
-                    : "text-slate/70 hover:text-slate"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full bg-green-500" />
-                Available ({onlineCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAvailabilityFilter("away_offline")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
-                  availabilityFilter === "away_offline"
-                    ? "bg-slate text-white"
-                    : "text-slate/70 hover:text-slate"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full bg-slate/40" />
-                Not Online ({offlineOrAwayCount})
-              </button>
+              {blockedKinIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowBlockedPanel((v) => !v)}
+                  className="px-2.5 py-2 text-xs font-bold text-slate/65 hover:text-slate underline-offset-4 hover:underline whitespace-nowrap"
+                >
+                  Hidden
+                </button>
+              )}
             </div>
-
-            {blockedKinIds.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowBlockedPanel((v) => !v)}
-                className="text-xs font-bold text-slate/65 hover:text-slate underline-offset-4 hover:underline whitespace-nowrap"
-              >
-                Hidden ({blockedKinIds.length})
-              </button>
-            )}
           </div>
 
           {showBlockedPanel && blockedKinIds.length > 0 && (
@@ -464,7 +449,52 @@ export function TravelCrewHub({
             </div>
           )}
 
-          {/* Grid of Travellers */}
+          {/* Empty state when hub or filters yield zero sample profiles */}
+          {filteredKins.length === 0 ? (
+            <div className="bg-white border border-slate/10 rounded-2xl p-10 text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-slate/5 text-slate/50 flex items-center justify-center mx-auto">
+                <Search className="w-5 h-5" />
+              </div>
+              <div className="space-y-1.5 max-w-md mx-auto">
+                <h3 className="text-lg font-bold text-slate">
+                  {trimmedQuery
+                    ? `No travellers match "${searchQuery.trim()}"`
+                    : `No sample travellers in ${activeHubLabel} yet`}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate/65">
+                  Check Live Now for real-time hangouts in this area, explore the destination guide, or reset your filters.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                {onSwitchToLive && (
+                  <button
+                    type="button"
+                    onClick={onSwitchToLive}
+                    className="px-5 py-2.5 rounded-full bg-sunset hover:bg-sunset-dark text-white text-xs font-bold transition-colors"
+                  >
+                    Check Live Now
+                  </button>
+                )}
+                {selectedHub !== "all" && (
+                  <Link
+                    href={`/destinations/${selectedHub}`}
+                    className="px-5 py-2.5 rounded-full bg-slate text-white text-xs font-bold hover:bg-slate/90 transition-colors"
+                  >
+                    Open {activeHubLabel} Guide
+                  </Link>
+                )}
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-5 py-2.5 rounded-full bg-white border border-slate/15 text-xs font-bold text-slate hover:bg-slate/5 transition-colors"
+                  >
+                    Reset Filters
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredKins.map((kin) => {
               const statusLabel =
@@ -669,6 +699,7 @@ export function TravelCrewHub({
               </div>
             </div>
           </div>
+          )}
 
           {/* Expandable "More Island Hubs" Section with Real Working Links */}
           <AnimatePresence>
@@ -709,7 +740,6 @@ export function TravelCrewHub({
                           <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
                               <span className="text-sm font-bold text-slate">{hub.name}</span>
-                              <span className="text-xs font-bold text-slate/60 tabular-nums">{hub.activeCount} active</span>
                             </div>
                             <p className="text-xs text-slate/65 font-medium">{hub.highlight}</p>
                           </div>
