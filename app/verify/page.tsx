@@ -23,6 +23,11 @@ import { useMessagesStore } from "@/lib/stores/useMessages";
 import { useProfileStore } from "@/lib/stores/useProfile";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { trackEvent } from "@/lib/analytics";
+import {
+  COUNTRY_DIAL_CODES,
+  formatInternationalPhone,
+  parseInternationalPhone,
+} from "@/lib/safety/phoneCodes";
 
 type VerifyStep =
   | "intro"
@@ -433,24 +438,33 @@ export default function VerificationPage() {
                     </label>
                     <div className="flex gap-2">
                       <select
-                        aria-label="Country code"
+                        aria-label="Country dialing code"
                         value={countryCode}
                         onChange={(e) => setCountryCode(e.target.value)}
-                        className="px-3 py-3 rounded-xl bg-[#F9F8F6] border border-slate/15 text-sm font-bold text-slate outline-none"
+                        className="px-3 py-3 rounded-xl bg-[#F9F8F6] border border-slate/15 text-sm font-bold text-slate tabular-nums outline-none"
                       >
-                        <option value="+44">UK +44</option>
-                        <option value="+63">PH +63</option>
-                        <option value="+66">TH +66</option>
-                        <option value="+61">AU +61</option>
-                        <option value="+1">US +1</option>
+                        {COUNTRY_DIAL_CODES.map((entry) => (
+                          <option key={entry.iso} value={entry.code}>
+                            {entry.label} {entry.code}
+                          </option>
+                        ))}
                       </select>
                       <input
                         type="tel"
                         required
-                        placeholder="7700 900123"
+                        placeholder={countryCode === "+44" ? "7700 900123" : "Mobile number"}
                         value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        className="flex-1 px-4 py-3 rounded-xl bg-[#F9F8F6] border border-slate/15 text-sm font-medium text-slate focus:bg-white outline-none"
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (raw.trim().startsWith("+") || raw.trim().startsWith("00")) {
+                            const parsed = parseInternationalPhone(raw, countryCode);
+                            setCountryCode(parsed.dialCode);
+                            setPhoneNumber(parsed.localNumber);
+                            return;
+                          }
+                          setPhoneNumber(raw);
+                        }}
+                        className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-[#F9F8F6] border border-slate/15 text-sm font-medium text-slate tabular-nums focus:bg-white outline-none"
                       />
                     </div>
                   </div>
@@ -464,7 +478,7 @@ export default function VerificationPage() {
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="p-3.5 rounded-xl bg-[#F9F8F6] border border-slate/10 text-xs font-medium text-slate/75">
-                    Code sent to <strong className="text-slate">{countryCode} {phoneNumber}</strong>.
+                    Code sent to <strong className="text-slate tabular-nums">{formatInternationalPhone(countryCode, phoneNumber)}</strong>.
                     Demo preview code: <strong className="text-slate tabular-nums">{demoOtp}</strong>
                   </div>
                   <div className="space-y-1.5">

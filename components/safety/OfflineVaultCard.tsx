@@ -3,6 +3,11 @@
 import React, { useState, useEffect } from "react";
 import { FileText, Home, Maximize2, X, ShieldCheck, Save, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  COUNTRY_DIAL_CODES,
+  formatInternationalPhone,
+  parseInternationalPhone,
+} from "@/lib/safety/phoneCodes";
 
 const STORAGE_KEY = "travelkin-offline-vault-v1";
 
@@ -126,13 +131,12 @@ export function OfflineVaultCard() {
                 <label htmlFor="vault-stay-phone" className="text-xs font-bold text-slate/70">
                   Front Desk Phone
                 </label>
-                <input
+                <InternationalPhoneInput
                   id="vault-stay-phone"
-                  type="tel"
                   value={data.stayPhone}
-                  onChange={(e) => updateField("stayPhone", e.target.value)}
-                  placeholder="+63 9XX XXX XXXX"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FA] border border-slate/10 text-sm text-slate focus:bg-white focus:outline-none focus:ring-2 focus:ring-sunset/25 tabular-nums"
+                  defaultDialCode="+63"
+                  placeholder="917 123 4567"
+                  onChange={(val) => updateField("stayPhone", val)}
                 />
               </div>
             </div>
@@ -234,26 +238,24 @@ export function OfflineVaultCard() {
                 <label htmlFor="vault-insurance-hotline" className="text-xs font-bold text-slate/70">
                   24/7 Insurance Claim Hotline
                 </label>
-                <input
+                <InternationalPhoneInput
                   id="vault-insurance-hotline"
-                  type="tel"
                   value={data.insuranceHotline}
-                  onChange={(e) => updateField("insuranceHotline", e.target.value)}
-                  placeholder="+44 / +1 emergency medical line"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FA] border border-slate/10 text-sm text-slate focus:bg-white focus:outline-none focus:ring-2 focus:ring-sunset/25 tabular-nums"
+                  defaultDialCode="+44"
+                  placeholder="20 7946 0000"
+                  onChange={(val) => updateField("insuranceHotline", val)}
                 />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="vault-embassy" className="text-xs font-bold text-slate/70">
                   Home Embassy Emergency Line
                 </label>
-                <input
+                <InternationalPhoneInput
                   id="vault-embassy"
-                  type="tel"
                   value={data.embassyPhone}
-                  onChange={(e) => updateField("embassyPhone", e.target.value)}
-                  placeholder="Embassy phone in this country"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FA] border border-slate/10 text-sm text-slate focus:bg-white focus:outline-none focus:ring-2 focus:ring-sunset/25 tabular-nums"
+                  defaultDialCode="+63"
+                  placeholder="2 8858 2200"
+                  onChange={(val) => updateField("embassyPhone", val)}
                 />
               </div>
               <div className="space-y-1.5">
@@ -387,3 +389,64 @@ export function OfflineVaultCard() {
     </>
   );
 }
+
+function InternationalPhoneInput({
+  id,
+  value,
+  defaultDialCode,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  defaultDialCode: string;
+  placeholder: string;
+  onChange: (formatted: string) => void;
+}) {
+  const [selectedCode, setSelectedCode] = useState(defaultDialCode);
+  const parsed = parseInternationalPhone(value, selectedCode);
+  const activeCode = value.trim().startsWith("+") ? parsed.dialCode : selectedCode;
+
+  const handleCodeChange = (nextCode: string) => {
+    setSelectedCode(nextCode);
+    if (parsed.localNumber) {
+      onChange(formatInternationalPhone(nextCode, parsed.localNumber));
+    }
+  };
+
+  const handleLocalChange = (nextRaw: string) => {
+    if (nextRaw.trim().startsWith("+") || nextRaw.trim().startsWith("00")) {
+      const nextParsed = parseInternationalPhone(nextRaw, activeCode);
+      setSelectedCode(nextParsed.dialCode);
+      onChange(formatInternationalPhone(nextParsed.dialCode, nextParsed.localNumber));
+      return;
+    }
+    onChange(formatInternationalPhone(activeCode, nextRaw));
+  };
+
+  return (
+    <div className="flex gap-2">
+      <select
+        aria-label="Country dialing code"
+        value={activeCode}
+        onChange={(e) => handleCodeChange(e.target.value)}
+        className="px-2.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-slate/10 text-xs font-bold text-slate tabular-nums outline-none focus:bg-white focus:ring-2 focus:ring-sunset/25 shrink-0"
+      >
+        {COUNTRY_DIAL_CODES.map((entry) => (
+          <option key={entry.iso} value={entry.code}>
+            {entry.label} {entry.code}
+          </option>
+        ))}
+      </select>
+      <input
+        id={id}
+        type="tel"
+        value={parsed.localNumber}
+        onChange={(e) => handleLocalChange(e.target.value)}
+        placeholder={placeholder}
+        className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F8F9FA] border border-slate/10 text-sm text-slate focus:bg-white focus:outline-none focus:ring-2 focus:ring-sunset/25 tabular-nums"
+      />
+    </div>
+  );
+}
+

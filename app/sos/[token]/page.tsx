@@ -378,11 +378,11 @@ export default function LiveSosBeaconPage() {
                   </span>
                 </a>
                 <a
-                  href="tel:0285278481"
+                  href="tel:+63285278481"
                   className="p-3 rounded-xl bg-[#F8F9FA] hover:bg-slate/5 border border-slate/10 text-center transition-colors"
                 >
                   <span className="text-[11px] font-semibold text-slate/60 block">Coast Guard</span>
-                  <span className="text-xs font-extrabold text-slate tabular-nums">(02) 8527-8481</span>
+                  <span className="text-xs font-extrabold text-slate tabular-nums">+63 2 8527 8481</span>
                 </a>
                 <a
                   href="tel:1518687"

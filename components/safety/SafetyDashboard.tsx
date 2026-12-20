@@ -1396,18 +1396,18 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                       <span>Call 911</span>
                     </a>
                     <a
-                      href="tel:0285278481"
+                      href="tel:+63285278481"
                       className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors tabular-nums"
                     >
                       <Phone className="w-3.5 h-3.5 shrink-0" />
-                      <span>PCG (02) 8527-8481</span>
+                      <span>PCG +63 2 8527 8481</span>
                     </a>
                     <a
-                      href="sms:09178475757"
+                      href="sms:+639178475757"
                       className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors tabular-nums"
                     >
                       <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                      <span>PNP 0917-847-5757</span>
+                      <span>PNP +63 917 847 5757</span>
                     </a>
                   </div>
                 </div>
@@ -1804,14 +1804,14 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
                   <span className="text-lg font-extrabold tabular-nums text-red-600 shrink-0">911</span>
                 </a>
                 <a
-                  href="tel:0285278481"
+                  href="tel:+63285278481"
                   className="p-3.5 bg-[#F9F8F6] hover:bg-slate/5 border border-slate/10 rounded-xl flex items-center justify-between gap-2 transition-colors"
                 >
                   <div className="min-w-0">
                     <span className="text-xs font-bold text-slate block">Coast Guard (PCG)</span>
-                    <span className="text-[11px] text-slate/60 block truncate">SMS 0917-724-3682</span>
+                    <span className="text-[11px] text-slate/60 block truncate">SMS +63 917 724 3682</span>
                   </div>
-                  <span className="text-xs font-extrabold tabular-nums text-slate shrink-0">(02) 8527-8481</span>
+                  <span className="text-xs font-extrabold tabular-nums text-slate shrink-0">+63 2 8527 8481</span>
                 </a>
                 <a
                   href="tel:1518687"
