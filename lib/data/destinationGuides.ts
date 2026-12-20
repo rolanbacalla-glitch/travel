@@ -2554,3 +2554,37 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
 export function getDestinationFieldGuide(id: string): DestinationFieldGuide | undefined {
   return DESTINATION_GUIDES[id];
 }
+
+export type SpendTier = "Budget-friendly" | "Moderate" | "Higher-end";
+
+export const SPEND_TIER_OPTIONS: SpendTier[] = [
+  "Budget-friendly",
+  "Moderate",
+  "Higher-end",
+];
+
+export const SPEND_TIER_DESCRIPTIONS: Record<SpendTier, string> = {
+  "Budget-friendly":
+    "Simple local stays, public transit, and casual eateries keep everyday spending light.",
+  Moderate:
+    "Balanced day-to-day spend across boutique guesthouses, local dining, and shared island tours.",
+  "Higher-end":
+    "Boat tours, eco-fees, or limited regional routes make everyday trips higher than nearby stops.",
+};
+
+export function getDestinationSpendTier(
+  id: string,
+  budgetNote?: string
+): SpendTier {
+  const note = budgetNote ?? DESTINATION_GUIDES[id]?.budgetNote ?? "";
+  const matches = Array.from(note.matchAll(/£(\d+)/g)).map((m) => Number(m[1]));
+  if (matches.length === 0) return "Moderate";
+  if (matches.length === 1) {
+    return matches[0] > 58 ? "Higher-end" : "Moderate";
+  }
+  const mid = (matches[0] + matches[1]) / 2;
+  if (mid <= 42) return "Budget-friendly";
+  if (mid <= 58) return "Moderate";
+  return "Higher-end";
+}
+

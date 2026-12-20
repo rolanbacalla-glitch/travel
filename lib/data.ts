@@ -436,8 +436,8 @@ export const features = [
   },
   {
     icon: Globe,
-    title: "24/7 Safety Support",
-    desc: "Get help anytime day or night and share your live location with people you trust.",
+    title: "Local Help & SMS Alerts",
+    desc: "Quick-dial verified local emergency numbers, save contacts offline, and prepare GPS-attached SMS drafts.",
     color: "bg-ocean/10 text-ocean",
   },
 ];

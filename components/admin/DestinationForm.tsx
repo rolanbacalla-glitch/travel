@@ -135,8 +135,8 @@ export default function DestinationForm({ initialData = null, isEdit = false }: 
               <input name="vibe" value={formData.vibe} onChange={handleChange} placeholder="e.g. Diverse & Vast" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Starting Price</label>
-              <input name="price" value={formData.price} onChange={handleChange} placeholder="e.g. From £280" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all" />
+              <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Internal Budget Ref (Optional)</label>
+              <input name="price" value={formData.price} onChange={handleChange} placeholder="e.g. From £280 (not shown on cards)" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-sunset focus:ring-1 focus:ring-sunset transition-all" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Rating</label>

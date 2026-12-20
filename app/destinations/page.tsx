@@ -14,6 +14,7 @@ import {
   Mountain,
   TreePine,
   Sparkles,
+  Star,
   X
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,6 +22,12 @@ import { Navbar } from "@/components/Navbar";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
 import { destinations as fallbackDestinations, DESTINATION_HERO_IMAGES } from "@/lib/data";
+import {
+  getDestinationFieldGuide,
+  getDestinationSpendTier,
+  SPEND_TIER_OPTIONS,
+  type SpendTier,
+} from "@/lib/data/destinationGuides";
 import { cn } from "@/lib/utils";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -90,8 +97,6 @@ export default function DestinationsPage() {
   const SORT_OPTIONS = [
     { id: "popularity", label: "Popularity" },
     { id: "top-rated", label: "Top Rated" },
-    { id: "price-asc", label: "Price: Low to High" },
-    { id: "price-desc", label: "Price: High to Low" },
     { id: "name-az", label: "A – Z" },
   ];
 
@@ -100,6 +105,7 @@ export default function DestinationsPage() {
 
   const [activeRegion, setActiveRegion] = useState("all");
   const [activeVibe, setActiveVibe] = useState("all");
+  const [activeSpendTier, setActiveSpendTier] = useState<SpendTier | "all">("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
 
@@ -137,8 +143,6 @@ export default function DestinationsPage() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const parsePrice = (p: string) => parseInt(p.replace(/[^0-9]/g, ""), 10);
-
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const matchesDestinationQuery = (dest: any, query: string) => {
@@ -175,13 +179,12 @@ export default function DestinationsPage() {
       const matchesCategory = activeCategory === "all" || (dest.tag && dest.tag.toLowerCase() === activeCategory.toLowerCase());
       const matchesRegion = activeRegion === "all" || dest.region === activeRegion;
       const matchesVibe = activeVibe === "all" || (dest.vibe && dest.vibe.toLowerCase().includes(activeVibe.toLowerCase()));
-      return matchesCategory && matchesRegion && matchesVibe;
+      const matchesTier = activeSpendTier === "all" || getDestinationSpendTier(dest.id) === activeSpendTier;
+      return matchesCategory && matchesRegion && matchesVibe && matchesTier;
     })
     .sort((a, b) => {
       switch (sortBy) {
         case "top-rated": return b.rating - a.rating;
-        case "price-asc": return parsePrice(a.price) - parsePrice(b.price);
-        case "price-desc": return parsePrice(b.price) - parsePrice(a.price);
         case "name-az": return a.title.localeCompare(b.title);
         default: return b.reviews - a.reviews; // popularity
       }
@@ -194,6 +197,7 @@ export default function DestinationsPage() {
       setActiveCategory("all");
       setActiveRegion("all");
       setActiveVibe("all");
+      setActiveSpendTier("all");
     }
     setSearchFocused(false);
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -384,9 +388,12 @@ export default function DestinationsPage() {
                                   {dest.region} · {dest.vibe}
                                 </p>
                               </div>
-                              <span className="text-xs font-bold text-slate/70 tabular-nums shrink-0">
-                                {dest.price}
-                              </span>
+                              {typeof dest.rating === "number" && (
+                                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate/75 tabular-nums shrink-0">
+                                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                                  {dest.rating.toFixed(1)}
+                                </span>
+                              )}
                             </Link>
                           ))}
                         </div>
@@ -476,14 +483,14 @@ export default function DestinationsPage() {
                   onClick={() => setFilterOpen((v) => !v)}
                   className={cn(
                     "flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white border text-xs font-bold transition-all",
-                    activeRegion !== "all" || activeVibe !== "all"
+                    activeRegion !== "all" || activeVibe !== "all" || activeSpendTier !== "all"
                       ? "border-ocean text-ocean ring-4 ring-ocean/5"
                       : "border-slate/5 text-slate/60 hover:border-slate/20"
                   )}
                 >
                   <Filter className="w-4 h-4" />
                   <span>Filters</span>
-                  {(activeRegion !== "all" || activeVibe !== "all") && (
+                  {(activeRegion !== "all" || activeVibe !== "all" || activeSpendTier !== "all") && (
                     <span className="w-2 h-2 rounded-full bg-sunset animate-pulse" />
                   )}
                 </button>
@@ -552,6 +559,34 @@ export default function DestinationsPage() {
                             ))}
                           </div>
                         </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-4">
+                            <span className="text-xs font-bold uppercase tracking-widest text-slate/65">Spend Tier</span>
+                            {activeSpendTier !== "all" && (
+                              <button onClick={() => setActiveSpendTier("all")} className="text-xs text-sunset font-bold uppercase hover:underline">Clear</button>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {SPEND_TIER_OPTIONS.map((tier) => (
+                              <button
+                                key={tier}
+                                onClick={() => {
+                                  setActiveSpendTier(tier);
+                                  trackEvent("destination_filter", { filter_type: "spend_tier", value: tier });
+                                }}
+                                className={cn(
+                                  "px-3 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all",
+                                  activeSpendTier === tier
+                                    ? "bg-slate text-white"
+                                    : "bg-slate/5 text-slate/65 hover:bg-slate/10"
+                                )}
+                              >
+                                {tier}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     </motion.div>
                   )}
@@ -602,7 +637,10 @@ export default function DestinationsPage() {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
           >
             <AnimatePresence mode="popLayout">
-              {filteredDestinations.map((dest, i) => (
+              {filteredDestinations.map((dest) => {
+                const idealStay = getDestinationFieldGuide(dest.id)?.idealStay;
+                const spendTier = getDestinationSpendTier(dest.id);
+                return (
                 <motion.div
                   key={dest.id}
                   layout
@@ -630,9 +668,12 @@ export default function DestinationsPage() {
 
                     <div className="absolute inset-0 bg-gradient-to-t from-slate/90 via-slate/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
 
-                    <div className="absolute top-5 left-5">
+                    <div className="absolute top-5 left-5 right-5 flex items-center justify-between gap-2">
                       <span className="px-3.5 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold text-white uppercase tracking-wider border border-white/25">
                         {dest.tag}
+                      </span>
+                      <span className="px-3 py-1.5 bg-slate/45 backdrop-blur-md rounded-full text-xs font-semibold text-white/95 border border-white/15">
+                        {spendTier}
                       </span>
                     </div>
 
@@ -651,8 +692,21 @@ export default function DestinationsPage() {
                       </p>
 
                       <div className="flex items-center justify-between pt-3.5 border-t border-white/15">
-                        <span className="text-base font-bold tabular-nums text-white">
-                          Est. {dest.price}
+                        <span className="text-sm font-semibold text-white/95 inline-flex items-center gap-1.5 tabular-nums">
+                          {typeof dest.rating === "number" && (
+                            <>
+                              <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
+                              <span>{dest.rating.toFixed(1)}</span>
+                            </>
+                          )}
+                          {idealStay && (
+                            <>
+                              {typeof dest.rating === "number" && (
+                                <span className="text-white/40" aria-hidden="true">·</span>
+                              )}
+                              <span className="text-white/85 font-medium">{idealStay}</span>
+                            </>
+                          )}
                         </span>
                         <span className="text-xs font-bold text-lagoon-light uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
                           View Hub <ArrowRight className="w-3.5 h-3.5" />
@@ -661,7 +715,8 @@ export default function DestinationsPage() {
                     </div>
                   </Link>
                 </motion.div>
-              ))}
+                );
+              })}
             </AnimatePresence>
           </motion.div>
 
@@ -677,7 +732,7 @@ export default function DestinationsPage() {
               <h2 className="text-2xl font-bold text-slate mb-3">No matching hubs found.</h2>
               <p className="text-slate/70 font-medium text-base">Try adjusting your filters or search query.</p>
               <button
-                onClick={() => { setSearchQuery(""); setActiveCategory("all"); setActiveRegion("all"); setActiveVibe("all"); }}
+                onClick={() => { setSearchQuery(""); setActiveCategory("all"); setActiveRegion("all"); setActiveVibe("all"); setActiveSpendTier("all"); }}
                 className="mt-6 text-sunset font-bold uppercase tracking-wider text-xs hover:underline"
               >
                 Clear all filters

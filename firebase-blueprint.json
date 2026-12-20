@@ -98,6 +98,54 @@
         "updatedBy": { "type": "string", "maxLength": 200 }
       },
       "required": ["status", "notes"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Private trusted contact saved by a traveller for SOS calls and SMS alerts",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[0-9+()\\-\\s]+$" },
+        "relationship": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isPrimary": { "type": "boolean" }
+      },
+      "required": ["ownerId", "name", "phone", "relationship", "isPrimary"]
+    },
+    "SafetyCheckin": {
+      "title": "SafetyCheckin",
+      "description": "Private safety activity log entry (SOS, Quiet Share, Safe Check-In, or Arrival Timer)",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["sos", "quiet_share", "safe_checkin", "arrival_timer"] },
+        "status": { "type": "string", "enum": ["active", "resolved", "cancelled", "overdue"] },
+        "note": { "type": "string", "maxLength": 200 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "expectedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "type", "status", "note"]
+    },
+    "SosBeacon": {
+      "title": "SosBeacon",
+      "description": "Unlisted capability-URL live emergency status beacon containing zero private contact PII",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 32, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "quiet_share", "arrival_timer", "overdue", "resolved"] },
+        "note": { "type": "string", "maxLength": 280 },
+        "destination": { "type": "string", "maxLength": 120 },
+        "stayHint": { "type": "string", "maxLength": 160 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "expectedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["token", "ownerId", "displayName", "status", "note"]
     }
   },
   "firestore": {
@@ -108,6 +156,18 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/User" },
       "description": "User accounts with strict role/verification/local-guide immutability for non-admins"
+    },
+    "/users/{userId}/emergency_contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "Private emergency contacts readable and writable only by the account owner or admins"
+    },
+    "/users/{userId}/safety_checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/SafetyCheckin" },
+      "description": "Private safety check-in, timer, and SOS event history readable and writable only by the owner or admins"
+    },
+    "/sos_beacons/{token}": {
+      "schema": { "$ref": "#/entities/SosBeacon" },
+      "description": "Unlisted shareable live emergency status link readable only by exact random token or admins"
     },
     "/guide_applications/{applicationId}": {
       "schema": { "$ref": "#/entities/GuideApplication" },

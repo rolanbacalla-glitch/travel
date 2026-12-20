@@ -206,5 +206,144 @@ service cloud.firestore {
         && (!('updatedBy' in request.resource.data) || (request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() <= 200))
         && request.resource.data.updatedAt is timestamp;
     }
+
+    function isValidBeaconToken(token) {
+      return token is string && token.size() >= 32 && token.size() <= 64 && token.matches('^[a-f0-9]+$');
+    }
+
+    function isValidCoords(data) {
+      return (!('lat' in data) || (data.lat is number && data.lat >= -90 && data.lat <= 90))
+        && (!('lng' in data) || (data.lng is number && data.lng >= -180 && data.lng <= 180))
+        && (!('accuracy' in data) || (data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100000));
+    }
+
+    function isValidEmergencyContact(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'phone', 'relationship', 'isPrimary', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'phone', 'relationship', 'isPrimary', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 32 && data.phone.matches('^[0-9+()\\-\\s]+$')
+        && data.relationship is string && data.relationship.size() >= 1 && data.relationship.size() <= 40
+        && data.isPrimary is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSafetyCheckin(data, userId) {
+      return data.keys().hasAll(['ownerId', 'type', 'status', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'type', 'status', 'note', 'lat', 'lng', 'accuracy', 'expectedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.type in ['sos', 'quiet_share', 'safe_checkin', 'arrival_timer']
+        && data.status in ['active', 'resolved', 'cancelled', 'overdue']
+        && data.note is string && data.note.size() <= 200
+        && isValidCoords(data)
+        && (!('expectedAt' in data) || (data.expectedAt is string && data.expectedAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSosBeacon(data, token) {
+      return data.keys().hasAll(['token', 'ownerId', 'displayName', 'status', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['token', 'ownerId', 'displayName', 'status', 'note', 'destination', 'stayHint', 'lat', 'lng', 'accuracy', 'expectedAt', 'createdAt', 'updatedAt'])
+        && isValidBeaconToken(data.token)
+        && data.token == token
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.status in ['active', 'quiet_share', 'arrival_timer', 'overdue', 'resolved']
+        && data.note is string && data.note.size() <= 280
+        && (!('destination' in data) || (data.destination is string && data.destination.size() <= 120))
+        && (!('stayHint' in data) || (data.stayHint is string && data.stayHint.size() <= 160))
+        && isValidCoords(data)
+        && (!('expectedAt' in data) || (data.expectedAt is string && data.expectedAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Emergency Contacts: strictly PII-isolated to account owner or admin
+    match /users/{userId}/emergency_contacts/{contactId} {
+      allow get: if isAdmin() || (isValidId(userId) && isValidId(contactId) && isOwner(userId));
+      allow list: if isAdmin() || (isValidId(userId) && isOwner(userId));
+      allow delete: if isAdmin() || (isValidId(userId) && isValidId(contactId) && isOwner(userId));
+
+      allow create: if isAdmin() || (
+        isValidId(userId)
+        && isValidId(contactId)
+        && isOwner(userId)
+        && isValidEmergencyContact(request.resource.data, userId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(userId)
+        && isValidId(contactId)
+        && isOwner(userId)
+        && isValidEmergencyContact(request.resource.data, userId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'relationship', 'isPrimary', 'updatedAt'])
+      );
+    }
+
+    // Safety Check-Ins & Activity Log: strictly private to account owner or admin
+    match /users/{userId}/safety_checkins/{checkinId} {
+      allow get: if isAdmin() || (isValidId(userId) && isValidId(checkinId) && isOwner(userId));
+      allow list: if isAdmin() || (isValidId(userId) && isOwner(userId));
+      allow delete: if isAdmin() || (isValidId(userId) && isValidId(checkinId) && isOwner(userId));
+
+      allow create: if isAdmin() || (
+        isValidId(userId)
+        && isValidId(checkinId)
+        && isOwner(userId)
+        && isValidSafetyCheckin(request.resource.data, userId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(userId)
+        && isValidId(checkinId)
+        && isOwner(userId)
+        && isValidSafetyCheckin(request.resource.data, userId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'lat', 'lng', 'accuracy', 'expectedAt', 'updatedAt'])
+      );
+    }
+
+    // Live SOS Beacons: capability-URL get access by exact unguessable hex token, NO public list/scraping
+    match /sos_beacons/{token} {
+      allow get: if isAdmin() || isValidBeaconToken(token);
+      allow list: if isAdmin();
+      allow delete: if isAdmin() || (isValidBeaconToken(token) && isOwner(resource.data.ownerId));
+
+      allow create: if isAdmin() || (
+        isValidBeaconToken(token)
+        && isSignedIn()
+        && isValidSosBeacon(request.resource.data, token)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status in ['active', 'quiet_share', 'arrival_timer']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidBeaconToken(token)
+        && isSignedIn()
+        && isValidSosBeacon(request.resource.data, token)
+        && isOwner(resource.data.ownerId)
+        && resource.data.status != 'resolved'
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.token == resource.data.token
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'status', 'note', 'destination', 'stayHint', 'lat', 'lng', 'accuracy', 'expectedAt', 'updatedAt'])
+      );
+    }
   }
 }

@@ -33,6 +33,8 @@ import {
 } from "@/lib/data";
 import {
   getDestinationFieldGuide,
+  getDestinationSpendTier,
+  SPEND_TIER_DESCRIPTIONS,
   type DestinationFieldGuide,
 } from "@/lib/data/destinationGuides";
 import { cn } from "@/lib/utils";
@@ -100,7 +102,8 @@ function buildFallbackGuide(dest: DestinationMetadata): DestinationFieldGuide {
         "Confirm transport fares upfront and share your daily route check-in with a trusted contact.",
     },
     soloFitSummary: `Well-suited for independent travellers who enjoy ${dest.vibe.toLowerCase()} routes.`,
-    budgetNote: `Estimated solo range around ${dest.price} depending on accommodation and shared activities.`,
+    budgetNote:
+      "Local spend varies with your accommodation style, season, and whether you share boats or vans with a crew.",
   };
 }
 
@@ -218,6 +221,11 @@ export default function DestinationDetail() {
       buildFallbackGuide(destination)
     );
   }, [destination]);
+
+  const spendTier = useMemo(() => {
+    if (!destination || !guide) return null;
+    return getDestinationSpendTier(destination.id, guide.budgetNote);
+  }, [destination, guide]);
 
   const similarDestinations = useMemo(() => {
     if (!destination) return [];
@@ -589,6 +597,17 @@ export default function DestinationDetail() {
                   <p className="text-sm text-slate/80 leading-relaxed">
                     {guide.logistics.cashAndAtms}
                   </p>
+                  {spendTier && (
+                    <div className="pt-3 border-t border-slate/10 space-y-1">
+                      <p className="text-xs font-semibold text-slate/80">
+                        Spend tier:{" "}
+                        <span className="text-ocean">{spendTier}</span>
+                      </p>
+                      <p className="text-xs text-slate/65 leading-relaxed">
+                        {SPEND_TIER_DESCRIPTIONS[spendTier]}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-7 bg-white border border-slate/10 rounded-2xl space-y-3">
@@ -909,19 +928,19 @@ export default function DestinationDetail() {
                 <div className="lg:sticky lg:top-28 space-y-6">
                   <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate/10 shadow-sm space-y-6">
                     <div className="space-y-1.5">
-                      <p className="text-xs font-semibold text-slate/60">
-                        Typical Solo Budget · {guide.idealStay}
+                      <p className="text-xs font-semibold text-ocean">
+                        Trip Snapshot
                       </p>
                       <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-slate">
-                          {destination.price}
+                        <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-slate">
+                          {guide.idealStay}
                         </span>
                         <span className="text-xs font-medium text-slate/60">
-                          estimated on-the-ground
+                          recommended stay
                         </span>
                       </div>
                       <p className="text-xs text-slate/70 leading-relaxed pt-1">
-                        {guide.budgetNote}
+                        {guide.pace}
                       </p>
                     </div>
 
@@ -944,6 +963,20 @@ export default function DestinationDetail() {
                           {guide.entryHub}
                         </span>
                       </div>
+                      <div className="py-3 flex justify-between gap-4">
+                        <span className="text-slate/60">Vibe</span>
+                        <span className="font-semibold text-slate text-right">
+                          {destination.vibe}
+                        </span>
+                      </div>
+                      {spendTier && (
+                        <div className="py-3 flex justify-between gap-4">
+                          <span className="text-slate/60">Spend Tier</span>
+                          <span className="font-semibold text-ocean text-right">
+                            {spendTier}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="space-y-3">

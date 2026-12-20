@@ -30,10 +30,21 @@ interface Memory {
   preview: string;
 }
 
+export interface SOSLocationFix {
+  lat: number;
+  lng: number;
+  accuracy: number;
+  timestamp: number;
+}
+
 interface MessagesState {
   sessions: Record<string, ChatSession>; // Key is kinId
   activeId: string | null;
   isVerified: boolean;
+  isSOSActive: boolean;
+  sosActivatedAt: string | null;
+  sosLastLocation: SOSLocationFix | null;
+  previousTrustStatuses: Record<string, TrustStatus>;
   archivedMemories: Memory[];
   
   // Actions
@@ -41,7 +52,8 @@ interface MessagesState {
   setVerified: (verified: boolean) => void;
   addMessage: (kinId: string, message: Omit<Message, 'id' | 'time'>) => void;
   updateTrustStatus: (kinId: string, status: TrustStatus, expiryHours?: number) => void;
-  triggerSOS: (active: boolean) => void;
+  triggerSOS: (active: boolean, location?: SOSLocationFix | null) => void;
+  updateSOSLocation: (location: SOSLocationFix) => void;
   archiveChat: (kinId: string, kinName: string, location: string, vibe: string) => void;
 }
 
@@ -51,6 +63,10 @@ export const useMessagesStore = create<MessagesState>()(
       sessions: {},
       activeId: null,
       isVerified: false,
+      isSOSActive: false,
+      sosActivatedAt: null,
+      sosLastLocation: null,
+      previousTrustStatuses: {},
       archivedMemories: [],
 
       setActiveId: (id: string | null) => set({ activeId: id }),
@@ -102,17 +118,43 @@ export const useMessagesStore = create<MessagesState>()(
         };
       }),
 
-      triggerSOS: (active: boolean) => set((state: MessagesState) => {
+      triggerSOS: (active: boolean, location?: SOSLocationFix | null) => set((state: MessagesState) => {
         const newSessions = { ...state.sessions };
+        const savedStatuses: Record<string, TrustStatus> = active
+          ? { ...state.previousTrustStatuses }
+          : {};
+
         Object.keys(newSessions).forEach((id) => {
-          newSessions[id] = {
-            ...newSessions[id],
-            isSOSActive: active,
-            trustStatus: active ? 'SOS_OVERRIDE' : 'BLURRED',
-          };
+          const current = newSessions[id];
+          if (active) {
+            if (!state.isSOSActive && current.trustStatus !== 'SOS_OVERRIDE') {
+              savedStatuses[id] = current.trustStatus;
+            }
+            newSessions[id] = {
+              ...current,
+              isSOSActive: true,
+              trustStatus: 'SOS_OVERRIDE',
+            };
+          } else {
+            const restored = state.previousTrustStatuses[id] ?? 'BLURRED';
+            newSessions[id] = {
+              ...current,
+              isSOSActive: false,
+              trustStatus: current.trustStatus === 'SOS_OVERRIDE' ? restored : current.trustStatus,
+            };
+          }
         });
-        return { sessions: newSessions };
+
+        return {
+          isSOSActive: active,
+          sosActivatedAt: active ? (state.sosActivatedAt ?? new Date().toISOString()) : null,
+          sosLastLocation: active ? (location ?? state.sosLastLocation) : state.sosLastLocation,
+          previousTrustStatuses: active ? savedStatuses : {},
+          sessions: newSessions,
+        };
       }),
+
+      updateSOSLocation: (location: SOSLocationFix) => set({ sosLastLocation: location }),
 
       archiveChat: (kinId: string, kinName: string, location: string, vibe: string) => set((state: MessagesState) => {
         const session = state.sessions[kinId];

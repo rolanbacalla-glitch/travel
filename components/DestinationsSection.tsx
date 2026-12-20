@@ -3,8 +3,9 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { destinations } from "@/lib/data";
+import { getDestinationFieldGuide } from "@/lib/data/destinationGuides";
 import { logFirebaseEvent } from "@/lib/firebase";
 
 export function DestinationsSection() {
@@ -135,7 +136,9 @@ export function DestinationsSection() {
             className="w-full overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-6"
           >
             <div className="flex gap-4 md:gap-6 w-max">
-              {destinations.map((place) => (
+              {destinations.map((place) => {
+                const idealStay = getDestinationFieldGuide(place.id)?.idealStay;
+                return (
                 <Link
                   key={place.id}
                   href={`/destinations/${place.id}`}
@@ -171,8 +174,21 @@ export function DestinationsSection() {
                     </p>
 
                     <div className="flex items-center justify-between pt-3.5 border-t border-white/15">
-                      <span className="text-base font-bold tabular-nums text-white">
-                        Est. {place.price}
+                      <span className="text-sm font-semibold text-white/95 inline-flex items-center gap-1.5 tabular-nums">
+                        {typeof place.rating === "number" && (
+                          <>
+                            <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
+                            <span>{place.rating.toFixed(1)}</span>
+                          </>
+                        )}
+                        {idealStay && (
+                          <>
+                            {typeof place.rating === "number" && (
+                              <span className="text-white/40" aria-hidden="true">·</span>
+                            )}
+                            <span className="text-white/85 font-medium">{idealStay}</span>
+                          </>
+                        )}
                       </span>
                       <span className="text-xs font-bold text-lagoon-light uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
                         See Details <ArrowRight className="w-3.5 h-3.5" />
@@ -180,7 +196,8 @@ export function DestinationsSection() {
                     </div>
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

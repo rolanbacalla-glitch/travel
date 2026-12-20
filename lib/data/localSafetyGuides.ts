@@ -1,6 +1,8 @@
 export interface LocalEmergencyNumber {
   label: string;
   number: string;
+  dialNumber?: string;
+  smsNumber?: string;
   note?: string;
 }
 
@@ -29,11 +31,36 @@ export const LOCAL_SAFETY_GUIDES: LocalSafetyGuide[] = [
     regionExample: "Siargao, El Nido, Cebu",
     currency: "PHP (₱)",
     emergencyNumbers: [
-      { label: "National Emergency", number: "911", note: "Police, fire, ambulance" },
-      { label: "Coast Guard", number: "8527", note: "Boat & sea incidents" },
-      { label: "Tourist Police", number: "524-1660", note: "Manila DOT desk" },
+      {
+        label: "National Emergency",
+        number: "911",
+        dialNumber: "911",
+        note: "Police, fire, ambulance (free call)",
+      },
+      {
+        label: "Coast Guard (PCG)",
+        number: "(02) 8527-8481",
+        dialNumber: "0285278481",
+        smsNumber: "09177243682",
+        note: "Sea distress · SMS 0917-724-3682",
+      },
+      {
+        label: "DOT Tourist Help",
+        number: "151-8687",
+        dialNumber: "1518687",
+        smsNumber: "+639958355155",
+        note: "24/7 assistance (151-TOUR)",
+      },
+      {
+        label: "PNP Police Text",
+        number: "0917-847-5757",
+        dialNumber: "09178475757",
+        smsNumber: "09178475757",
+        note: "SMS fallback when calls drop",
+      },
     ],
-    embassyNote: "Save your home embassy's Manila emergency line offline before heading to islands with weak signal.",
+    embassyNote:
+      "Save your home embassy's Manila emergency line offline before heading to islands with weak signal. On remote boats, local crews monitor marine VHF Channel 16.",
     commonScams: [
       {
         title: "Overpriced tricycle or van rides",
@@ -65,11 +92,12 @@ export const LOCAL_SAFETY_GUIDES: LocalSafetyGuide[] = [
     regionExample: "Chiang Mai, Krabi, Bangkok",
     currency: "THB (฿)",
     emergencyNumbers: [
-      { label: "Tourist Police", number: "1155", note: "English-speaking 24/7" },
-      { label: "Police", number: "191", note: "National police" },
-      { label: "Ambulance", number: "1669", note: "Medical emergencies" },
+      { label: "Tourist Police", number: "1155", dialNumber: "1155", note: "English-speaking 24/7" },
+      { label: "Police", number: "191", dialNumber: "191", note: "National police" },
+      { label: "Ambulance", number: "1669", dialNumber: "1669", note: "Medical emergencies" },
     ],
-    embassyNote: "Tourist Police (1155) speak English and are usually the fastest first call for lost items or disputes.",
+    embassyNote:
+      "Tourist Police (1155) speak English and are usually the fastest first call for lost items or disputes.",
     commonScams: [
       {
         title: "\"The temple is closed today\"",
@@ -101,11 +129,13 @@ export const LOCAL_SAFETY_GUIDES: LocalSafetyGuide[] = [
     regionExample: "Hanoi, Hoi An, Da Nang",
     currency: "VND (₫)",
     emergencyNumbers: [
-      { label: "Police", number: "113", note: "Emergency police" },
-      { label: "Ambulance", number: "115", note: "Medical emergencies" },
-      { label: "Fire", number: "114", note: "Fire & rescue" },
+      { label: "Unified Rescue", number: "112", dialNumber: "112", note: "Search, rescue & disasters" },
+      { label: "Police", number: "113", dialNumber: "113", note: "Emergency police" },
+      { label: "Ambulance", number: "115", dialNumber: "115", note: "Medical emergencies" },
+      { label: "Fire", number: "114", dialNumber: "114", note: "Fire & rescue" },
     ],
-    embassyNote: "Keep your hostel or hotel card handy with the exact Vietnamese address — drivers often prefer reading it directly.",
+    embassyNote:
+      "English-speaking operators on 113/115 are rare — keep your hotel front desk or a local international clinic number saved as well.",
     commonScams: [
       {
         title: "Similar-looking banknotes",
@@ -137,11 +167,13 @@ export const LOCAL_SAFETY_GUIDES: LocalSafetyGuide[] = [
     regionExample: "Bali, Lombok, Yogyakarta",
     currency: "IDR (Rp)",
     emergencyNumbers: [
-      { label: "Emergency", number: "112", note: "Major cities & Bali" },
-      { label: "Police", number: "110", note: "National police" },
-      { label: "Ambulance", number: "118", note: "Medical emergencies" },
+      { label: "Unified Emergency", number: "112", dialNumber: "112", note: "Bali & major cities" },
+      { label: "Ambulance (PSC)", number: "119", dialNumber: "119", note: "National medical hotline" },
+      { label: "Police", number: "110", dialNumber: "110", note: "National police" },
+      { label: "Search & Rescue", number: "115", dialNumber: "115", note: "BASARNAS rescue" },
     ],
-    embassyNote: "Make sure your travel insurance explicitly covers scooter rides and that you carry an International Driving Permit.",
+    embassyNote:
+      "Make sure your travel insurance explicitly covers scooter rides and that you carry an International Driving Permit.",
     commonScams: [
       {
         title: "Street money changers with rigged counts",

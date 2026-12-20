@@ -46,25 +46,42 @@ export function LocalCheatSheet() {
       </div>
 
       {/* Emergency Numbers Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        {guide.emergencyNumbers.map((entry) => (
-          <a
-            key={`${guide.id}-${entry.label}`}
-            href={`tel:${entry.number.replace(/[^0-9+]/g, "")}`}
-            className="p-4 rounded-xl bg-[#F8F9FA] hover:bg-slate/5 border border-slate/10 flex items-center justify-between gap-3 transition-colors"
-          >
-            <div>
-              <p className="text-xs font-bold text-slate">{entry.label}</p>
-              {entry.note && (
-                <p className="text-[11px] font-medium text-slate/60">{entry.note}</p>
-              )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {guide.emergencyNumbers.map((entry) => {
+          const telHref = `tel:${entry.dialNumber || entry.number.replace(/[^0-9+]/g, "")}`;
+          return (
+            <div
+              key={`${guide.id}-${entry.label}`}
+              className="p-4 rounded-xl bg-[#F8F9FA] border border-slate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate">{entry.label}</p>
+                {entry.note && (
+                  <p className="text-[11px] font-medium text-slate/60">{entry.note}</p>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href={telHref}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 border border-slate/10 hover:border-red-200 text-red-700 font-extrabold text-sm tabular-nums transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 shrink-0" />
+                  <span>{entry.number}</span>
+                </a>
+                {entry.smsNumber && (
+                  <a
+                    href={`sms:${entry.smsNumber}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-ocean/10 border border-slate/10 hover:border-ocean/30 text-slate font-bold text-xs transition-colors"
+                    title={`Send SMS to ${entry.label}`}
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                    <span>SMS</span>
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 text-red-700 font-extrabold text-lg tabular-nums shrink-0">
-              <Phone className="w-3.5 h-3.5" />
-              <span>{entry.number}</span>
-            </div>
-          </a>
-        ))}
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

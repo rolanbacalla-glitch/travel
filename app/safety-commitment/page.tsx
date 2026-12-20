@@ -48,8 +48,8 @@ export default function SafetyCommitmentPage() {
     },
     {
       icon: Clock,
-      title: "24/7 Support Team",
-      desc: "Our support team is available day and night. If you need medical help, have a travel problem, or feel unsafe, we help you quickly in local languages.",
+      title: "Local Help & Planned Support",
+      desc: "Today you get verified local emergency numbers, pre-filled GPS SMS drafts for your contacts, and an offline stay card. Dedicated 24/7 human response support is planned for full launch.",
       color: "bg-sunset",
       image: "/images/safety/response.png"
     },
@@ -77,8 +77,8 @@ export default function SafetyCommitmentPage() {
     },
     {
       title: "Emergency SOS & Check-ins",
-      status: "Preview Only",
-      detail: "Tap SOS once to reach local emergency services, send your live location to your trusted contact, and alert our 24/7 support team.",
+      status: "Gateway Ready",
+      detail: "Direct verified emergency numbers, cloud-synced contacts, GPS SMS drafts, unlisted live status links, and a server-side SMS dispatch gateway ready for Twilio or Semaphore credentials.",
       icon: Bell
     },
     {

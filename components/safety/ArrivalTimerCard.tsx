@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Timer, CheckCircle2, AlertTriangle, Plus, MapPin, Lock } from "lucide-react";
+import { Timer, CheckCircle2, AlertTriangle, Plus, MapPin, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  EmergencyContact,
+  buildSmsHref,
+  buildEmergencySmsBody,
+} from "@/lib/safety/deviceSafety";
+import type { SOSLocationFix } from "@/lib/stores/useMessages";
 
 const STORAGE_KEY = "travelkin-arrival-timer-v1";
 
@@ -22,11 +28,21 @@ const DURATION_OPTIONS = [
 ];
 
 export function ArrivalTimerCard({
-  canUseLiveAlerts = true,
-  onLockedAction,
+  contacts = [],
+  lastLocation = null,
+  liveBeaconUrl = null,
+  onTimerStart,
+  onTimerExtend,
+  onTimerOverdue,
+  onTimerResolve,
 }: {
-  canUseLiveAlerts?: boolean;
-  onLockedAction?: () => void;
+  contacts?: EmergencyContact[];
+  lastLocation?: SOSLocationFix | null;
+  liveBeaconUrl?: string | null;
+  onTimerStart?: (destination: string, expectedAtIso: string) => void;
+  onTimerExtend?: (destination: string, expectedAtIso: string) => void;
+  onTimerOverdue?: (destination: string) => void;
+  onTimerResolve?: (destination: string, status: "resolved" | "cancelled") => void;
 }) {
   const [destination, setDestination] = useState("Back to hostel");
   const [contactName, setContactName] = useState("Emergency Contacts");
@@ -34,6 +50,7 @@ export function ArrivalTimerCard({
   const [activeTimer, setActiveTimer] = useState<ActiveTimer | null>(null);
   const [now, setNow] = useState<number>(() => Date.now());
   const [arrivedMessage, setArrivedMessage] = useState<string | null>(null);
+  const overdueReportedRef = React.useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -57,6 +74,14 @@ export function ArrivalTimerCard({
     return () => clearInterval(interval);
   }, [activeTimer]);
 
+  useEffect(() => {
+    if (!activeTimer) return;
+    if (now >= activeTimer.endsAt && overdueReportedRef.current !== activeTimer.endsAt) {
+      overdueReportedRef.current = activeTimer.endsAt;
+      onTimerOverdue?.(activeTimer.destination);
+    }
+  }, [activeTimer, now, onTimerOverdue]);
+
   const persistTimer = (next: ActiveTimer | null) => {
     setActiveTimer(next);
     try {
@@ -71,30 +96,36 @@ export function ArrivalTimerCard({
   };
 
   const handleStart = () => {
-    if (!canUseLiveAlerts) {
-      onLockedAction?.();
-      return;
-    }
     const cleanDest = destination.trim() || "Destination";
     const startedAt = Date.now();
+    const endsAt = startedAt + selectedMinutes * 60 * 1000;
+    const defaultLabel =
+      contacts.length > 0
+        ? contacts.map((c) => c.name).slice(0, 2).join(", ")
+        : "Emergency Contacts";
     const next: ActiveTimer = {
       destination: cleanDest,
-      contactName: contactName.trim() || "Emergency Contacts",
+      contactName: contactName.trim() || defaultLabel,
       startedAt,
-      endsAt: startedAt + selectedMinutes * 60 * 1000,
+      endsAt,
     };
+    overdueReportedRef.current = null;
     setNow(startedAt);
     setArrivedMessage(null);
     persistTimer(next);
+    onTimerStart?.(cleanDest, new Date(endsAt).toISOString());
   };
 
   const handleExtend = (minutes: number) => {
     if (!activeTimer) return;
     const base = Math.max(activeTimer.endsAt, Date.now());
+    const nextEndsAt = base + minutes * 60 * 1000;
     persistTimer({
       ...activeTimer,
-      endsAt: base + minutes * 60 * 1000,
+      endsAt: nextEndsAt,
     });
+    overdueReportedRef.current = null;
+    onTimerExtend?.(activeTimer.destination, new Date(nextEndsAt).toISOString());
   };
 
   const handleArrived = () => {
@@ -102,7 +133,15 @@ export function ArrivalTimerCard({
     const label = activeTimer.destination;
     persistTimer(null);
     setArrivedMessage(`Checked in safely at ${label}. Timer stopped.`);
+    onTimerResolve?.(label, "resolved");
     setTimeout(() => setArrivedMessage(null), 5000);
+  };
+
+  const handleCancel = () => {
+    if (!activeTimer) return;
+    const label = activeTimer.destination;
+    persistTimer(null);
+    onTimerResolve?.(label, "cancelled");
   };
 
   const remainingMs = activeTimer ? activeTimer.endsAt - now : 0;
@@ -116,10 +155,23 @@ export function ArrivalTimerCard({
       ? `${hours}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
       : `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
+  const contactPhones = contacts.map((c) => c.phone);
+  const overdueSmsHref = activeTimer
+    ? buildSmsHref(
+        contactPhones,
+        buildEmergencySmsBody({
+          mode: isOverdue ? "overdue" : "checkin",
+          location: lastLocation,
+          destination: activeTimer.destination,
+          liveUrl: liveBeaconUrl,
+        })
+      )
+    : "#";
+
   return (
     <section
       className={cn(
-        "p-6 md:p-7 rounded-2xl border shadow-sm space-y-5 transition-colors",
+        "p-5 sm:p-6 md:p-7 rounded-2xl border shadow-sm space-y-5 transition-colors",
         isOverdue
           ? "bg-red-50 border-red-300"
           : activeTimer
@@ -140,7 +192,10 @@ export function ArrivalTimerCard({
             <h3 className="text-lg font-bold text-slate">Arrival Timer</h3>
           </div>
           <p className="text-xs sm:text-sm text-slate/65 font-medium max-w-xl">
-            Heading out alone at night or taking a taxi? Set a countdown — if you do not mark yourself arrived in time, we flag your contacts.
+            Heading out alone or taking a late ride? Set a personal countdown here and keep a pre-filled check-in SMS ready with your saved GPS location.
+          </p>
+          <p className="text-[11px] font-medium text-slate/55">
+            Device-only timer: runs in this browser tab and cannot send alerts automatically if your phone turns off or closes the app.
           </p>
         </div>
 
@@ -194,7 +249,7 @@ export function ArrivalTimerCard({
                 htmlFor="arrival-contact"
                 className="text-xs font-bold text-slate/70"
               >
-                Who should be notified if late?
+                Who should you check in with?
               </label>
               <input
                 id="arrival-contact"
@@ -202,7 +257,7 @@ export function ArrivalTimerCard({
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
                 maxLength={60}
-                placeholder="e.g. Dad & Sarah"
+                placeholder="e.g. Mum & Sarah"
                 className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FA] border border-slate/10 text-sm text-slate focus:bg-white focus:outline-none focus:ring-2 focus:ring-sunset/25"
               />
             </div>
@@ -232,7 +287,6 @@ export function ArrivalTimerCard({
               onClick={handleStart}
               className="px-5 py-2.5 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-xs font-bold transition-colors inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
             >
-              {!canUseLiveAlerts && <Lock className="w-3.5 h-3.5" />}
               <span>Start Arrival Timer</span>
             </button>
           </div>
@@ -253,16 +307,28 @@ export function ArrivalTimerCard({
               </p>
               <p className="text-xs text-slate/70">
                 {isOverdue
-                  ? `Check in now. In live mode, ${activeTimer.contactName} receive an alert with your last known location.`
+                  ? `Tap below to send a pre-filled overdue SMS to ${activeTimer.contactName}. Press Send in your Messages app.`
                   : `Expected by ${new Date(activeTimer.endsAt).toLocaleTimeString("en-GB", {
                       hour: "2-digit",
                       minute: "2-digit",
-                    })} · Alert target: ${activeTimer.contactName}`}
+                    })} · Check-in contact: ${activeTimer.contactName}`}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={overdueSmsHref}
+              className={cn(
+                "px-4 py-2.5 rounded-xl text-white text-xs font-bold transition-colors inline-flex items-center gap-2",
+                isOverdue
+                  ? "bg-red-600 hover:bg-red-700"
+                  : "bg-slate hover:bg-slate-mid"
+              )}
+            >
+              <MessageSquare className="w-4 h-4 shrink-0" />
+              <span>{isOverdue ? "Send Overdue Check-In SMS" : "Send Check-In SMS"}</span>
+            </a>
             <button
               type="button"
               onClick={handleArrived}
@@ -281,7 +347,7 @@ export function ArrivalTimerCard({
             </button>
             <button
               type="button"
-              onClick={() => persistTimer(null)}
+              onClick={handleCancel}
               className="px-4 py-2.5 text-xs font-semibold text-slate/70 hover:text-slate underline underline-offset-4"
             >
               Cancel Timer

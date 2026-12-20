@@ -25,17 +25,17 @@ export function FeaturesSection() {
           <div className="absolute -bottom-4 right-3 sm:-bottom-6 sm:-right-6 glass p-4 sm:p-6 rounded-2xl shadow-[0_24px_48px_-16px_rgba(30,45,53,0.3)] z-20 max-w-[220px] sm:max-w-[250px] border-white/50 animate-float">
             <div className="flex items-center gap-3.5 mb-3">
               <div className="relative">
-                <div className="w-11 h-11 rounded-full bg-ocean flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-ocean/30 z-10 relative tabular-nums">
-                  24/7
+                <div className="w-11 h-11 rounded-full bg-ocean flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-ocean/30 z-10 relative">
+                  SOS
                 </div>
                 <div className="absolute inset-0 w-11 h-11 rounded-full bg-ocean animate-ping opacity-20" />
               </div>
               <div className="text-xs font-bold text-slate uppercase tracking-wider leading-tight">
-                Emergency<br />Support
+                Local Help<br />&amp; Offline Card
               </div>
             </div>
             <p className="text-xs text-slate/80 leading-relaxed font-medium">
-              Always connected. One-tap local emergency support across the Philippines &amp; SE Asia.
+              Direct emergency numbers, GPS SMS drafts, and offline stay notes — ready even on weak signal.
             </p>
           </div>
           {/* Abstract blobs */}

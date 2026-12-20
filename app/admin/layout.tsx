@@ -166,6 +166,12 @@ export default function AdminLayout({
               </Link>
             </li>
             <li>
+              <Link href="/admin/safety" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/safety" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
+                <ShieldAlert className={cn("w-5 h-5", pathname === "/admin/safety" && "text-lagoon-light")} />
+                <span className="text-sm tracking-wide">Safety Beacons</span>
+              </Link>
+            </li>
+            <li>
               <Link href="/admin/settings" className={cn("flex items-center gap-3 px-4 py-3 rounded-xl transition-colors", pathname === "/admin/settings" ? "bg-white/10 text-white font-bold" : "text-white/70 hover:bg-white/10 hover:text-white font-bold")}>
                 <Settings className={cn("w-5 h-5", pathname === "/admin/settings" && "text-lagoon-light")} />
                 <span className="text-sm tracking-wide">Settings</span>
