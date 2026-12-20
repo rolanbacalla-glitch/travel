@@ -92,39 +92,76 @@ export function formatRelativeAge(timestamp: number): string {
   return `${diffHr}h ago`;
 }
 
-export function captureDeviceLocation(timeoutMs = 10000): Promise<SOSLocationFix> {
-  return new Promise((resolve, reject) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      reject(new Error("GPS location is not supported by this browser."));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const fix: SOSLocationFix = {
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-          accuracy: Math.round(pos.coords.accuracy || 0),
-          timestamp: pos.timestamp || Date.now(),
-        };
-        saveLastLocation(fix);
-        resolve(fix);
-      },
-      (err) => {
-        if (err.code === err.PERMISSION_DENIED) {
-          reject(new Error("Location permission blocked. Allow location in browser settings to attach GPS coordinates."));
-        } else if (err.code === err.POSITION_UNAVAILABLE) {
-          reject(new Error("GPS signal unavailable right now. Move near open sky or send your stay address below."));
-        } else {
-          reject(new Error("Timed out waiting for a GPS fix. Using last saved location if available."));
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: timeoutMs,
-        maximumAge: 30000,
-      }
+function mapGeolocationError(err: GeolocationPositionError): Error {
+  const detail = (err.message || "").toLowerCase();
+  if (detail.includes("permissions policy") || detail.includes("disabled in this document")) {
+    return new Error(
+      "Location access is blocked by this embedded preview frame. Open the app directly in a new browser tab over HTTPS to use real GPS."
     );
+  }
+  if (err.code === err.PERMISSION_DENIED) {
+    return new Error(
+      "Location permission blocked. Allow location access in your browser/site settings (and device Settings) to capture real GPS coordinates."
+    );
+  }
+  if (err.code === err.POSITION_UNAVAILABLE) {
+    return new Error(
+      "GPS signal unavailable right now. Turn on Location Services, move near a window or open sky, or send your stay address below."
+    );
+  }
+  return new Error(
+    "Timed out waiting for a GPS fix. Try again with Location Services enabled or send your stay address below."
+  );
+}
+
+function readPosition(options: PositionOptions): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
   });
+}
+
+export async function captureDeviceLocation(timeoutMs = 10000): Promise<SOSLocationFix> {
+  if (typeof window === "undefined" || typeof navigator === "undefined" || !navigator.geolocation) {
+    throw new Error("GPS location is not supported by this browser.");
+  }
+  if (window.isSecureContext === false) {
+    throw new Error("Real GPS requires a secure HTTPS connection.");
+  }
+
+  let pos: GeolocationPosition;
+  try {
+    // Stage 1: try hardware / high-accuracy GPS first
+    pos = await readPosition({
+      enableHighAccuracy: true,
+      timeout: timeoutMs,
+      maximumAge: 15000,
+    });
+  } catch (err) {
+    const geoErr = err as GeolocationPositionError;
+    // Never retry if the user or browser explicitly denied permission
+    if (!geoErr || geoErr.code === geoErr.PERMISSION_DENIED) {
+      throw mapGeolocationError(geoErr);
+    }
+    // Stage 2: fall back to Wi-Fi / cell / network accuracy for laptops & indoors
+    try {
+      pos = await readPosition({
+        enableHighAccuracy: false,
+        timeout: Math.max(timeoutMs, 12000),
+        maximumAge: 60000,
+      });
+    } catch (fallbackErr) {
+      throw mapGeolocationError(fallbackErr as GeolocationPositionError);
+    }
+  }
+
+  const fix: SOSLocationFix = {
+    lat: Number(pos.coords.latitude.toFixed(6)),
+    lng: Number(pos.coords.longitude.toFixed(6)),
+    accuracy: Math.max(1, Math.round(pos.coords.accuracy || 0)),
+    timestamp: pos.timestamp || Date.now(),
+  };
+  saveLastLocation(fix);
+  return fix;
 }
 
 export function buildSmsHref(phones: string[], body: string): string {

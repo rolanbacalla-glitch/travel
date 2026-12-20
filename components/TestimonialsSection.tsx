@@ -14,7 +14,7 @@ export function TestimonialsSection() {
             Stories from <span className="text-ocean">the road</span>.
           </h2>
           <p className="text-slate/70 font-semibold uppercase tracking-wider text-xs">
-            Real trips from ID-verified solo travellers
+            Illustrative solo-travel stories &amp; trip scenarios
           </p>
         </div>
 

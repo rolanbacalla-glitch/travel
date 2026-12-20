@@ -308,6 +308,127 @@
         "alsoBlocked",
         "status"
       ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "PII-isolated public traveller card (zero email, phone, or private address)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "hubId": { "type": "string", "maxLength": 64 },
+        "locationLabel": { "type": "string", "maxLength": 80 },
+        "vibe": { "type": "string", "maxLength": 80 },
+        "isVerified": { "type": "boolean" },
+        "isLocalGuide": { "type": "boolean" }
+      },
+      "required": ["userId", "displayName", "isVerified", "isLocalGuide"]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Member identity verification request awaiting admin review (never stores raw ID photos)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phoneE164": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[0-9+()\\-\\s]+$" },
+        "docType": { "type": "string", "enum": ["passport", "uk_driving_licence", "national_id"] },
+        "issuingCountry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 400 },
+        "consentAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "needs_changes", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["userId", "displayName", "phoneE164", "docType", "issuingCountry", "consentAccepted", "status"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 member conversation restricted strictly to participants",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantAvatars": { "type": "object" },
+        "lastMessageText": { "type": "string", "maxLength": 240 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "participantIds", "participantNames"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a private 1:1 conversation",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      },
+      "required": ["senderId", "senderName", "text"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Shared Group Board post (hangout, shared trip, or local tip)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["ping", "drop", "intel"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "authorVibe": { "type": "string", "maxLength": 60 },
+        "content": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "hubId": { "type": "string", "maxLength": 64 },
+        "tags": { "type": "array" },
+        "splitCost": { "type": "string", "maxLength": 60 },
+        "seatsFilled": { "type": "number" },
+        "seatsTotal": { "type": "number" },
+        "likeCount": { "type": "number" }
+      },
+      "required": ["id", "type", "authorId", "authorName", "content", "location", "likeCount"]
+    },
+    "TripPlanItem": {
+      "title": "TripPlanItem",
+      "description": "Shared day plan stop created and voted on by signed-in travellers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "meetingPoint": { "type": "string", "maxLength": 140 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 600 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "hub": { "type": "string", "maxLength": 64 },
+        "time": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "category": { "type": "string", "enum": ["food", "activity", "nature", "photos"] },
+        "splitCost": { "type": "string", "maxLength": 60 },
+        "createdById": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "suggestedBy": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "votes": { "type": "number" },
+        "isDone": { "type": "boolean" }
+      },
+      "required": ["id", "title", "location", "hub", "time", "category", "createdById", "suggestedBy", "votes", "isDone"]
+    },
+    "SafetyPin": {
+      "title": "SafetyPin",
+      "description": "Publicly readable safety map zone or advisory pin managed by admins",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["safezone", "report"] },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "desc": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "hubId": { "type": "string", "maxLength": 64 },
+        "safetyScore": { "type": "number" },
+        "radius": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "type", "lat", "lng", "name", "desc", "radius"]
     }
   },
   "firestore": {
@@ -318,6 +439,34 @@
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/User" },
       "description": "User accounts with strict role/verification/local-guide immutability for non-admins"
+    },
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "PII-isolated public traveller cards readable by signed-in members"
+    },
+    "/verification_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Manual identity verification queue reviewed by admins inside /admin/verifications"
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Participant-only private 1:1 conversations"
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a private 1:1 conversation"
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Shared group board posts synced in real time"
+    },
+    "/trip_plans/{itemId}": {
+      "schema": { "$ref": "#/entities/TripPlanItem" },
+      "description": "Shared day plan stops synced in real time"
+    },
+    "/safety_pins/{pinId}": {
+      "schema": { "$ref": "#/entities/SafetyPin" },
+      "description": "Publicly readable admin-curated SafeZone and safety advisory pins"
     },
     "/users/{userId}/emergency_contacts/{contactId}": {
       "schema": { "$ref": "#/entities/EmergencyContact" },

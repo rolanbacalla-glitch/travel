@@ -30,7 +30,7 @@ interface SharedExpense {
   createdAt: string;
 }
 
-const DEFAULT_MEMBERS = ["You", "Suki", "Liam", "Nara"];
+const DEFAULT_MEMBERS = ["You"];
 
 export function TripBudgetTools() {
   // Converter state
@@ -48,6 +48,18 @@ export function TripBudgetTools() {
   const [currency, setCurrency] = useState<CurrencyCode>("GBP");
   const [paidBy, setPaidBy] = useState("You");
   const [selectedSplit, setSelectedSplit] = useState<string[]>(DEFAULT_MEMBERS);
+  const [liveRates, setLiveRates] = useState<Record<CurrencyCode, number>>({
+    GBP: APPROX_RATES_FROM_GBP.GBP.rate,
+    EUR: APPROX_RATES_FROM_GBP.EUR.rate,
+    USD: APPROX_RATES_FROM_GBP.USD.rate,
+    PHP: APPROX_RATES_FROM_GBP.PHP.rate,
+    THB: APPROX_RATES_FROM_GBP.THB.rate,
+    VND: APPROX_RATES_FROM_GBP.VND.rate,
+    IDR: APPROX_RATES_FROM_GBP.IDR.rate,
+    MYR: APPROX_RATES_FROM_GBP.MYR.rate,
+  });
+  const [rateSource, setRateSource] = useState<"loading" | "live" | "cached" | "fallback">("loading");
+  const [rateUpdatedAt, setRateUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -63,6 +75,23 @@ export function TripBudgetTools() {
     } catch {
       // Ignore storage errors
     }
+
+    let cancelled = false;
+    fetch("/api/fx")
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled || !data?.rates) return;
+        setLiveRates((prev) => ({ ...prev, ...data.rates }));
+        setRateSource(data.source === "live" ? "live" : data.source === "cached" ? "cached" : "fallback");
+        setRateUpdatedAt(typeof data.updatedAt === "string" ? data.updatedAt : null);
+      })
+      .catch(() => {
+        if (!cancelled) setRateSource("fallback");
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const persist = (nextExpenses: SharedExpense[], nextMembers: string[]) => {
@@ -78,8 +107,7 @@ export function TripBudgetTools() {
     }
   };
 
-  const defaultPairRate =
-    APPROX_RATES_FROM_GBP[toCurrency].rate / APPROX_RATES_FROM_GBP[fromCurrency].rate;
+  const defaultPairRate = liveRates[toCurrency] / liveRates[fromCurrency];
   const effectiveRate =
     customRate.trim() !== "" && Number(customRate) > 0
       ? Number(customRate)
@@ -139,7 +167,7 @@ export function TripBudgetTools() {
       map[m] = 0;
     });
     for (const exp of expenses) {
-      const rate = APPROX_RATES_FROM_GBP[exp.currency].rate || 1;
+      const rate = liveRates[exp.currency] || 1;
       const totalGbp = exp.amount / rate;
       const share = totalGbp / Math.max(1, exp.splitBetween.length);
       map[exp.paidBy] = (map[exp.paidBy] || 0) + totalGbp;
@@ -148,15 +176,15 @@ export function TripBudgetTools() {
       }
     }
     return map;
-  }, [expenses, members]);
+  }, [expenses, members, liveRates]);
 
   const totalSpentGbp = useMemo(
     () =>
       expenses.reduce((sum, exp) => {
-        const rate = APPROX_RATES_FROM_GBP[exp.currency].rate || 1;
+        const rate = liveRates[exp.currency] || 1;
         return sum + exp.amount / rate;
       }, 0),
-    [expenses]
+    [expenses, liveRates]
   );
 
   // Build simple "who owes whom" settlements
@@ -206,12 +234,18 @@ export function TripBudgetTools() {
         </p>
       </div>
 
-      {/* Offline Currency Converter */}
+      {/* Currency Converter */}
       <section className="bg-white border border-slate/10 rounded-2xl p-6 md:p-7 shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate/10 pb-3.5">
           <h3 className="text-base font-bold text-slate">Currency Converter</h3>
           <span className="text-xs font-medium text-slate/60">
-            Approximate offline reference rates · edit rate below if needed
+            {rateSource === "live"
+              ? `Live exchange rates${rateUpdatedAt ? ` · ${new Date(rateUpdatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}`
+              : rateSource === "cached"
+              ? "Recent cached exchange rates"
+              : rateSource === "loading"
+              ? "Checking live exchange rates..."
+              : "Offline reference rates · edit rate below if needed"}
           </span>
         </div>
 

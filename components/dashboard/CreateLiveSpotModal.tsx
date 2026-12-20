@@ -28,6 +28,7 @@ import {
   type LiveSpotBillStyle,
   type LiveSpotTiming,
 } from "@/lib/live/liveSpots";
+import { captureDeviceLocation } from "@/lib/safety/deviceSafety";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_ICONS: Record<LiveSpotCategory, React.ElementType> = {
@@ -83,27 +84,21 @@ export function CreateLiveSpotModal({
 
   const isNightlife = category === "bar" || category === "club";
 
-  const handleUseGps = () => {
+  const handleUseGps = async () => {
     setError(null);
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setError("Location services are unavailable on this device.");
-      return;
-    }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-        });
-        setLocating(false);
-      },
-      () => {
-        setError("Could not read your GPS pin. You can paste a Google Maps link instead.");
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    try {
+      const fix = await captureDeviceLocation(10000);
+      setCoords({ lat: fix.lat, lng: fix.lng });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `${err.message} You can paste a Google Maps link instead.`
+          : "Could not read your GPS pin. You can paste a Google Maps link instead."
+      );
+    } finally {
+      setLocating(false);
+    }
   };
 
   const resetForm = () => {

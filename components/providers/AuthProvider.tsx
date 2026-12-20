@@ -16,6 +16,7 @@ import { doc, setDoc } from "firebase/firestore";
 import { auth, db, googleProvider, appleProvider, isBootstrappedAdminEmail } from "@/lib/firebase";
 import { useProfileStore } from "@/lib/stores/useProfile";
 import { useMessagesStore } from "@/lib/stores/useMessages";
+import { upsertOwnPublicProfile } from "@/lib/profiles/publicProfiles";
 
 interface AuthContextType {
   user: User | null;
@@ -65,19 +66,6 @@ const AuthContext = createContext<AuthContextType>({
 
 function clearLocalAuthArtifacts() {
   useProfileStore.getState().resetProfile();
-  if (typeof window !== "undefined") {
-    const win = window as unknown as {
-      __setTravelKinMockUser?: (u: null) => void;
-    };
-    if (typeof win.__setTravelKinMockUser === "function") {
-      win.__setTravelKinMockUser(null);
-    }
-    try {
-      localStorage.removeItem("travelkin-mock-user");
-    } catch {
-      // Ignore storage access errors in private contexts
-    }
-  }
 }
 
 function syncProfileStore(firebaseUser: User) {
@@ -92,6 +80,21 @@ function syncProfileStore(firebaseUser: User) {
     ...(bootstrappedAdmin ? { isVerified: true, isLocalGuide: true } : {}),
   });
 
+  const displayName =
+    firebaseUser.displayName || providerName || firebaseUser.email?.split("@")[0] || "Traveller";
+  const avatarUrl = firebaseUser.photoURL || providerPhoto || "";
+
+  if (db) {
+    upsertOwnPublicProfile({
+      userId: firebaseUser.uid,
+      displayName,
+      avatarUrl,
+      isAdmin: bootstrappedAdmin,
+    }).catch(() => {
+      // Non-fatal if rules aren't deployed yet
+    });
+  }
+
   if (bootstrappedAdmin) {
     useMessagesStore.getState().setVerified(true);
 
@@ -101,7 +104,7 @@ function syncProfileStore(firebaseUser: User) {
         {
           displayName: firebaseUser.displayName || providerName || "Rolan Bacalla",
           email: firebaseUser.email || "",
-          photoURL: firebaseUser.photoURL || providerPhoto || "",
+          photoURL: avatarUrl,
           role: "admin",
           status: "active",
           isVerified: true,

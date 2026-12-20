@@ -380,9 +380,18 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
   }, [user]);
 
   const handleContactsChange = async (next: EmergencyContact[]) => {
-    const prevIds = new Set(contacts.map((c) => c.id));
+    const prevById = new Map(contacts.map((c) => [c.id, c]));
     const nextIds = new Set(next.map((c) => c.id));
-    const added = next.filter((c) => !prevIds.has(c.id));
+    const addedOrUpdated = next.filter((c) => {
+      const prev = prevById.get(c.id);
+      if (!prev) return true;
+      return (
+        prev.name !== c.name ||
+        prev.phone !== c.phone ||
+        prev.relationship !== c.relationship ||
+        Boolean(prev.isPrimary) !== Boolean(c.isPrimary)
+      );
+    });
     const removed = contacts.filter((c) => !nextIds.has(c.id));
 
     setContacts(next);
@@ -392,7 +401,7 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
       setContactsSyncLabel("syncing");
       try {
         await Promise.all([
-          ...added.map((c) => saveCloudContact(user.uid, c)),
+          ...addedOrUpdated.map((c) => saveCloudContact(user.uid, c)),
           ...removed.map((c) => deleteCloudContact(user.uid, c.id)),
         ]);
         setContactsSyncLabel("cloud");
@@ -1770,7 +1779,18 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
               <span className="text-xs font-semibold text-slate/70">General Luna, Siargao</span>
             </div>
             <div className="rounded-2xl overflow-hidden border border-slate/10 shadow-sm relative z-0">
-              <InteractiveMap />
+              <InteractiveMap
+                userLocation={lastLocation}
+                onLocationCaptured={(fix) => {
+                  setLastLocation(fix);
+                  setLocationError(null);
+                  store.updateSOSLocation(fix);
+                  if (activeBeacon && user) {
+                    lastGpsPushRef.current = Date.now();
+                    void updateSosBeacon(activeBeacon.token, { location: fix }).catch(() => {});
+                  }
+                }}
+              />
             </div>
           </div>
 

@@ -8,13 +8,15 @@
  * - Includes working Locate Me and Layer Filter controls.
  */
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Shield, Users, AlertTriangle, Navigation, Filter, CheckCircle2 } from "lucide-react";
+import { Shield, Users, AlertTriangle, Navigation, Filter, CheckCircle2, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { captureDeviceLocation } from "@/lib/safety/deviceSafety";
+import { subscribeSafetyPins, type SafetyPinRecord } from "@/lib/safety/safetyPins";
+import type { SOSLocationFix } from "@/lib/stores/useMessages";
 
 /* ─── Types ─────────────────────────────────────────────────────────────── */
 
@@ -50,83 +52,11 @@ interface SafetyReportPin {
   radius: number;
 }
 
-type Pin = SafeZonePin | KinPin | SafetyReportPin;
-type LayerFilter = "all" | "heatmap" | "kins";
+type Pin = SafetyPinRecord;
+type LayerFilter = "all" | "safezone" | "report";
 
-/* ─── Data ──────────────────────────────────────────────────────────────── */
-
-const USER_LOCATION: [number, number] = [9.7945, 126.1585];
-
-const PIN_DATA: Pin[] = [
-  {
-    id: "1",
-    type: "safezone",
-    lat: 9.7892,
-    lng: 126.1558,
-    name: "General Luna Tourism Hub",
-    desc: "Monitored 24/7, well-lit coastal corridor & popular solo kin entry point.",
-    safetyScore: 9.8,
-    radius: 650,
-  },
-  {
-    id: "2",
-    type: "kin",
-    lat: 9.7985,
-    lng: 126.1612,
-    name: "Suki R.",
-    vibe: "Foodie · Sunset Boardwalk Walk",
-    status: "online",
-  },
-  {
-    id: "3",
-    type: "kin",
-    lat: 9.8095,
-    lng: 126.1635,
-    name: "Liam B.",
-    vibe: "Action · Cloud 9 Dawn Surf",
-    status: "away",
-  },
-  {
-    id: "4",
-    type: "safezone",
-    lat: 9.8142,
-    lng: 126.1652,
-    name: "Cloud 9 Surf & Coast Guard Station",
-    desc: "Verified 24h lifeguards, Starlink co-working cafés & safe tricycle rank.",
-    safetyScore: 9.6,
-    radius: 550,
-  },
-  {
-    id: "5",
-    type: "safezone",
-    lat: 9.7765,
-    lng: 126.1395,
-    name: "Malinao Sanctuary Hub",
-    desc: "Tourist Police booth on-site with verified late-night transport pickup.",
-    safetyScore: 9.5,
-    radius: 450,
-  },
-  {
-    id: "6",
-    type: "report",
-    lat: 9.8025,
-    lng: 126.1485,
-    name: "Catangnan Backroad Stretch",
-    desc: "Low street lighting reported after 11 PM. Use main Tourism Road.",
-    reportedAgo: "18m ago",
-    radius: 380,
-  },
-  {
-    id: "7",
-    type: "report",
-    lat: 9.8185,
-    lng: 126.1575,
-    name: "Tuason Point Reef Crossing",
-    desc: "Strong rip current during low tide & roadworks nearby. Use boardwalk entry.",
-    reportedAgo: "42m ago",
-    radius: 400,
-  },
-];
+// Default initial viewport only (Siargao safety map) — never used as the user's GPS position
+const DEFAULT_MAP_CENTER: [number, number] = [9.7945, 126.1585];
 
 /* ─── InfoCard ───────────────────────────────────────────────────────────── */
 
@@ -137,19 +67,8 @@ function InfoCard({ pin, onClose }: { pin: Pin; onClose: () => void }) {
     setActionAck(false);
   }, [pin.id]);
 
-  const badgeBg =
-    pin.type === "safezone"
-      ? "bg-ocean"
-      : pin.type === "report"
-        ? "bg-red-500"
-        : "bg-sunset";
-
-  const subtitle =
-    pin.type === "safezone"
-      ? "Official SafeZone"
-      : pin.type === "report"
-        ? `Safety Report · ${pin.reportedAgo}`
-        : "Solo Kin Nearby";
+  const badgeBg = pin.type === "safezone" ? "bg-ocean" : "bg-red-500";
+  const subtitle = pin.type === "safezone" ? "Verified SafeZone" : "Safety Advisory";
 
   return (
     <motion.div
@@ -166,20 +85,15 @@ function InfoCard({ pin, onClose }: { pin: Pin; onClose: () => void }) {
         className="absolute top-3 right-3 text-slate/65 hover:text-slate transition-colors"
         aria-label="Close"
       >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <X className="w-4 h-4" />
       </button>
 
       <div className="flex items-center gap-3 pr-4">
         <div className={cn("p-2.5 rounded-xl text-white shadow-sm shrink-0", badgeBg)}>
           {pin.type === "safezone" ? (
             <Shield className="w-4 h-4" />
-          ) : pin.type === "report" ? (
-            <AlertTriangle className="w-4 h-4" />
           ) : (
-            <Users className="w-4 h-4" />
+            <AlertTriangle className="w-4 h-4" />
           )}
         </div>
         <div>
@@ -190,21 +104,12 @@ function InfoCard({ pin, onClose }: { pin: Pin; onClose: () => void }) {
         </div>
       </div>
 
-      <p className="text-xs text-slate/60 leading-relaxed italic">
-        {pin.type === "kin" ? `Vibe: ${pin.vibe}` : pin.desc}
-      </p>
+      <p className="text-xs text-slate/70 leading-relaxed">{pin.desc}</p>
 
-      {pin.type === "safezone" && (
+      {pin.type === "safezone" && typeof pin.safetyScore === "number" && (
         <div className="flex items-center justify-between pt-2 border-t border-slate/5">
           <span className="text-xs uppercase font-bold text-slate/65">Safety Score</span>
           <span className="text-xs font-bold text-green-600">{pin.safetyScore}/10</span>
-        </div>
-      )}
-
-      {pin.type === "report" && (
-        <div className="flex items-center justify-between pt-2 border-t border-slate/5">
-          <span className="text-xs uppercase font-bold text-slate/65">Community Verification</span>
-          <span className="text-xs font-bold text-red-500 uppercase">3 Kins Confirmed</span>
         </div>
       )}
 
@@ -216,26 +121,18 @@ function InfoCard({ pin, onClose }: { pin: Pin; onClose: () => void }) {
             ? "bg-green-500 text-white"
             : pin.type === "safezone"
               ? "bg-ocean/10 text-ocean hover:bg-ocean hover:text-white"
-              : pin.type === "report"
-                ? "bg-red-50 text-red-600 hover:bg-red-500 hover:text-white"
-                : "bg-sunset text-white hover:bg-sunset/90"
+              : "bg-red-50 text-red-600 hover:bg-red-500 hover:text-white"
         )}
       >
         {actionAck ? (
           <>
             <CheckCircle2 className="w-3.5 h-3.5" />
-            {pin.type === "safezone"
-              ? "Safe Route Pinned"
-              : pin.type === "report"
-                ? "Report Acknowledged"
-                : "Wave Sent to Kin"}
+            {pin.type === "safezone" ? "SafeZone Noted" : "Advisory Acknowledged"}
           </>
         ) : pin.type === "safezone" ? (
-          "Pin Safe Route"
-        ) : pin.type === "report" ? (
-          "Acknowledge Advisory"
+          "Note SafeZone"
         ) : (
-          "Wave to Kin"
+          "Acknowledge Advisory"
         )}
       </button>
     </motion.div>
@@ -244,18 +141,79 @@ function InfoCard({ pin, onClose }: { pin: Pin; onClose: () => void }) {
 
 /* ─── Main ───────────────────────────────────────────────────────────────── */
 
-export default function InteractiveMap() {
+interface InteractiveMapProps {
+  userLocation?: SOSLocationFix | null;
+  onLocationCaptured?: (fix: SOSLocationFix) => void;
+}
+
+export default function InteractiveMap({
+  userLocation = null,
+  onLocationCaptured,
+}: InteractiveMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.CircleMarker | null>(null);
+  const userAccuracyRef = useRef<L.Circle | null>(null);
 
   const [ready, setReady] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [layerFilter, setLayerFilter] = useState<LayerFilter>("all");
   const [locating, setLocating] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [liveFix, setLiveFix] = useState<SOSLocationFix | null>(userLocation);
 
-  const selectedPin = PIN_DATA.find((p) => p.id === selectedId) ?? null;
+  useEffect(() => {
+    const unsub = subscribeSafetyPins(setPins, () => setPins([]));
+    return () => unsub();
+  }, []);
+
+  const selectedPin = pins.find((p) => p.id === selectedId) ?? null;
+
+  const drawUserFix = useCallback((fix: SOSLocationFix, fly: boolean) => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const coords: [number, number] = [fix.lat, fix.lng];
+    if (userMarkerRef.current) {
+      userMarkerRef.current.remove();
+    }
+    if (userAccuracyRef.current) {
+      userAccuracyRef.current.remove();
+    }
+
+    if (fix.accuracy > 0 && fix.accuracy <= 50000) {
+      userAccuracyRef.current = L.circle(coords, {
+        radius: fix.accuracy,
+        color: "#0EA5E9",
+        weight: 1.5,
+        opacity: 0.45,
+        fillColor: "#0EA5E9",
+        fillOpacity: 0.12,
+        interactive: false,
+      }).addTo(map);
+    }
+
+    userMarkerRef.current = L.circleMarker(coords, {
+      radius: 8,
+      color: "#ffffff",
+      weight: 3,
+      fillColor: "#0EA5E9",
+      fillOpacity: 1,
+    })
+      .addTo(map)
+      .bindTooltip(
+        `Your GPS · ${fix.lat}, ${fix.lng} (±${fix.accuracy}m)`,
+        { direction: "top", offset: [0, -8] }
+      );
+
+    if (fly) {
+      const targetZoom = fix.accuracy <= 250 ? 15 : fix.accuracy <= 2000 ? 13 : 11;
+      map.flyTo(coords, targetZoom, { duration: 0.85 });
+      userMarkerRef.current.openTooltip();
+    }
+  }, []);
 
   // 1. Initialise Leaflet Map synchronously
   useEffect(() => {
@@ -271,7 +229,7 @@ export default function InteractiveMap() {
     });
 
     const map = L.map(containerRef.current, {
-      center: USER_LOCATION,
+      center: DEFAULT_MAP_CENTER,
       zoom: 13.5,
       zoomControl: false,
     });
@@ -312,10 +270,20 @@ export default function InteractiveMap() {
       }
       layerGroupRef.current = null;
       userMarkerRef.current = null;
+      userAccuracyRef.current = null;
     };
   }, []);
 
-  // 2. Render Heatmap Zones & Pins whenever filter changes
+  // Keep map GPS pin synced when SafetyDashboard captures or updates location
+  useEffect(() => {
+    if (!userLocation) return;
+    setLiveFix(userLocation);
+    if (ready) {
+      drawUserFix(userLocation, false);
+    }
+  }, [userLocation, ready, drawUserFix]);
+
+  // 2. Render live safety pins from Firestore whenever pins or filter changes
   useEffect(() => {
     const map = mapRef.current;
     const layerGroup = layerGroupRef.current;
@@ -323,80 +291,55 @@ export default function InteractiveMap() {
 
     layerGroup.clearLayers();
 
-    const showHeatmap = layerFilter === "all" || layerFilter === "heatmap";
-    const showKins = layerFilter === "all" || layerFilter === "kins";
+    const visiblePins = pins.filter((pin) =>
+      layerFilter === "all" ? true : pin.type === layerFilter
+    );
 
-    // Draw multi-ring radial heatmap overlays first (underneath pins)
-    if (showHeatmap) {
-      PIN_DATA.forEach((pin) => {
-        if (pin.type !== "safezone" && pin.type !== "report") return;
+    visiblePins.forEach((pin) => {
+      const isSafe = pin.type === "safezone";
+      const baseColor = isSafe ? "#22C55E" : "#EF4444";
 
-        const isSafe = pin.type === "safezone";
-        const baseColor = isSafe ? "#22C55E" : "#EF4444";
+      L.circle([pin.lat, pin.lng], {
+        radius: pin.radius,
+        color: baseColor,
+        weight: 1,
+        opacity: 0.25,
+        fillColor: baseColor,
+        fillOpacity: 0.1,
+        interactive: false,
+      }).addTo(layerGroup);
 
-        // Outer soft thermal halo
-        L.circle([pin.lat, pin.lng], {
-          radius: pin.radius,
-          color: baseColor,
-          weight: 1,
-          opacity: 0.25,
-          fillColor: baseColor,
-          fillOpacity: 0.1,
-          interactive: false,
-        }).addTo(layerGroup);
+      L.circle([pin.lat, pin.lng], {
+        radius: pin.radius * 0.62,
+        color: baseColor,
+        weight: 0,
+        fillColor: baseColor,
+        fillOpacity: 0.16,
+        interactive: false,
+      }).addTo(layerGroup);
 
-        // Middle warm thermal ring
-        L.circle([pin.lat, pin.lng], {
-          radius: pin.radius * 0.62,
-          color: baseColor,
-          weight: 0,
-          fillColor: baseColor,
-          fillOpacity: 0.16,
-          interactive: false,
-        }).addTo(layerGroup);
+      L.circle([pin.lat, pin.lng], {
+        radius: pin.radius * 0.3,
+        color: baseColor,
+        weight: 1.5,
+        opacity: 0.45,
+        fillColor: baseColor,
+        fillOpacity: 0.24,
+      })
+        .addTo(layerGroup)
+        .on("click", (e: any) => {
+          e?.originalEvent?.stopPropagation?.();
+          setSelectedId((prev) => (prev === pin.id ? null : pin.id));
+        });
 
-        // Inner high-intensity core (clickable)
-        L.circle([pin.lat, pin.lng], {
-          radius: pin.radius * 0.3,
-          color: baseColor,
-          weight: 1.5,
-          opacity: 0.45,
-          fillColor: baseColor,
-          fillOpacity: 0.24,
-        })
-          .addTo(layerGroup)
-          .on("click", (e: any) => {
-            e?.originalEvent?.stopPropagation?.();
-            setSelectedId((prev) => (prev === pin.id ? null : pin.id));
-          });
-      });
-    }
+      const bg = isSafe ? "#2563EB" : "#EF4444";
+      const pulseGlow = isSafe
+        ? "box-shadow:0 0 0 6px rgba(34,197,94,0.22), 0 4px 14px rgba(0,0,0,0.22);"
+        : "box-shadow:0 0 0 6px rgba(239,68,68,0.25), 0 4px 14px rgba(0,0,0,0.22);";
 
-    // Draw interactive markers
-    PIN_DATA.forEach((pin) => {
-      if (pin.type === "kin" && !showKins) return;
-      if ((pin.type === "safezone" || pin.type === "report") && !showHeatmap) return;
-
-      const bg =
-        pin.type === "safezone"
-          ? "#2563EB"
-          : pin.type === "report"
-            ? "#EF4444"
-            : "#E04F2D";
-
-      const pulseGlow =
-        pin.type === "report"
-          ? "box-shadow:0 0 0 6px rgba(239,68,68,0.25), 0 4px 14px rgba(0,0,0,0.22);"
-          : pin.type === "safezone"
-            ? "box-shadow:0 0 0 6px rgba(34,197,94,0.22), 0 4px 14px rgba(0,0,0,0.22);"
-            : "box-shadow:0 4px 14px rgba(0,0,0,0.22);";
-
-      const svg =
-        pin.type === "safezone"
-          ? `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/></svg>`
-          : pin.type === "report"
-            ? `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z'/><path d='M12 9v4'/><path d='M12 17h.01'/></svg>`
-            : `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M23 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/></svg>`;
+      const svg = isSafe
+        ? `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/></svg>`
+        : `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z'/><path d='M12 9v4'/><path d='M12 17h.01'/></svg>`;
 
       const icon = L.divIcon({
         html: `<div style="background:${bg};border:2.5px solid white;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;${pulseGlow}cursor:pointer;transition:transform 0.15s ease;">${svg}</div>`,
@@ -412,48 +355,41 @@ export default function InteractiveMap() {
           setSelectedId((prev) => (prev === pin.id ? null : pin.id));
         });
     });
-  }, [layerFilter]);
+  }, [layerFilter, pins]);
 
-  const handleLocateMe = () => {
-    const map = mapRef.current;
-    if (!map) return;
-
+  const handleLocateMe = async () => {
+    if (!mapRef.current || locating) return;
     setLocating(true);
-    const recenter = (coords: [number, number]) => {
-      map.flyTo(coords, 14.5, { duration: 0.9 });
-      if (userMarkerRef.current) {
-        userMarkerRef.current.remove();
-      }
-      userMarkerRef.current = L.circleMarker(coords, {
-        radius: 8,
-        color: "#ffffff",
-        weight: 3,
-        fillColor: "#0EA5E9",
-        fillOpacity: 1,
-      })
-        .addTo(map)
-        .bindTooltip("Your Live GPS Position", { direction: "top", offset: [0, -8] })
-        .openTooltip();
-
-      setTimeout(() => setLocating(false), 900);
-    };
-
-    recenter(USER_LOCATION);
+    setGpsError(null);
+    try {
+      const fix = await captureDeviceLocation(10000);
+      setLiveFix(fix);
+      onLocationCaptured?.(fix);
+      drawUserFix(fix, true);
+    } catch (err) {
+      setGpsError(
+        err instanceof Error
+          ? err.message
+          : "Could not read your device GPS position."
+      );
+    } finally {
+      setLocating(false);
+    }
   };
 
   const handleCycleFilter = () => {
     setSelectedId(null);
     setLayerFilter((prev) =>
-      prev === "all" ? "heatmap" : prev === "heatmap" ? "kins" : "all"
+      prev === "all" ? "safezone" : prev === "safezone" ? "report" : "all"
     );
   };
 
   const filterLabel =
     layerFilter === "all"
-      ? "All Layers Active"
-      : layerFilter === "heatmap"
-        ? "Heatmap & Zones Only"
-        : "Solo Kins Only";
+      ? "All Safety Layers"
+      : layerFilter === "safezone"
+        ? "SafeZones Only"
+        : "Advisories Only";
 
   return (
     <div className="w-full h-[600px] rounded-2xl overflow-hidden shadow-2xl relative border border-slate/5 bg-slate/5">
@@ -469,29 +405,33 @@ export default function InteractiveMap() {
         </div>
       )}
 
-      {/* Top-Left: Active Solo Kins counter */}
-      <div className="absolute top-6 left-6 z-[500]">
-        <div className="p-4 bg-white/90 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl flex items-center gap-4">
-          <div className="flex -space-x-3">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="w-8 h-8 rounded-full border-2 border-white bg-slate shadow-sm overflow-hidden relative"
-              >
-                <Image
-                  src={`https://i.pravatar.cc/100?img=${i + 10}`}
-                  alt="Active Kin"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </div>
-          <div className="text-xs">
-            <p className="font-bold text-slate leading-none">12 Solo Kins</p>
-            <p className="text-slate/65 mt-0.5">Active in this area</p>
-          </div>
+      {/* Top-Left: Honest Map Status */}
+      <div className="absolute top-6 left-6 z-[500] max-w-[260px]">
+        <div className="px-4 py-3 bg-white/95 backdrop-blur-xl border border-slate/10 rounded-2xl shadow-lg text-xs space-y-0.5">
+          <p className="font-bold text-slate leading-tight">
+            {liveFix ? "Your Device GPS Ready" : "Live Safety Map"}
+          </p>
+          <p className="text-slate/65 font-medium tabular-nums leading-snug">
+            {liveFix
+              ? `${liveFix.lat}, ${liveFix.lng} (±${liveFix.accuracy}m)`
+              : pins.length === 0
+              ? "No published pins yet · Tap Locate Me for GPS"
+              : "Tap Locate Me to pin your real position"}
+          </p>
         </div>
+        {gpsError && (
+          <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-xl shadow-md text-[11px] font-semibold text-amber-950 flex items-start gap-2">
+            <span className="leading-snug flex-1">{gpsError}</span>
+            <button
+              type="button"
+              onClick={() => setGpsError(null)}
+              aria-label="Dismiss GPS error"
+              className="text-amber-800 hover:text-amber-950 shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Top-Right: Zone Legend */}
@@ -501,33 +441,27 @@ export default function InteractiveMap() {
             <h4 className="text-xs font-bold uppercase tracking-widest text-slate/65">
               Zone Legend
             </h4>
-            <span className="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-green-500/10 text-green-600">
-              Live
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate/5 text-slate/65">
+              {pins.length > 0 ? "Live" : "Empty"}
             </span>
           </div>
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] shrink-0" />
-              <span className="text-xs font-bold text-slate/70 leading-tight">
-                Verified Safe Spaces
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)] shrink-0" />
-              <span className="text-xs font-bold text-slate/70 leading-tight">
-                Recent Safety Reports
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full bg-ocean shrink-0" />
               <span className="text-xs font-bold text-slate/70 leading-tight">
-                SafeZone Hub
+                Verified SafeZone
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-sunset shrink-0" />
+              <div className="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0" />
               <span className="text-xs font-bold text-slate/70 leading-tight">
-                Solo Kin Nearby
+                Safety Advisory
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
+              <span className="text-xs font-bold text-slate/70 leading-tight">
+                Your Device GPS
               </span>
             </div>
           </div>

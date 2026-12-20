@@ -19,12 +19,7 @@ export function MobileMenu({ isOpen, onClose, navLinks }: MobileMenuProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    const hasMockUser = typeof window !== "undefined" && !!localStorage.getItem("travelkin-mock-user");
-    if (user || hasMockUser) {
-      setIsLoggedIn(true);
-    } else {
-      setIsLoggedIn(false);
-    }
+    setIsLoggedIn(Boolean(user));
   }, [user]);
 
   if (!isOpen) return null;

@@ -2,11 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import { collection, query, orderBy, limit, onSnapshot, doc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { AlertTriangle, CheckCircle2, ExternalLink, MapPin, Radio, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, MapPin, Plus, Radio, Shield, ShieldCheck, Trash2 } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { OperationType, handleFirestoreError } from "@/lib/firestoreErrors";
 import type { SosBeaconRecord } from "@/lib/safety/cloudSafety";
 import { fetchDispatchStatus, type DispatchGatewayStatus } from "@/lib/safety/dispatchClient";
+import {
+  subscribeSafetyPins,
+  createSafetyPin,
+  deleteSafetyPin,
+  type SafetyPinRecord,
+} from "@/lib/safety/safetyPins";
 import { cn } from "@/lib/utils";
 
 export default function AdminSafetyBeaconsPage() {
@@ -14,12 +20,22 @@ export default function AdminSafetyBeaconsPage() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [gateway, setGateway] = useState<DispatchGatewayStatus | null>(null);
+  const [pins, setPins] = useState<SafetyPinRecord[]>([]);
+  const [pinType, setPinType] = useState<"safezone" | "report">("safezone");
+  const [pinName, setPinName] = useState("");
+  const [pinDesc, setPinDesc] = useState("");
+  const [pinLat, setPinLat] = useState("9.7892");
+  const [pinLng, setPinLng] = useState("126.1558");
+  const [pinRadius, setPinRadius] = useState("450");
+  const [pinScore, setPinScore] = useState("9.0");
+  const [pinSaving, setPinSaving] = useState(false);
 
   useEffect(() => {
     void fetchDispatchStatus().then(setGateway);
+    const unsubPins = subscribeSafetyPins(setPins, () => {});
     if (!db) {
       setLoading(false);
-      return;
+      return () => unsubPins();
     }
 
     const q = query(
@@ -49,8 +65,39 @@ export default function AdminSafetyBeaconsPage() {
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+      unsubPins();
+    };
   }, []);
+
+  const handleAddPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const lat = Number(pinLat);
+    const lng = Number(pinLng);
+    const radius = Number(pinRadius);
+    if (!pinName.trim() || !pinDesc.trim() || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    setPinSaving(true);
+    try {
+      await createSafetyPin({
+        type: pinType,
+        name: pinName,
+        desc: pinDesc,
+        lat,
+        lng,
+        radius: Number.isFinite(radius) ? radius : 450,
+        safetyScore: pinType === "safezone" ? Number(pinScore) || 9 : undefined,
+        hubId: "siargao",
+        updatedBy: "Admin",
+      });
+      setPinName("");
+      setPinDesc("");
+    } catch {
+      setErrorMsg("Could not publish safety map pin. Check coordinates and rules.");
+    } finally {
+      setPinSaving(false);
+    }
+  };
 
   const handleMarkResolved = async (token: string) => {
     if (!db) return;
@@ -215,6 +262,151 @@ export default function AdminSafetyBeaconsPage() {
           })}
         </div>
       )}
+
+      {/* Safety Map Pins Manager */}
+      <section className="pt-6 border-t border-slate/10 space-y-4">
+        <div>
+          <h2 className="text-lg font-extrabold text-slate">Safety Map Pins</h2>
+          <p className="text-xs text-slate/65">
+            Publish verified SafeZones and safety advisories shown live on the Safety map.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleAddPin}
+          className="p-5 bg-white rounded-2xl border border-slate/10 shadow-sm space-y-4"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select
+              aria-label="Pin type"
+              value={pinType}
+              onChange={(e) => setPinType(e.target.value as "safezone" | "report")}
+              className="px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-bold text-slate"
+            >
+              <option value="safezone">SafeZone Hub</option>
+              <option value="report">Safety Advisory</option>
+            </select>
+            <input
+              type="text"
+              required
+              placeholder="Location name..."
+              value={pinName}
+              onChange={(e) => setPinName(e.target.value)}
+              className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-medium text-slate"
+            />
+            <input
+              type="number"
+              min="50"
+              max="5000"
+              placeholder="Radius (m)"
+              value={pinRadius}
+              onChange={(e) => setPinRadius(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-medium text-slate tabular-nums"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="number"
+              step="any"
+              required
+              placeholder="Latitude (e.g. 9.7892)"
+              value={pinLat}
+              onChange={(e) => setPinLat(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-medium text-slate tabular-nums"
+            />
+            <input
+              type="number"
+              step="any"
+              required
+              placeholder="Longitude (e.g. 126.1558)"
+              value={pinLng}
+              onChange={(e) => setPinLng(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-medium text-slate tabular-nums"
+            />
+            {pinType === "safezone" ? (
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="10"
+                placeholder="Safety score (0-10)"
+                value={pinScore}
+                onChange={(e) => setPinScore(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-medium text-slate tabular-nums"
+              />
+            ) : (
+              <div className="text-[11px] text-slate/55 flex items-center px-2">
+                Advisories render in amber/red on the public map.
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              required
+              placeholder="Brief helpful guidance (e.g. 24/7 lit tourism desk & tricycle rank)..."
+              value={pinDesc}
+              onChange={(e) => setPinDesc(e.target.value)}
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F9F8F6] border border-slate/15 text-xs font-medium text-slate"
+            />
+            <button
+              type="submit"
+              disabled={pinSaving}
+              className="px-4 py-2 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Publish Pin
+            </button>
+          </div>
+        </form>
+
+        {pins.length === 0 ? (
+          <div className="p-6 bg-white rounded-2xl border border-slate/10 text-xs text-slate/60 text-center">
+            No published safety map pins yet. Add one above to display it on the live map.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {pins.map((p) => (
+              <div
+                key={p.id}
+                className="p-4 bg-white rounded-2xl border border-slate/10 flex items-start justify-between gap-3"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        "p-1.5 rounded-lg text-white shrink-0",
+                        p.type === "safezone" ? "bg-ocean" : "bg-red-500"
+                      )}
+                    >
+                      {p.type === "safezone" ? (
+                        <Shield className="w-3.5 h-3.5" />
+                      ) : (
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                      )}
+                    </span>
+                    <p className="text-xs font-bold text-slate truncate">{p.name}</p>
+                  </div>
+                  <p className="text-[11px] text-slate/65">{p.desc}</p>
+                  <p className="text-[11px] text-slate/50 tabular-nums">
+                    {p.lat}, {p.lng} · {p.radius}m
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void deleteSafetyPin(p.id)}
+                  aria-label={`Delete ${p.name}`}
+                  className="p-1.5 rounded-lg text-slate/45 hover:text-red-600 hover:bg-red-50 shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

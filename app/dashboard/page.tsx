@@ -43,8 +43,9 @@ import { LiveSpotsView } from "@/components/dashboard/LiveSpotsView";
 import MessagesView from "@/components/messages/MessagesView";
 import { ProfileSettings } from "@/components/dashboard/ProfileSettings";
 import { TripBudgetTools } from "@/components/dashboard/TripBudgetTools";
-import { KINS } from "@/lib/data/kins";
+import { KINS, type Kin } from "@/lib/data/kins";
 import { destinations } from "@/lib/data";
+import { subscribePublicProfiles, type PublicProfileRecord } from "@/lib/profiles/publicProfiles";
 
 type DashboardView = "explore" | "plans" | "messages" | "safety" | "profile";
 type ExploreSubTab = "live" | "crew" | "pulse";
@@ -67,6 +68,9 @@ export default function DashboardPage() {
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const profile = useProfileStore();
   const [firestoreIsAdmin, setFirestoreIsAdmin] = useState(false);
+  const [liveProfiles, setLiveProfiles] = useState<PublicProfileRecord[]>([]);
+  const [chatTargetUid, setChatTargetUid] = useState<string | null>(null);
+  const [chatTargetName, setChatTargetName] = useState<string | null>(null);
 
   const isAdmin = authIsAdmin || firestoreIsAdmin;
   const store = useMessagesStore();
@@ -181,6 +185,61 @@ export default function DashboardPage() {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!user?.uid) {
+      setLiveProfiles([]);
+      return;
+    }
+    const unsub = subscribePublicProfiles(
+      (rows) => setLiveProfiles(rows.filter((p) => p.userId !== user.uid)),
+      () => setLiveProfiles([])
+    );
+    return () => unsub();
+  }, [user?.uid]);
+
+  const displayedKins: Kin[] = useMemo(() => {
+    if (!user) return KINS;
+    const allowedHubs: Kin["hubId"][] = ["siargao", "el-nido", "cebu", "coron"];
+    return liveProfiles.map((p): Kin => {
+      const normalizedHub: Kin["hubId"] =
+        p.hubId && allowedHubs.includes(p.hubId as Kin["hubId"])
+          ? (p.hubId as Kin["hubId"])
+          : "siargao";
+      return {
+        id: p.userId,
+        name: p.displayName,
+        location: p.locationLabel || "Travelling in the Philippines",
+        hubId: normalizedHub,
+        vibe: p.vibe || "Solo Traveller",
+        verified: p.isVerified,
+        status: "online",
+        image:
+          p.avatarUrl ||
+          "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=512&auto=format&fit=crop",
+        lat: 9.7945,
+        lng: 126.1585,
+        trustCheck: {
+          idAndLivenessVerified: p.isVerified,
+          profileFaceMatched: p.isVerified,
+          phoneVerified: p.isVerified,
+          emergencyContactOnFile: false,
+          completedTrips: 0,
+          mutualKins: [],
+          safetyRating: 0,
+          videoIntroAvailable: false,
+          ...(p.isVerified ? { verifiedDate: "Approved" } : {}),
+        },
+        vibeStats: {
+          id: p.userId,
+          rating: 0,
+          reviews: 0,
+          tags: [],
+          lastDiscovery: "",
+        },
+      };
+    });
+  }, [user, liveProfiles]);
+
   const handleTabChange = (
     tab: DashboardView,
     subTab?: ExploreSubTab | PlansSubTab
@@ -235,7 +294,9 @@ export default function DashboardPage() {
       : "Settings";
 
   const goToChat = (kinId: string) => {
-    store.setActiveId(kinId);
+    const matched = displayedKins.find((k) => k.id === kinId);
+    setChatTargetUid(kinId);
+    setChatTargetName(matched?.name || "Traveller");
     handleTabChange("messages");
   };
 
@@ -249,11 +310,6 @@ export default function DashboardPage() {
       }
       useProfileStore.getState().resetProfile();
       if (typeof window !== "undefined") {
-        if ((window as any).__setTravelKinMockUser) {
-          (window as any).__setTravelKinMockUser(null);
-        } else {
-          localStorage.removeItem("travelkin-mock-user");
-        }
         window.location.href = "/";
       }
     } catch (err) {
@@ -261,7 +317,7 @@ export default function DashboardPage() {
     }
   };
 
-  const totalUnread = Object.values(store.sessions).reduce(
+  const totalUnread = user ? 0 : Object.values(store.sessions).reduce(
     (sum, session) =>
       sum + session.messages.filter((msg) => !msg.fromMe && msg.read === false).length,
     0
@@ -761,7 +817,7 @@ export default function DashboardPage() {
                   />
                 ) : exploreSubTab === "crew" ? (
                   <TravelCrewHub
-                    kins={KINS}
+                    kins={displayedKins}
                     onChat={goToChat}
                     tier={effectiveTier}
                     userId={user?.uid ?? null}
@@ -778,7 +834,19 @@ export default function DashboardPage() {
                     onSwitchToLive={() => handleTabChange("explore", "live")}
                   />
                 ) : (
-                  <CommunityFeed tier={effectiveTier} />
+                  <CommunityFeed
+                    tier={effectiveTier}
+                    currentUserId={user?.uid ?? null}
+                    currentUserName={
+                      profile.name ||
+                      user?.displayName ||
+                      user?.email?.split("@")[0] ||
+                      "Traveller"
+                    }
+                    currentUserAvatar={profile.avatar || user?.photoURL || ""}
+                    selectedHub={selectedHub}
+                    isAdmin={isAdmin}
+                  />
                 )}
               </motion.div>
             )}
@@ -835,7 +903,18 @@ export default function DashboardPage() {
                 </div>
 
                 {plansSubTab === "schedule" ? (
-                  <ItineraryView tier={effectiveTier} />
+                  <ItineraryView
+                    tier={effectiveTier}
+                    currentUserId={user?.uid ?? null}
+                    currentUserName={
+                      profile.name ||
+                      user?.displayName ||
+                      user?.email?.split("@")[0] ||
+                      "Traveller"
+                    }
+                    selectedHub={selectedHub}
+                    isAdmin={isAdmin}
+                  />
                 ) : plansSubTab === "budget" ? (
                   <TripBudgetTools />
                 ) : (
@@ -864,7 +943,24 @@ export default function DashboardPage() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <MessagesView onVerify={() => handleTabChange("safety")} tier={effectiveTier} />
+                <MessagesView
+                  onVerify={() => handleTabChange("safety")}
+                  tier={effectiveTier}
+                  currentUserId={user?.uid ?? null}
+                  currentUserName={
+                    profile.name ||
+                    user?.displayName ||
+                    user?.email?.split("@")[0] ||
+                    "Traveller"
+                  }
+                  currentUserAvatar={profile.avatar || user?.photoURL || ""}
+                  initialTargetUid={chatTargetUid}
+                  initialTargetName={chatTargetName}
+                  onClearInitialTarget={() => {
+                    setChatTargetUid(null);
+                    setChatTargetName(null);
+                  }}
+                />
               </motion.div>
             )}
 

@@ -798,5 +798,364 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewerNotes', 'actionTaken', 'updatedAt']);
     }
+
+    // ── Public Profiles (strictly PII-isolated: no email, phone, or address) ──
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'isVerified', 'isLocalGuide', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'avatarUrl', 'hubId', 'locationLabel', 'vibe', 'isVerified', 'isLocalGuide', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500))
+        && (!('hubId' in data) || (data.hubId is string && data.hubId.size() <= 64))
+        && (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() <= 80))
+        && (!('vibe' in data) || (data.vibe is string && data.vibe.size() <= 80))
+        && data.isVerified is bool
+        && data.isLocalGuide is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /public_profiles/{userId} {
+      allow get, list: if isSignedIn();
+      allow delete: if isAdmin();
+
+      allow create: if isAdmin() || (
+        isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfile(request.resource.data, userId)
+        && request.resource.data.isVerified == false
+        && request.resource.data.isLocalGuide == false
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfile(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.isVerified == resource.data.isVerified
+        && request.resource.data.isLocalGuide == resource.data.isLocalGuide
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'hubId', 'locationLabel', 'vibe', 'updatedAt'])
+      );
+    }
+
+    // ── Identity Verification Requests (zero raw ID images stored) ──
+    function isValidVerificationRequest(data, requestId) {
+      return data.keys().hasAll(['userId', 'displayName', 'phoneE164', 'docType', 'issuingCountry', 'consentAccepted', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'phoneE164', 'docType', 'issuingCountry', 'note', 'consentAccepted', 'status', 'reviewerNotes', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == requestId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.phoneE164 is string && data.phoneE164.size() >= 6 && data.phoneE164.size() <= 32 && data.phoneE164.matches('^[0-9+()\\-\\s]+$')
+        && data.docType in ['passport', 'uk_driving_licence', 'national_id']
+        && data.issuingCountry is string && data.issuingCountry.size() >= 2 && data.issuingCountry.size() <= 80
+        && (!('note' in data) || (data.note is string && data.note.size() <= 400))
+        && data.consentAccepted == true
+        && data.status in ['pending', 'needs_changes', 'approved', 'rejected']
+        && (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /verification_requests/{requestId} {
+      allow read, write: if isAdmin();
+
+      allow get: if isValidId(requestId) && isOwner(requestId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isValidId(requestId)
+        && isOwner(requestId)
+        && isValidVerificationRequest(request.resource.data, requestId)
+        && request.resource.data.status == 'pending'
+        && !('reviewerNotes' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidId(requestId)
+        && isOwner(requestId)
+        && resource.data.status == 'needs_changes'
+        && isValidVerificationRequest(request.resource.data, requestId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phoneE164', 'docType', 'issuingCountry', 'note', 'consentAccepted', 'status', 'updatedAt']);
+
+      allow delete: if isValidId(requestId) && isOwner(requestId);
+    }
+
+    // ── Private 1:1 Conversations & Messages ──
+    function isValidConversation(data, convId) {
+      return data.keys().hasAll(['id', 'participantIds', 'participantNames', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'participantIds', 'participantNames', 'participantAvatars', 'lastMessageText', 'lastMessageSenderId', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == convId
+        && data.participantIds is list && data.participantIds.size() == 2
+        && data.participantIds[0] is string && data.participantIds[1] is string
+        && data.participantIds[0] != data.participantIds[1]
+        && data.participantNames is map && data.participantNames.size() <= 4
+        && (!('participantAvatars' in data) || (data.participantAvatars is map && data.participantAvatars.size() <= 4))
+        && (!('lastMessageText' in data) || (data.lastMessageText is string && data.lastMessageText.size() <= 240))
+        && (!('lastMessageSenderId' in data) || (data.lastMessageSenderId is string && data.lastMessageSenderId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isConversationParticipant(convId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/conversations/$(convId))
+        && request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.participantIds;
+    }
+
+    match /conversations/{convId} {
+      allow get: if isAdmin() || (isValidId(convId) && isSignedIn() && request.auth.uid in resource.data.participantIds);
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participantIds);
+      allow delete: if isAdmin();
+
+      allow create: if isValidId(convId)
+        && isSignedIn()
+        && isValidConversation(request.resource.data, convId)
+        && request.auth.uid in request.resource.data.participantIds
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidId(convId)
+        && isSignedIn()
+        && request.auth.uid in resource.data.participantIds
+        && isValidConversation(request.resource.data, convId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.participantIds == resource.data.participantIds
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantNames', 'participantAvatars', 'lastMessageText', 'lastMessageSenderId', 'updatedAt']);
+
+      match /messages/{msgId} {
+        allow get, list: if isAdmin() || (isValidId(convId) && isConversationParticipant(convId));
+        allow delete: if isAdmin();
+        allow update: if false;
+
+        allow create: if isValidId(convId)
+          && isValidId(msgId)
+          && isConversationParticipant(convId)
+          && request.resource.data.keys().hasAll(['senderId', 'senderName', 'text', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['senderId', 'senderName', 'text', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.senderName is string && request.resource.data.senderName.size() >= 1 && request.resource.data.senderName.size() <= 60
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+
+    // ── Community Group Board Posts ──
+    function isValidCommunityPost(data, postId) {
+      return data.keys().hasAll(['id', 'type', 'authorId', 'authorName', 'content', 'location', 'likeCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'type', 'authorId', 'authorName', 'authorAvatar', 'authorVibe', 'content', 'location', 'hubId', 'tags', 'splitCost', 'seatsFilled', 'seatsTotal', 'likeCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == postId
+        && data.type in ['ping', 'drop', 'intel']
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 500))
+        && (!('authorVibe' in data) || (data.authorVibe is string && data.authorVibe.size() <= 60))
+        && data.content is string && data.content.size() >= 3 && data.content.size() <= 600
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && (!('hubId' in data) || (data.hubId is string && data.hubId.size() <= 64))
+        && (!('tags' in data) || (data.tags is list && data.tags.size() <= 6))
+        && (!('splitCost' in data) || (data.splitCost is string && data.splitCost.size() <= 60))
+        && (!('seatsTotal' in data) || (data.seatsTotal is int && data.seatsTotal >= 2 && data.seatsTotal <= 12))
+        && (!('seatsFilled' in data) || (data.seatsFilled is int && data.seatsFilled >= 1 && data.seatsFilled <= 12))
+        && data.likeCount is int && data.likeCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /community_posts/{postId} {
+      allow get, list: if isSignedIn();
+      allow delete: if isAdmin() || (isValidId(postId) && isSignedIn() && resource.data.authorId == request.auth.uid);
+
+      allow create: if isAdmin() || (
+        isValidId(postId)
+        && isSignedIn()
+        && isValidCommunityPost(request.resource.data, postId)
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.likeCount == 0
+        && (!('seatsFilled' in request.resource.data) || request.resource.data.seatsFilled == 1)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(postId)
+        && isSignedIn()
+        && isValidCommunityPost(request.resource.data, postId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            !exists(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+            && request.resource.data.likeCount == resource.data.likeCount + 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'updatedAt'])
+          )
+          ||
+          (
+            exists(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))
+            && request.resource.data.likeCount == resource.data.likeCount - 1
+            && request.resource.data.likeCount >= 0
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'updatedAt'])
+          )
+          ||
+          (
+            resource.data.type == 'drop'
+            && !exists(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
+            && request.resource.data.seatsFilled == resource.data.seatsFilled + 1
+            && request.resource.data.seatsFilled <= resource.data.seatsTotal
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seatsFilled', 'updatedAt'])
+          )
+          ||
+          (
+            resource.data.type == 'drop'
+            && resource.data.authorId != request.auth.uid
+            && exists(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
+            && request.resource.data.seatsFilled == resource.data.seatsFilled - 1
+            && request.resource.data.seatsFilled >= 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seatsFilled', 'updatedAt'])
+          )
+        )
+      );
+
+      match /likes/{userId} {
+        allow get, list: if isSignedIn();
+        allow create: if isValidId(postId) && isValidId(userId) && isOwner(userId)
+          && request.resource.data.keys().hasAll(['userId', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+          && request.resource.data.userId == userId
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isValidId(postId) && isValidId(userId) && isOwner(userId);
+      }
+
+      match /joins/{userId} {
+        allow get, list: if isSignedIn();
+        allow create: if isValidId(postId) && isValidId(userId) && isOwner(userId)
+          && request.resource.data.keys().hasAll(['userId', 'displayName', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['userId', 'displayName', 'createdAt'])
+          && request.resource.data.userId == userId
+          && request.resource.data.displayName is string && request.resource.data.displayName.size() >= 1 && request.resource.data.displayName.size() <= 60
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isValidId(postId) && isValidId(userId) && isOwner(userId);
+      }
+    }
+
+    // ── Shared Trip Day Plan Stops ──
+    function isValidTripPlanItem(data, itemId) {
+      return data.keys().hasAll(['id', 'title', 'location', 'hub', 'time', 'category', 'createdById', 'suggestedBy', 'votes', 'isDone', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'location', 'meetingPoint', 'duration', 'description', 'notes', 'hub', 'time', 'category', 'splitCost', 'createdById', 'suggestedBy', 'votes', 'isDone', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == itemId
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 100
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && (!('meetingPoint' in data) || (data.meetingPoint is string && data.meetingPoint.size() <= 140))
+        && (!('duration' in data) || (data.duration is string && data.duration.size() <= 40))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 600))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.hub is string && data.hub.size() >= 1 && data.hub.size() <= 64
+        && data.time is string && data.time.size() >= 2 && data.time.size() <= 30
+        && data.category in ['food', 'activity', 'nature', 'photos']
+        && (!('splitCost' in data) || (data.splitCost is string && data.splitCost.size() <= 60))
+        && isValidId(data.createdById)
+        && data.suggestedBy is string && data.suggestedBy.size() >= 1 && data.suggestedBy.size() <= 60
+        && data.votes is int && data.votes >= 0
+        && data.isDone is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /trip_plans/{itemId} {
+      allow get, list: if isSignedIn();
+      allow delete: if isAdmin() || (isValidId(itemId) && isSignedIn() && resource.data.createdById == request.auth.uid);
+
+      allow create: if isAdmin() || (
+        isValidId(itemId)
+        && isSignedIn()
+        && isValidTripPlanItem(request.resource.data, itemId)
+        && request.resource.data.createdById == request.auth.uid
+        && request.resource.data.votes == 1
+        && request.resource.data.isDone == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(itemId)
+        && isSignedIn()
+        && isValidTripPlanItem(request.resource.data, itemId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.createdById == resource.data.createdById
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            isOwner(resource.data.createdById)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'location', 'meetingPoint', 'duration', 'description', 'notes', 'hub', 'time', 'category', 'splitCost', 'isDone', 'updatedAt'])
+          )
+          ||
+          (
+            !exists(/databases/$(database)/documents/trip_plans/$(itemId)/votes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/trip_plans/$(itemId)/votes/$(request.auth.uid))
+            && request.resource.data.votes == resource.data.votes + 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'updatedAt'])
+          )
+          ||
+          (
+            exists(/databases/$(database)/documents/trip_plans/$(itemId)/votes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/trip_plans/$(itemId)/votes/$(request.auth.uid))
+            && request.resource.data.votes == resource.data.votes - 1
+            && request.resource.data.votes >= 0
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'updatedAt'])
+          )
+        )
+      );
+
+      match /votes/{userId} {
+        allow get, list: if isSignedIn();
+        allow create: if isValidId(itemId) && isValidId(userId) && isOwner(userId)
+          && request.resource.data.keys().hasAll(['userId', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+          && request.resource.data.userId == userId
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isValidId(itemId) && isValidId(userId) && isOwner(userId);
+      }
+    }
+
+    // ── Admin-Curated Public Safety Map Pins (zero PII) ──
+    function isValidSafetyPin(data, pinId) {
+      return data.keys().hasAll(['id', 'type', 'lat', 'lng', 'name', 'desc', 'radius', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'type', 'lat', 'lng', 'name', 'desc', 'hubId', 'safetyScore', 'radius', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == pinId
+        && data.type in ['safezone', 'report']
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.desc is string && data.desc.size() >= 4 && data.desc.size() <= 400
+        && (!('hubId' in data) || (data.hubId is string && data.hubId.size() <= 64))
+        && (!('safetyScore' in data) || (data.safetyScore is number && data.safetyScore >= 0 && data.safetyScore <= 10))
+        && data.radius is number && data.radius >= 50 && data.radius <= 5000
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 60))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /safety_pins/{pinId} {
+      allow get, list: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(pinId) && isValidSafetyPin(request.resource.data, pinId);
+    }
   }
 }
