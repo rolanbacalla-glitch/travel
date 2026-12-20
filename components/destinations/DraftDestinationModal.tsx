@@ -30,6 +30,11 @@ import {
   type DestinationDraft,
 } from "@/lib/destinations/requests";
 import { findNearestCuratedHubs } from "@/lib/destinations/nearestHubs";
+import {
+  findDestinationTypoSuggestions,
+  isSpellingCorrection,
+} from "@/lib/destinations/fuzzyMatch";
+import { destinations as curatedDestinations } from "@/lib/data";
 import type { LiveSpotRecord } from "@/lib/live/liveSpots";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { useProfileStore } from "@/lib/stores/useProfile";
@@ -63,6 +68,18 @@ export function DraftDestinationModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [matchingSpots, setMatchingSpots] = useState<LiveSpotRecord[]>([]);
+
+  const curatedTypoMatches = useMemo(() => {
+    const q = placeQuery.trim();
+    if (q.length < 3) return [];
+    const pool = curatedDestinations.filter((d) => d.id !== "philippines");
+    return findDestinationTypoSuggestions(q, pool, 2).filter((m) => m.distance <= 2.5);
+  }, [placeQuery]);
+
+  const draftSpellingFix = useMemo(() => {
+    if (!draft?.title) return false;
+    return isSpellingCorrection(placeQuery, draft.title);
+  }, [placeQuery, draft?.title]);
 
   const nearestHubs = useMemo(() => {
     const q = (draft?.title || placeQuery).trim();
@@ -246,6 +263,28 @@ export function DraftDestinationModal({
                     </button>
                   </div>
 
+                  {/* Typo Guard: Already in Curated Catalog */}
+                  {curatedTypoMatches.length > 0 && !draft && (
+                    <div className="p-3.5 rounded-xl bg-ocean/5 border border-ocean/20 space-y-2">
+                      <p className="text-xs font-bold text-slate">
+                        Did you mean an existing curated destination?
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {curatedTypoMatches.map((match) => (
+                          <Link
+                            key={match.destination.id}
+                            href={`/destinations/${match.destination.id}`}
+                            onClick={onClose}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ocean/25 hover:border-ocean text-xs font-bold text-ocean transition-colors"
+                          >
+                            {match.destination.title}
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {draftError && (
                     <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
@@ -264,6 +303,12 @@ export function DraftDestinationModal({
                           {draft.spendTier}
                         </span>
                       </div>
+
+                      {draftSpellingFix && (
+                        <p className="text-xs text-ocean bg-ocean/5 border border-ocean/15 rounded-lg px-3 py-2">
+                          Corrected spelling to <strong>{draft.title}</strong> (you searched &ldquo;{placeQuery.trim()}&rdquo;).
+                        </p>
+                      )}
 
                       <div className="space-y-1.5">
                         <h3 className="text-lg font-bold text-slate">{draft.title}</h3>

@@ -33,6 +33,10 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { trackEvent } from "@/lib/analytics";
 import { DraftDestinationModal } from "@/components/destinations/DraftDestinationModal";
+import {
+  findDestinationTypoSuggestions,
+  matchesFieldsFuzzy,
+} from "@/lib/destinations/fuzzyMatch";
 
 const CATEGORIES = [
   { id: "all", label: "All Destinations", icon: Globe },
@@ -154,12 +158,12 @@ export default function DestinationsPage() {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const matchesDestinationQuery = (dest: any, query: string) => {
-    if (!query) return true;
+  const getDestinationSearchableFields = (dest: any): (string | undefined)[] => {
     const categoryLabel =
       CATEGORIES.find((c) => c.id === (dest.tag || "").toLowerCase())?.label ?? "";
-    const searchable = [
+    return [
       dest.title,
+      dest.id?.replace(/-/g, " "),
       dest.subtitle,
       dest.tagline,
       dest.description,
@@ -167,21 +171,24 @@ export default function DestinationsPage() {
       categoryLabel,
       dest.region,
       dest.vibe,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-
-    // Support multi-word queries and simple singular/plural matching (e.g. "island" matches "islands")
-    return query.split(/\s+/).every((term) => {
-      const singular = term.length > 3 && term.endsWith("s") ? term.slice(0, -1) : term;
-      return searchable.includes(term) || searchable.includes(singular);
-    });
+    ];
   };
 
-  const allQueryMatches = normalizedQuery
-    ? activeDestinations.filter((dest) => matchesDestinationQuery(dest, normalizedQuery))
+  const exactQueryMatches = normalizedQuery
+    ? activeDestinations.filter((dest) =>
+        matchesFieldsFuzzy(normalizedQuery, getDestinationSearchableFields(dest)).exact
+      )
     : activeDestinations;
+
+  const typoSuggestions =
+    normalizedQuery && exactQueryMatches.length === 0
+      ? findDestinationTypoSuggestions(searchQuery, activeDestinations, 3)
+      : [];
+
+  const isUsingTypoFallback = normalizedQuery.length > 0 && exactQueryMatches.length === 0 && typoSuggestions.length > 0;
+  const allQueryMatches = isUsingTypoFallback
+    ? typoSuggestions.map((s) => s.destination)
+    : exactQueryMatches;
 
   const filteredDestinations = allQueryMatches
     .filter((dest) => {
@@ -363,6 +370,31 @@ export default function DestinationsPage() {
                   >
                     {liveSearchMatches.length > 0 ? (
                       <>
+                        {isUsingTypoFallback && (
+                          <div className="px-5 py-2.5 bg-ocean/5 border-b border-ocean/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="text-slate/75">
+                              Showing closest match for &ldquo;{searchQuery.trim()}&rdquo; — did you mean{" "}
+                              <button
+                                type="button"
+                                onClick={() => setSearchQuery(typoSuggestions[0].label)}
+                                className="font-bold text-ocean hover:underline"
+                              >
+                                {typoSuggestions[0].label}
+                              </button>
+                              ?
+                            </span>
+                            {searchQuery.trim().length >= 2 && (
+                              <button
+                                type="button"
+                                onClick={() => openDraftModal(searchQuery)}
+                                className="font-bold text-sunset hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                Draft instead
+                              </button>
+                            )}
+                          </div>
+                        )}
                         <div className="divide-y divide-slate/5">
                           {liveSearchMatches.map((dest) => (
                             <Link
@@ -373,7 +405,7 @@ export default function DestinationsPage() {
                                   query: normalizedQuery.slice(0, 80),
                                   results_count: allQueryMatches.length,
                                   selected_id: String(dest.id),
-                                  source: "suggestion",
+                                  source: isUsingTypoFallback ? "typo_suggestion" : "suggestion",
                                 });
                                 setSearchFocused(false);
                               }}
@@ -413,7 +445,8 @@ export default function DestinationsPage() {
                         >
                           <span>
                             View all {allQueryMatches.length}{" "}
-                            {allQueryMatches.length === 1 ? "destination" : "destinations"} matching &ldquo;{searchQuery.trim()}&rdquo;
+                            {allQueryMatches.length === 1 ? "destination" : "destinations"} matching &ldquo;
+                            {isUsingTypoFallback ? typoSuggestions[0].label : searchQuery.trim()}&rdquo;
                           </span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
@@ -459,20 +492,50 @@ export default function DestinationsPage() {
           {normalizedQuery && (
             <div className="mb-8 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate/10">
               <p className="text-sm font-medium text-slate/75">
-                Showing{" "}
-                <span className="font-bold text-slate tabular-nums">
-                  {filteredDestinations.length}
-                </span>{" "}
-                {filteredDestinations.length === 1 ? "destination" : "destinations"} for{" "}
-                <span className="font-bold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                {isUsingTypoFallback ? (
+                  <>
+                    Showing closest match for{" "}
+                    <span className="font-bold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                    {" — did you mean "}
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery(typoSuggestions[0].label)}
+                      className="font-bold text-ocean hover:underline"
+                    >
+                      {typoSuggestions[0].label}
+                    </button>
+                    ?
+                  </>
+                ) : (
+                  <>
+                    Showing{" "}
+                    <span className="font-bold text-slate tabular-nums">
+                      {filteredDestinations.length}
+                    </span>{" "}
+                    {filteredDestinations.length === 1 ? "destination" : "destinations"} for{" "}
+                    <span className="font-bold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                  </>
+                )}
               </p>
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="text-xs font-bold text-sunset hover:underline"
-              >
-                Clear search
-              </button>
+              <div className="flex items-center gap-4">
+                {isUsingTypoFallback && searchQuery.trim().length >= 2 && (
+                  <button
+                    type="button"
+                    onClick={() => openDraftModal(searchQuery)}
+                    className="text-xs font-bold text-ocean hover:underline inline-flex items-center gap-1"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Draft &ldquo;{searchQuery.trim()}&rdquo; instead
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="text-xs font-bold text-sunset hover:underline"
+                >
+                  Clear search
+                </button>
+              </div>
             </div>
           )}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-16">

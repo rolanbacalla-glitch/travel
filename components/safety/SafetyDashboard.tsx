@@ -41,6 +41,12 @@ import { OfflineVaultCard } from "@/components/safety/OfflineVaultCard";
 import { LocalCheatSheet } from "@/components/safety/LocalCheatSheet";
 import { EmergencyContactsCard } from "@/components/safety/EmergencyContactsCard";
 import {
+  enqueueSafetySync,
+  flushSafetySyncQueue,
+  formatDeadZoneBeaconNote,
+  getPendingSafetySyncCount,
+} from "@/lib/safety/offlineQueue";
+import {
   EmergencyContact,
   loadEmergencyContacts,
   saveEmergencyContacts,
@@ -234,6 +240,51 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+
+  const flushPendingSafetyActions = useCallback(async () => {
+    if (!user || !navigator.onLine) return;
+    const result = await flushSafetySyncQueue({
+      applyBeacon: async (action) => {
+        await updateSosBeacon(action.token, {
+          status: action.status,
+          ...(action.note ? { note: action.note } : {}),
+          ...(action.expectedAt ? { expectedAt: action.expectedAt } : {}),
+        });
+        if (action.status === "resolved") {
+          const resolved: ActiveBeaconCache = {
+            token: action.token,
+            status: "resolved",
+            startedAt: new Date().toISOString(),
+          };
+          setActiveBeacon((prev) =>
+            prev && prev.token === action.token ? { ...prev, status: "resolved" } : prev
+          );
+          saveActiveBeaconCache(resolved);
+        }
+      },
+      applyCheckin: async (action) => {
+        await updateSafetyCheckin(action.uid, action.checkinId, {
+          status: action.status,
+          ...(action.note ? { note: action.note } : {}),
+          ...(action.expectedAt ? { expectedAt: action.expectedAt } : {}),
+        });
+      },
+    });
+    setPendingSyncCount(result.remaining);
+  }, [user]);
+
+  useEffect(() => {
+    setPendingSyncCount(getPendingSafetySyncCount());
+    if (!user) return;
+    void flushPendingSafetyActions();
+    const handleBackOnline = () => {
+      void flushPendingSafetyActions();
+    };
+    window.addEventListener("online", handleBackOnline);
+    return () => window.removeEventListener("online", handleBackOnline);
+  }, [user, flushPendingSafetyActions]);
 
   // Hydrate cloud contacts & recent activity history when signed in
   useEffect(() => {
@@ -1495,82 +1546,179 @@ export function SafetyDashboard({ tier = "verified" }: { tier?: UserTier }) {
           contacts={contacts}
           lastLocation={lastLocation}
           liveBeaconUrl={activeBeaconUrl}
-          onTimerStart={(destination, expectedAt) => {
+          isOffline={isOffline}
+          pendingSyncCount={pendingSyncCount}
+          onTimerStart={(destination, expectedAt, meta) => {
             if (!user) return;
+            const noteText =
+              meta.mode === "dead_zone"
+                ? formatDeadZoneBeaconNote({
+                    baseNote: "Low/no signal expected underground",
+                    graceMinutes: meta.graceMinutes,
+                    batteryPct: meta.batteryPct,
+                  })
+                : `En route to "${destination}"`;
             void (async () => {
               const id = await logSafetyCheckin(user.uid, {
                 type: "arrival_timer",
                 status: "active",
-                note: `Arrival timer started for "${destination}"`,
+                note: noteText,
                 location: lastLocation,
                 expectedAt,
               });
               timerCheckinIdRef.current = id;
-              await ensureLiveBeacon("arrival_timer", `En route to "${destination}"`, {
+              await ensureLiveBeacon("arrival_timer", noteText, {
                 destination,
                 expectedAt,
               });
               void reloadHistory();
             })().catch(() => {});
           }}
-          onTimerExtend={(destination, expectedAt) => {
+          onTimerExtend={(destination, expectedAt, meta) => {
             if (!user) return;
+            const noteText =
+              meta.mode === "dead_zone"
+                ? formatDeadZoneBeaconNote({
+                    baseNote: `Extended venue check-in for "${destination}"`,
+                    graceMinutes: meta.graceMinutes,
+                    batteryPct: meta.batteryPct,
+                  })
+                : `Extended arrival timer for "${destination}"`;
             if (activeBeacon && activeBeacon.status !== "resolved") {
               void updateSosBeacon(activeBeacon.token, {
                 status: "arrival_timer",
                 expectedAt,
-                note: `Extended arrival timer for "${destination}"`,
-              }).catch(() => {});
+                note: noteText,
+              }).catch(() => {
+                setPendingSyncCount(
+                  enqueueSafetySync({
+                    kind: "update_beacon",
+                    token: activeBeacon.token,
+                    status: "arrival_timer",
+                    expectedAt,
+                    note: noteText,
+                  })
+                );
+              });
             }
             if (timerCheckinIdRef.current) {
-              void updateSafetyCheckin(user.uid, timerCheckinIdRef.current, {
+              const cid = timerCheckinIdRef.current;
+              void updateSafetyCheckin(user.uid, cid, {
                 status: "active",
                 expectedAt,
-                note: `Extended arrival timer for "${destination}"`,
-              }).catch(() => {});
+                note: noteText,
+              }).catch(() => {
+                setPendingSyncCount(
+                  enqueueSafetySync({
+                    kind: "update_checkin",
+                    uid: user.uid,
+                    checkinId: cid,
+                    status: "active",
+                    expectedAt,
+                    note: noteText,
+                  })
+                );
+              });
             }
           }}
-          onTimerOverdue={(destination) => {
+          onTimerOverdue={(destination, meta) => {
             if (!user) return;
+            const noteText =
+              meta.mode === "dead_zone"
+                ? formatDeadZoneBeaconNote({
+                    baseNote: `Overdue exiting low-signal venue "${destination}"`,
+                    graceMinutes: meta.graceMinutes,
+                    batteryPct: meta.batteryPct,
+                  })
+                : `Arrival timer overdue for "${destination}". Please try reaching them.`;
             if (activeBeacon && activeBeacon.status !== "resolved") {
               void updateSosBeacon(activeBeacon.token, {
                 status: "overdue",
-                note: `Arrival timer overdue for "${destination}". Please try reaching them.`,
-              }).catch(() => {});
+                note: noteText,
+              }).catch(() => {
+                setPendingSyncCount(
+                  enqueueSafetySync({
+                    kind: "update_beacon",
+                    token: activeBeacon.token,
+                    status: "overdue",
+                    note: noteText,
+                  })
+                );
+              });
             }
             if (timerCheckinIdRef.current) {
-              void updateSafetyCheckin(user.uid, timerCheckinIdRef.current, {
+              const cid = timerCheckinIdRef.current;
+              void updateSafetyCheckin(user.uid, cid, {
                 status: "overdue",
-                note: `Arrival timer overdue for "${destination}"`,
-              }).catch(() => {});
-              void reloadHistory();
+                note: noteText,
+              })
+                .then(() => {
+                  void reloadHistory();
+                })
+                .catch(() => {
+                  setPendingSyncCount(
+                    enqueueSafetySync({
+                      kind: "update_checkin",
+                      uid: user.uid,
+                      checkinId: cid,
+                      status: "overdue",
+                      note: noteText,
+                    })
+                  );
+                });
             }
           }}
           onTimerResolve={(destination, status) => {
             if (!user) return;
+            const resolvedNote =
+              status === "resolved" ? `Arrived safely at "${destination}"` : `Arrival timer cancelled`;
             if (activeBeacon && (activeBeacon.status === "arrival_timer" || activeBeacon.status === "overdue")) {
-              void updateSosBeacon(activeBeacon.token, {
+              const token = activeBeacon.token;
+              void updateSosBeacon(token, {
                 status: "resolved",
-                note: status === "resolved" ? `Arrived safely at "${destination}"` : `Arrival timer cancelled`,
+                note: resolvedNote,
               })
                 .then(() => {
                   const resolved: ActiveBeaconCache = { ...activeBeacon, status: "resolved" };
                   setActiveBeacon(resolved);
                   saveActiveBeaconCache(resolved);
                 })
-                .catch(() => {});
+                .catch(() => {
+                  const resolved: ActiveBeaconCache = { ...activeBeacon, status: "resolved" };
+                  setActiveBeacon(resolved);
+                  saveActiveBeaconCache(resolved);
+                  setPendingSyncCount(
+                    enqueueSafetySync({
+                      kind: "update_beacon",
+                      token,
+                      status: "resolved",
+                      note: resolvedNote,
+                    })
+                  );
+                });
             }
             if (timerCheckinIdRef.current) {
-              void updateSafetyCheckin(user.uid, timerCheckinIdRef.current, {
+              const cid = timerCheckinIdRef.current;
+              timerCheckinIdRef.current = null;
+              void updateSafetyCheckin(user.uid, cid, {
                 status,
-                note: status === "resolved" ? `Arrived safely at "${destination}"` : `Arrival timer cancelled`,
+                note: resolvedNote,
                 location: lastLocation,
               })
                 .then(() => {
-                  timerCheckinIdRef.current = null;
                   void reloadHistory();
                 })
-                .catch(() => {});
+                .catch(() => {
+                  setPendingSyncCount(
+                    enqueueSafetySync({
+                      kind: "update_checkin",
+                      uid: user.uid,
+                      checkinId: cid,
+                      status,
+                      note: resolvedNote,
+                    })
+                  );
+                });
             }
           }}
         />

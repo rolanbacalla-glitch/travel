@@ -38,6 +38,7 @@ import {
   type LiveSpotRsvpRecord,
   type LiveSpotUpdateRecord,
 } from "@/lib/live/liveSpots";
+import { saveTimerPrefill } from "@/lib/safety/offlineQueue";
 import { cn } from "@/lib/utils";
 
 interface LiveSpotDetailDrawerProps {
@@ -381,15 +382,24 @@ export function LiveSpotDetailDrawer({
                 <ShieldCheck className="w-4 h-4 text-ocean shrink-0 mt-0.5" />
                 <p className="text-xs text-slate/80 leading-snug">
                   {catMeta.isNightlife
-                    ? "Heading out late? Share your venue or start an Arrival Timer."
-                    : "Solo tip: let a trusted contact know where you are."}
+                    ? "Heading underground or out late? Start a low-signal check-in before entering."
+                    : "Heading out solo? Pre-set a check-in timer with this venue."}
                 </p>
               </div>
               <Link
                 href="/dashboard?tab=safety"
+                onClick={() => {
+                  saveTimerPrefill({
+                    destination: `${spot.venue}${spot.area ? `, ${spot.area}` : ""}`.slice(0, 80),
+                    mode: catMeta.isNightlife ? "dead_zone" : "en_route",
+                    minutes: catMeta.isNightlife ? 120 : 60,
+                    graceMinutes: 20,
+                  });
+                  onClose();
+                }}
                 className="text-xs font-bold text-ocean hover:underline whitespace-nowrap shrink-0"
               >
-                Safety Tools
+                Set Check-In
               </Link>
             </div>
 

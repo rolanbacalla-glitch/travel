@@ -23,6 +23,7 @@ import { Navbar } from "@/components/Navbar";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
 import { GUIDE_DESTINATIONS } from "@/lib/data";
+import { matchesFieldsFuzzy } from "@/lib/destinations/fuzzyMatch";
 
 const PACKING_ESSENTIALS = [
   { icon: Backpack, title: "Dry Bag", desc: "Bring a 20L dry bag to keep your phone and clothes dry on boats." },
@@ -72,11 +73,9 @@ export default function GuidesPage() {
   }, []);
 
   const filteredDestinations = GUIDE_DESTINATIONS.filter((d) => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     const matchesQuery =
-      !q ||
-      d.title.toLowerCase().includes(q) ||
-      d.tags.some((t) => t.toLowerCase().includes(q));
+      !q || matchesFieldsFuzzy(q, [d.title, d.tagline, d.desc, ...d.tags]).matched;
     const matchesTab =
       activeTab === "all" ||
       d.tags.some((t) => t.toLowerCase().includes(activeTab)) ||

@@ -295,6 +295,11 @@ export async function POST(req: NextRequest) {
 
     if (useCache) {
       setCachedDraft(cacheKey, draft);
+      const correctedTitle =
+        typeof parsedDraft.title === "string" ? normalizeCacheKey(parsedDraft.title) : "";
+      if (correctedTitle && correctedTitle.length >= 2 && correctedTitle !== cacheKey) {
+        setCachedDraft(correctedTitle, draft);
+      }
     }
 
     return NextResponse.json({ draft, cached: false });

@@ -8,9 +8,14 @@ import firebaseConfig from "../firebase-applet-config.json";
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Connect to the same provisioned Firebase Auth & Firestore instance used in design-system
+// Connect to the provisioned Firebase Auth & Firestore instance
+const configuredDatabaseId = (
+  firebaseConfig as { firestoreDatabaseId?: string }
+).firestoreDatabaseId;
 export const auth = getAuth(app);
-export const db: any = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db: any = configuredDatabaseId
+  ? getFirestore(app, configuredDatabaseId)
+  : getFirestore(app);
 export const storage = getStorage(app);
 
 let appCheck: AppCheck | null = null;

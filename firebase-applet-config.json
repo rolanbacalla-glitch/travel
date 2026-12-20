@@ -1,12 +1,11 @@
 {
-  "projectId": "gen-lang-client-0445571999",
-  "appId": "1:784419689317:web:e7ff1f4d0d7319f29fc78c",
-  "apiKey": "AIzaSyDp5JQpmiEbWYmNe7t8tdB_TMyY_1puCFc",
-  "authDomain": "auth.rolanbacalla.online",
-  "firestoreDatabaseId": "ai-studio-designsystem-6f6ae577-0437-4b4b-afe2-927f2cd814dc",
-  "storageBucket": "gen-lang-client-0445571999.firebasestorage.app",
-  "messagingSenderId": "784419689317",
+  "projectId": "gen-lang-client-0985390876",
+  "appId": "1:931789903546:web:210a3a30092e49e9f99483",
+  "apiKey": "AIzaSyDW0Gnvr4xwCV5wTICdewXH6ZemdlGLEOw",
+  "authDomain": "gen-lang-client-0985390876.firebaseapp.com",
+  "storageBucket": "gen-lang-client-0985390876.firebasestorage.app",
+  "messagingSenderId": "931789903546",
   "measurementId": "",
-  "oAuthClientId": "784419689317-rto991lv0ellkg6tvli1vvec7qr61gm4.apps.googleusercontent.com",
+  "oAuthClientId": "931789903546-0ehivfkfs6su70mab8v5v2tfg8leko01.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

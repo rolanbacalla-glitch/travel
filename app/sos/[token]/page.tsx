@@ -17,28 +17,61 @@ import {
   ShieldCheck,
   Eye,
   Timer,
+  WifiOff,
+  Battery,
 } from "lucide-react";
 import { db } from "@/lib/firebase";
 import {
   isValidBeaconTokenClient,
   type SosBeaconRecord,
 } from "@/lib/safety/cloudSafety";
+import {
+  deriveBeaconDisplayState,
+  type DerivedBeaconPhase,
+} from "@/lib/safety/offlineQueue";
 import { cn } from "@/lib/utils";
 
-const STATUS_META = {
+const STATUS_META: Record<
+  DerivedBeaconPhase,
+  {
+    label: string;
+    bg: string;
+    cardBorder: string;
+    icon: typeof AlertTriangle;
+    summary: string;
+  }
+> = {
   active: {
     label: "Emergency SOS Active",
     bg: "bg-red-600 text-white",
     cardBorder: "border-red-300 bg-red-50/70",
     icon: AlertTriangle,
-    summary: "This traveller marked an active emergency. Try calling them directly or contact local emergency services.",
+    summary:
+      "This traveller marked an active emergency. Try calling them directly or contact local emergency services.",
   },
   overdue: {
-    label: "Arrival Timer Overdue",
+    label: "Check-In Overdue",
     bg: "bg-red-600 text-white",
     cardBorder: "border-red-300 bg-red-50/70",
     icon: Timer,
-    summary: "Their planned arrival time has passed without checking in. Please try contacting them.",
+    summary:
+      "Their planned return time and grace buffer have passed with no check-in received. Please try reaching them.",
+  },
+  grace_window: {
+    label: "Grace Window (Exiting Venue)",
+    bg: "bg-amber-500 text-white",
+    cardBorder: "border-amber-300 bg-amber-50/75",
+    icon: Clock,
+    summary:
+      "Their planned exit time just passed. They may still be walking back into signal from an underground or low-signal venue.",
+  },
+  in_venue: {
+    label: "In Low-Signal Venue",
+    bg: "bg-ocean text-white",
+    cardBorder: "border-ocean/25 bg-sky-50/75",
+    icon: WifiOff,
+    summary:
+      "Low or zero mobile signal is expected here. No updates does not mean something is wrong while inside this window.",
   },
   quiet_share: {
     label: "Quiet Safety Share",
@@ -47,12 +80,13 @@ const STATUS_META = {
     icon: Eye,
     summary: "They feel uncomfortable and asked you to keep an eye on their location.",
   },
-  arrival_timer: {
+  en_route: {
     label: "En Route (Timer Active)",
     bg: "bg-amber-500 text-white",
     cardBorder: "border-amber-300 bg-amber-50/60",
     icon: Clock,
-    summary: "They are travelling to a planned destination and sharing this live status link until arrival.",
+    summary:
+      "They are travelling to a planned destination and sharing this live status link until arrival.",
   },
   resolved: {
     label: "Marked Safe",
@@ -61,7 +95,7 @@ const STATUS_META = {
     icon: CheckCircle2,
     summary: "This traveller ended their alert and marked themselves safe.",
   },
-} as const;
+};
 
 export default function LiveSosBeaconPage() {
   const params = useParams<{ token?: string }>();
@@ -72,6 +106,12 @@ export default function LiveSosBeaconPage() {
   const [notFound, setNotFound] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCoords, setCopiedCoords] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 15000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!isValidBeaconTokenClient(token)) {
@@ -139,7 +179,8 @@ export default function LiveSosBeaconPage() {
   const mapUrl = hasCoords && beacon
     ? `https://maps.google.com/?q=${beacon.lat},${beacon.lng}`
     : null;
-  const meta = beacon ? STATUS_META[beacon.status] : null;
+  const derived = beacon ? deriveBeaconDisplayState(beacon, nowMs) : null;
+  const meta = derived ? STATUS_META[derived.phase] : null;
   const StatusIcon = meta?.icon || ShieldCheck;
 
   return (
@@ -237,16 +278,35 @@ export default function LiveSosBeaconPage() {
                     </div>
                   )}
                   {beacon.expectedAt && (
-                    <div className="p-3.5 rounded-xl bg-white/90 border border-slate/10 sm:col-span-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate/50 block">Expected Arrival</span>
-                      <span className="font-bold text-slate">
-                        {new Date(beacon.expectedAt).toLocaleString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
+                    <div className="p-3.5 rounded-xl bg-white/90 border border-slate/10 sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate/50 block">
+                          {derived?.meta.isDeadZone ? "Expected Exit" : "Expected Arrival"}
+                        </span>
+                        <span className="font-bold text-slate">
+                          {new Date(beacon.expectedAt).toLocaleString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                          {derived?.meta.isDeadZone && derived.graceEndsMs
+                            ? ` (+${derived.meta.graceMinutes}m buffer until ${new Date(
+                                derived.graceEndsMs
+                              ).toLocaleTimeString("en-GB", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })})`
+                            : ""}
+                        </span>
+                      </div>
+                      {derived?.meta.batteryPct !== null &&
+                        derived?.meta.batteryPct !== undefined && (
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate/70 bg-slate/5 px-2.5 py-1 rounded-full tabular-nums">
+                            <Battery className="w-3.5 h-3.5" />
+                            {derived.meta.batteryPct}% before entering
+                          </span>
+                        )}
                     </div>
                   )}
                 </div>
