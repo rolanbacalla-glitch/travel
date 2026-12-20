@@ -21,7 +21,8 @@ import {
   User,
   ArrowRight,
   Wallet,
-  MapPin
+  MapPin,
+  Radio
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -38,13 +39,14 @@ import { SafetyDashboard } from "@/components/safety/SafetyDashboard";
 import { ItineraryView } from "@/components/dashboard/ItineraryView";
 import { MemoriesView } from "@/components/dashboard/MemoriesView";
 import { CommunityFeed } from "@/components/dashboard/CommunityFeed";
+import { LiveSpotsView } from "@/components/dashboard/LiveSpotsView";
 import MessagesView from "@/components/messages/MessagesView";
 import { ProfileSettings } from "@/components/dashboard/ProfileSettings";
 import { TripBudgetTools } from "@/components/dashboard/TripBudgetTools";
 import { KINS } from "@/lib/data/kins";
 
 type DashboardView = "explore" | "plans" | "messages" | "safety" | "memories" | "profile";
-type ExploreSubTab = "crew" | "pulse";
+type ExploreSubTab = "crew" | "live" | "pulse";
 type PlansSubTab = "schedule" | "budget";
 
 export default function DashboardPage() {
@@ -82,6 +84,9 @@ export default function DashboardPage() {
       if (tab === "hub" || tab === "explore") {
         setActiveTab("explore");
         setExploreSubTab("crew");
+      } else if (tab === "live") {
+        setActiveTab("explore");
+        setExploreSubTab("live");
       } else if (tab === "pulse") {
         setActiveTab("explore");
         setExploreSubTab("pulse");
@@ -147,7 +152,13 @@ export default function DashboardPage() {
     }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", tab === "explore" && subTab === "pulse" ? "pulse" : tab);
+      const queryTab =
+        tab === "explore" && subTab === "pulse"
+          ? "pulse"
+          : tab === "explore" && subTab === "live"
+          ? "live"
+          : tab;
+      url.searchParams.set("tab", queryTab);
       window.history.replaceState({}, "", url.toString());
     }
   };
@@ -546,37 +557,63 @@ export default function DashboardPage() {
                 className="space-y-8"
               >
                 {/* Sub-navigation */}
-                <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm">
+                <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm max-w-full overflow-x-auto scrollbar-hide">
                   <button
                     type="button"
                     onClick={() => handleTabChange("explore", "crew")}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all",
+                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                       exploreSubTab === "crew"
                         ? "bg-slate text-white"
                         : "text-slate/65 hover:text-slate"
                     )}
                   >
-                    <Users className="w-4 h-4" strokeWidth={1.75} />
+                    <Users className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                     Travellers
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange("explore", "live")}
+                    className={cn(
+                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                      exploreSubTab === "live"
+                        ? "bg-slate text-white"
+                        : "text-slate/65 hover:text-slate"
+                    )}
+                  >
+                    <Radio className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                    Live Now
                   </button>
                   <button
                     type="button"
                     onClick={() => handleTabChange("explore", "pulse")}
                     className={cn(
-                      "px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all",
+                      "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                       exploreSubTab === "pulse"
                         ? "bg-slate text-white"
                         : "text-slate/65 hover:text-slate"
                     )}
                   >
-                    <Zap className="w-4 h-4" strokeWidth={1.75} />
+                    <Zap className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                     Group Board
                   </button>
                 </div>
 
                 {exploreSubTab === "crew" ? (
                   <TravelCrewHub kins={KINS} onChat={goToChat} tier={effectiveTier} />
+                ) : exploreSubTab === "live" ? (
+                  <LiveSpotsView
+                    tier={effectiveTier}
+                    userId={user?.uid ?? null}
+                    displayName={
+                      profile.name ||
+                      user?.displayName ||
+                      user?.email?.split("@")[0] ||
+                      "Traveller"
+                    }
+                    isLocalGuide={profile.isLocalGuide}
+                    isAdmin={isAdmin}
+                  />
                 ) : (
                   <CommunityFeed tier={effectiveTier} />
                 )}

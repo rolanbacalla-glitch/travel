@@ -146,6 +146,78 @@
         "expectedAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["token", "ownerId", "displayName", "status", "note"]
+    },
+    "LiveSpot": {
+      "title": "LiveSpot",
+      "description": "Real-time expiring public venue hangout invite (restaurant, cafe, bar, club, co-work, activity)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 32, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hostIsLocalGuide": { "type": "boolean" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 90 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "destinationId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "destinationName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["eat", "cafe", "bar", "club", "cowork", "activity"] },
+        "spendTier": { "type": "string", "enum": ["Budget-friendly", "Moderate", "Higher-end"] },
+        "billStyle": { "type": "string", "enum": ["order_your_own", "split_table", "free_meetup"] },
+        "note": { "type": "string", "maxLength": 280 },
+        "mapUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.*$" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "maxSeats": { "type": "number" },
+        "rsvpCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "timing": { "type": "string", "enum": ["now", "soon"] },
+        "expiresAtMs": { "type": "number" }
+      },
+      "required": [
+        "id",
+        "hostId",
+        "hostName",
+        "hostIsLocalGuide",
+        "title",
+        "venue",
+        "destinationId",
+        "destinationName",
+        "area",
+        "category",
+        "billStyle",
+        "note",
+        "maxSeats",
+        "rsvpCount",
+        "status",
+        "timing",
+        "expiresAtMs"
+      ]
+    },
+    "LiveSpotRsvp": {
+      "title": "LiveSpotRsvp",
+      "description": "Live attendance RSVP for a specific venue hangout invite",
+      "type": "object",
+      "properties": {
+        "spotId": { "type": "string", "minLength": 32, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["going", "here"] }
+      },
+      "required": ["spotId", "userId", "displayName", "status"]
+    },
+    "LiveSpotUpdate": {
+      "title": "LiveSpotUpdate",
+      "description": "Short real-time table or arrival note posted on an active live spot",
+      "type": "object",
+      "properties": {
+        "spotId": { "type": "string", "minLength": 32, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "isHost": { "type": "boolean" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 240 }
+      },
+      "required": ["spotId", "authorId", "authorName", "isHost", "message"]
     }
   },
   "firestore": {
@@ -168,6 +240,18 @@
     "/sos_beacons/{token}": {
       "schema": { "$ref": "#/entities/SosBeacon" },
       "description": "Unlisted shareable live emergency status link readable only by exact random token or admins"
+    },
+    "/live_spots/{spotId}": {
+      "schema": { "$ref": "#/entities/LiveSpot" },
+      "description": "Active expiring public venue invites synced in real time and shareable via unguessable token link"
+    },
+    "/live_spots/{spotId}/rsvps/{userId}": {
+      "schema": { "$ref": "#/entities/LiveSpotRsvp" },
+      "description": "Per-user RSVP entries synchronized atomically with the parent spot's rsvpCount"
+    },
+    "/live_spots/{spotId}/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/LiveSpotUpdate" },
+      "description": "Append-only live table updates posted by the host or attending members"
     },
     "/guide_applications/{applicationId}": {
       "schema": { "$ref": "#/entities/GuideApplication" },

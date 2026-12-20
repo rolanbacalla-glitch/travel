@@ -345,5 +345,245 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'status', 'note', 'destination', 'stayHint', 'lat', 'lng', 'accuracy', 'expectedAt', 'updatedAt'])
       );
     }
+
+    function isValidLiveSpot(data, spotId) {
+      return data.keys().hasAll([
+          'id',
+          'hostId',
+          'hostName',
+          'hostIsLocalGuide',
+          'title',
+          'venue',
+          'destinationId',
+          'destinationName',
+          'area',
+          'category',
+          'billStyle',
+          'note',
+          'maxSeats',
+          'rsvpCount',
+          'status',
+          'timing',
+          'expiresAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'hostId',
+          'hostName',
+          'hostIsLocalGuide',
+          'title',
+          'venue',
+          'destinationId',
+          'destinationName',
+          'area',
+          'category',
+          'spendTier',
+          'billStyle',
+          'note',
+          'mapUrl',
+          'lat',
+          'lng',
+          'maxSeats',
+          'rsvpCount',
+          'status',
+          'timing',
+          'expiresAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidBeaconToken(data.id)
+        && data.id == spotId
+        && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 60
+        && data.hostIsLocalGuide is bool
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 90
+        && data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 100
+        && isValidId(data.destinationId) && data.destinationId.size() <= 64
+        && data.destinationName is string && data.destinationName.size() >= 2 && data.destinationName.size() <= 80
+        && data.area is string && data.area.size() <= 100
+        && data.category in ['eat', 'cafe', 'bar', 'club', 'cowork', 'activity']
+        && (!('spendTier' in data) || data.spendTier in ['Budget-friendly', 'Moderate', 'Higher-end'])
+        && data.billStyle in ['order_your_own', 'split_table', 'free_meetup']
+        && data.note is string && data.note.size() <= 280
+        && (!('mapUrl' in data) || (data.mapUrl is string && data.mapUrl.size() <= 300 && data.mapUrl.matches('^https://.*$')))
+        && (!('lat' in data) || (data.lat is number && data.lat >= -90 && data.lat <= 90))
+        && (!('lng' in data) || (data.lng is number && data.lng >= -180 && data.lng <= 180))
+        && data.maxSeats is int && data.maxSeats >= 2 && data.maxSeats <= 12
+        && data.rsvpCount is int && data.rsvpCount >= 1 && data.rsvpCount <= data.maxSeats
+        && data.status in ['open', 'closed']
+        && data.timing in ['now', 'soon']
+        && data.expiresAtMs is int && data.expiresAtMs > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLiveSpotRsvp(data, spotId, userId) {
+      return data.keys().hasAll(['spotId', 'userId', 'displayName', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['spotId', 'userId', 'displayName', 'status', 'createdAt', 'updatedAt'])
+        && isValidBeaconToken(data.spotId)
+        && data.spotId == spotId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.status in ['going', 'here']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLiveSpotUpdate(data, spotId) {
+      return data.keys().hasAll(['spotId', 'authorId', 'authorName', 'isHost', 'message', 'createdAt'])
+        && data.keys().hasOnly(['spotId', 'authorId', 'authorName', 'isHost', 'message', 'createdAt'])
+        && isValidBeaconToken(data.spotId)
+        && data.spotId == spotId
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && data.isHost is bool
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    function callerIsLocalGuide() {
+      return isAdmin() || (
+        exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isLocalGuide == true
+      );
+    }
+
+    // Live Spots: real-time expiring venue hangout invites with unguessable capability-URL tokens
+    match /live_spots/{spotId} {
+      allow get: if isAdmin() || isValidBeaconToken(spotId);
+      allow list: if isAdmin() || (isSignedIn() && (resource.data.status == 'open' || resource.data.hostId == request.auth.uid));
+      allow delete: if isAdmin() || (isValidBeaconToken(spotId) && isOwner(resource.data.hostId));
+
+      allow create: if isAdmin() || (
+        isValidBeaconToken(spotId)
+        && isSignedIn()
+        && isValidLiveSpot(request.resource.data, spotId)
+        && request.resource.data.hostId == request.auth.uid
+        && request.resource.data.rsvpCount == 1
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (!request.resource.data.hostIsLocalGuide || callerIsLocalGuide())
+      );
+
+      allow update: if isAdmin() || (
+        isValidBeaconToken(spotId)
+        && isSignedIn()
+        && isValidLiveSpot(request.resource.data, spotId)
+        && resource.data.status == 'open'
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.hostId == resource.data.hostId
+        && request.resource.data.hostIsLocalGuide == resource.data.hostIsLocalGuide
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Action 1: Host updates spot details or closes the spot
+          (
+            isOwner(resource.data.hostId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'title', 'venue', 'area', 'category', 'spendTier', 'billStyle',
+              'note', 'mapUrl', 'lat', 'lng', 'maxSeats', 'status', 'timing', 'expiresAtMs', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Authenticated user joins via atomic batch with RSVP doc creation
+          (
+            !exists(/databases/$(database)/documents/live_spots/$(spotId)/rsvps/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/live_spots/$(spotId)/rsvps/$(request.auth.uid))
+            && request.resource.data.rsvpCount == resource.data.rsvpCount + 1
+            && request.resource.data.rsvpCount <= resource.data.maxSeats
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvpCount', 'updatedAt'])
+          )
+          ||
+          // Action 3: Attending non-host user leaves via atomic batch deleting their RSVP doc
+          (
+            !isOwner(resource.data.hostId)
+            && exists(/databases/$(database)/documents/live_spots/$(spotId)/rsvps/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/live_spots/$(spotId)/rsvps/$(request.auth.uid))
+            && request.resource.data.rsvpCount == resource.data.rsvpCount - 1
+            && request.resource.data.rsvpCount >= 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvpCount', 'updatedAt'])
+          )
+        )
+      );
+
+      // RSVPs: subcollection preventing unbounded arrays; master-gated to parent spot
+      match /rsvps/{userId} {
+        allow get: if isAdmin() || (isValidBeaconToken(spotId) && isValidId(userId) && isSignedIn());
+        allow list: if isAdmin() || (isValidBeaconToken(spotId) && isSignedIn());
+
+        allow create: if isAdmin() || (
+          isValidBeaconToken(spotId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && isValidLiveSpotRsvp(request.resource.data, spotId, userId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/live_spots/$(spotId))
+          && getAfter(/databases/$(database)/documents/live_spots/$(spotId)).data.status == 'open'
+        );
+
+        allow update: if isAdmin() || (
+          isValidBeaconToken(spotId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && isValidLiveSpotRsvp(request.resource.data, spotId, userId)
+          && request.resource.data.spotId == resource.data.spotId
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'status', 'updatedAt'])
+          && exists(/databases/$(database)/documents/live_spots/$(spotId))
+          && get(/databases/$(database)/documents/live_spots/$(spotId)).data.status == 'open'
+        );
+
+        allow delete: if isAdmin() || (
+          isValidBeaconToken(spotId)
+          && isValidId(userId)
+          && isOwner(userId)
+        );
+      }
+
+      // Live table updates: readable by exact invite token; writable only by host or RSVP'd crew
+      match /updates/{updateId} {
+        allow get: if isAdmin() || (isValidBeaconToken(spotId) && isValidId(updateId));
+        allow list: if isAdmin() || isValidBeaconToken(spotId);
+
+        allow create: if isAdmin() || (
+          isValidBeaconToken(spotId)
+          && isValidId(updateId)
+          && isSignedIn()
+          && isValidLiveSpotUpdate(request.resource.data, spotId)
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && exists(/databases/$(database)/documents/live_spots/$(spotId))
+          && get(/databases/$(database)/documents/live_spots/$(spotId)).data.status == 'open'
+          && (
+            (
+              get(/databases/$(database)/documents/live_spots/$(spotId)).data.hostId == request.auth.uid
+              && request.resource.data.isHost == true
+            )
+            ||
+            (
+              exists(/databases/$(database)/documents/live_spots/$(spotId)/rsvps/$(request.auth.uid))
+              && request.resource.data.isHost == false
+            )
+          )
+        );
+
+        allow delete: if isAdmin() || (
+          isValidBeaconToken(spotId)
+          && isValidId(updateId)
+          && isSignedIn()
+          && (
+            resource.data.authorId == request.auth.uid
+            || get(/databases/$(database)/documents/live_spots/$(spotId)).data.hostId == request.auth.uid
+          )
+        );
+      }
+    }
   }
 }
