@@ -8,11 +8,27 @@ import { destinations } from "@/lib/data";
 import { getDestinationFieldGuide } from "@/lib/data/destinationGuides";
 import { logFirebaseEvent } from "@/lib/firebase";
 
+const FEATURED_DESTINATION_IDS = [
+  "siargao",
+  "el-nido",
+  "boracay",
+  "coron",
+  "cebu",
+  "banaue",
+  "bohol",
+  "batanes",
+];
+
 export function DestinationsSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const featuredDestinations = FEATURED_DESTINATION_IDS
+    .map((id) => destinations.find((d) => d.id === id))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d));
+  const totalPhCount = destinations.filter((d) => d.id !== "philippines").length;
 
   const getCardStep = useCallback(() => {
     const firstCard = scrollRef.current?.firstElementChild?.firstElementChild as HTMLElement | null;
@@ -33,14 +49,14 @@ export function DestinationsSection() {
       const isAtEnd = scrollLeft + clientWidth >= scrollWidth - 15;
 
       if (isAtEnd) {
-        setActiveIndex(destinations.length - 1);
+        setActiveIndex(featuredDestinations.length - 1);
       } else {
         const cardWidth = getCardStep();
         const index = Math.round(scrollLeft / cardWidth);
-        setActiveIndex(Math.min(destinations.length - 1, Math.max(0, index)));
+        setActiveIndex(Math.min(featuredDestinations.length - 1, Math.max(0, index)));
       }
     }
-  }, [getCardStep]);
+  }, [featuredDestinations.length, getCardStep]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -67,9 +83,9 @@ export function DestinationsSection() {
 
   const scrollToActive = (index: number) => {
     if (scrollRef.current) {
-      const targetDestination = destinations[index]?.title || `Destination ${index}`;
+      const targetDestination = featuredDestinations[index]?.title || `Destination ${index}`;
       logFirebaseEvent("carousel_dot_click", { index, destination: targetDestination });
-      if (index === destinations.length - 1) {
+      if (index === featuredDestinations.length - 1) {
         const { scrollWidth, clientWidth } = scrollRef.current;
         scrollRef.current.scrollTo({
           left: scrollWidth - clientWidth,
@@ -91,7 +107,7 @@ export function DestinationsSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
           <div className="max-w-2xl">
             <span className="text-ocean font-bold text-xs tracking-widest uppercase mb-4 block">
-              Top Destinations
+              Featured Destinations
             </span>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight text-slate leading-tight text-balance">
               Where to <span className="text-terra">go solo</span>{" "}
@@ -102,7 +118,7 @@ export function DestinationsSection() {
             href="/destinations"
             className="group flex items-center gap-3 text-slate font-bold tracking-tight hover:text-ocean transition-colors duration-200"
           >
-            <span>Explore All {destinations.length} Destinations</span>
+            <span>Explore All {totalPhCount} Destinations</span>
             <div className="w-10 h-10 rounded-full border border-slate/15 flex items-center justify-center group-hover:bg-ocean group-hover:border-ocean group-hover:text-white transition-all duration-300">
               <ArrowRight className="w-4 h-4" />
             </div>
@@ -136,7 +152,7 @@ export function DestinationsSection() {
             className="w-full overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-6"
           >
             <div className="flex gap-4 md:gap-6 w-max">
-              {destinations.map((place) => {
+              {featuredDestinations.map((place) => {
                 const idealStay = getDestinationFieldGuide(place.id)?.idealStay;
                 return (
                 <Link
@@ -204,7 +220,7 @@ export function DestinationsSection() {
 
         {/* Pagination Dots */}
         <div className="flex flex-wrap justify-center items-center gap-2 mt-6">
-          {destinations.map((_, index) => (
+          {featuredDestinations.map((_, index) => (
             <button
               key={index}
               onClick={() => scrollToActive(index)}

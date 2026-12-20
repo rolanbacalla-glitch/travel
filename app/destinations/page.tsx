@@ -33,18 +33,77 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { trackEvent } from "@/lib/analytics";
 import { DraftDestinationModal } from "@/components/destinations/DraftDestinationModal";
+import { DestinationShelf } from "@/components/destinations/DestinationShelf";
 import {
   findDestinationTypoSuggestions,
   matchesFieldsFuzzy,
 } from "@/lib/destinations/fuzzyMatch";
 
 const CATEGORIES = [
-  { id: "all", label: "All Destinations", icon: Globe },
-  { id: "islands", label: "Islands", icon: Waves },
+  { id: "all", label: "All Vibes", icon: Globe },
+  { id: "islands", label: "Beaches & Islands", icon: Waves },
   { id: "mountains", label: "Mountains", icon: Mountain },
-  { id: "jungles", label: "Jungles", icon: TreePine },
-  { id: "cities", label: "Urban", icon: MapPin },
+  { id: "jungles", label: "Jungles & Rivers", icon: TreePine },
+  { id: "cities", label: "Cities & Heritage", icon: MapPin },
 ];
+
+const MACRO_REGIONS = ["all", "Luzon", "Palawan", "Visayas", "Mindanao"] as const;
+type MacroRegion = (typeof MACRO_REGIONS)[number];
+
+const INITIAL_GRID_COUNT = 12;
+const GRID_LOAD_STEP = 12;
+
+interface CuratedShelfConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  ids: string[];
+  action?: {
+    label: string;
+    category?: string;
+    region?: MacroRegion;
+    vibe?: string;
+  };
+}
+
+const CURATED_SHELVES: CuratedShelfConfig[] = [
+  {
+    id: "first-time-solo",
+    title: "Best for First-Time Solo Travellers",
+    subtitle: "Easy transport, welcoming local hosts, and naturally social towns.",
+    ids: ["siargao", "el-nido", "boracay", "cebu", "dumaguete", "iloilo"],
+    action: { label: "Browse all", region: "all", category: "all" },
+  },
+  {
+    id: "surf-reefs-sandbars",
+    title: "Surf, Reefs & Sandbars",
+    subtitle: "Mellow breaks, clear turtle reefs, and quiet white-sand bays.",
+    ids: ["la-union", "baler", "malapascua", "bantayan", "port-barton", "balabac"],
+    action: { label: "All islands", category: "islands" },
+  },
+  {
+    id: "cool-highlands-volcanoes",
+    title: "Cool Highlands & Volcanoes",
+    subtitle: "Misty rice terraces, pine ridges, and iconic volcanic lookouts.",
+    ids: ["banaue", "sagada", "baguio", "batanes", "legazpi", "tagaytay", "pinatubo", "bukidnon"],
+    action: { label: "All mountains", category: "mountains" },
+  },
+  {
+    id: "weekend-from-manila",
+    title: "Easy Weekend Hops from Manila",
+    subtitle: "Skip domestic flights — reach these by bus, ferry, or short road trip.",
+    ids: ["tagaytay", "la-union", "puerto-galera", "baler", "hundred-islands", "pinatubo"],
+    action: { label: "All Luzon", region: "Luzon" },
+  },
+];
+
+function getMacroRegion(region?: string): Exclude<MacroRegion, "all"> {
+  const r = (region || "").toLowerCase();
+  if (r.includes("palawan")) return "Palawan";
+  if (r.includes("visayas")) return "Visayas";
+  if (r.includes("mindanao")) return "Mindanao";
+  return "Luzon";
+}
 
 export default function DestinationsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -103,7 +162,18 @@ export default function DestinationsPage() {
     fetchDestinations();
   }, []);
 
-  const activeDestinations = dbDestinations.length > 0 ? dbDestinations : fallbackDestinations;
+  const activeDestinations = React.useMemo(() => {
+    if (dbDestinations.length === 0) return fallbackDestinations;
+    const merged = new Map<string, any>();
+    for (const curated of fallbackDestinations) {
+      merged.set(curated.id, curated);
+    }
+    for (const remote of dbDestinations) {
+      const base = merged.get(remote.id);
+      merged.set(remote.id, base ? { ...base, ...remote } : remote);
+    }
+    return Array.from(merged.values());
+  }, [dbDestinations]);
 
   const navLinks = ["Destinations", "Crew", "Guides", "Safety"];
 
@@ -113,16 +183,21 @@ export default function DestinationsPage() {
     { id: "name-az", label: "A – Z" },
   ];
 
-  const REGIONS = Array.from(new Set(activeDestinations.map(d => d.region))).sort();
   const VIBES = ["Social", "Tranquil", "Adventurous", "Urban", "Mystic", "Historic"];
 
-  const [activeRegion, setActiveRegion] = useState("all");
+  const [activeRegion, setActiveRegion] = useState<MacroRegion>("all");
   const [activeVibe, setActiveVibe] = useState("all");
   const [activeSpendTier, setActiveSpendTier] = useState<SpendTier | "all">("all");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_GRID_COUNT);
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const activeSortLabel = SORT_OPTIONS.find(o => o.id === sortBy)?.label ?? "Popularity";
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_GRID_COUNT);
+  }, [searchQuery, activeCategory, activeRegion, activeVibe, activeSpendTier, sortBy]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -174,11 +249,14 @@ export default function DestinationsPage() {
     ];
   };
 
+  const countryOverview = activeDestinations.find((d) => d.id === "philippines");
+  const phDestinations = activeDestinations.filter((d) => d.id !== "philippines");
+
   const exactQueryMatches = normalizedQuery
     ? activeDestinations.filter((dest) =>
         matchesFieldsFuzzy(normalizedQuery, getDestinationSearchableFields(dest)).exact
       )
-    : activeDestinations;
+    : phDestinations;
 
   const typoSuggestions =
     normalizedQuery && exactQueryMatches.length === 0
@@ -193,7 +271,7 @@ export default function DestinationsPage() {
   const filteredDestinations = allQueryMatches
     .filter((dest) => {
       const matchesCategory = activeCategory === "all" || (dest.tag && dest.tag.toLowerCase() === activeCategory.toLowerCase());
-      const matchesRegion = activeRegion === "all" || dest.region === activeRegion;
+      const matchesRegion = activeRegion === "all" || getMacroRegion(dest.region) === activeRegion;
       const matchesVibe = activeVibe === "all" || (dest.vibe && dest.vibe.toLowerCase().includes(activeVibe.toLowerCase()));
       const matchesTier = activeSpendTier === "all" || getDestinationSpendTier(dest.id) === activeSpendTier;
       return matchesCategory && matchesRegion && matchesVibe && matchesTier;
@@ -206,7 +284,41 @@ export default function DestinationsPage() {
       }
     });
 
+  const isDefaultBrowse =
+    !normalizedQuery &&
+    activeCategory === "all" &&
+    activeRegion === "all" &&
+    activeVibe === "all" &&
+    activeSpendTier === "all";
+
+  const displayedDestinations = isDefaultBrowse
+    ? filteredDestinations.slice(0, visibleCount)
+    : filteredDestinations.slice(0, Math.max(visibleCount, 24));
+  const remainingCount = Math.max(0, filteredDestinations.length - displayedDestinations.length);
+
   const liveSearchMatches = normalizedQuery ? allQueryMatches.slice(0, 5) : [];
+
+  const regionCounts = React.useMemo(() => {
+    const counts: Record<MacroRegion, number> = {
+      all: phDestinations.length,
+      Luzon: 0,
+      Palawan: 0,
+      Visayas: 0,
+      Mindanao: 0,
+    };
+    for (const dest of phDestinations) {
+      counts[getMacroRegion(dest.region)] += 1;
+    }
+    return counts;
+  }, [phDestinations]);
+
+  const applyShelfShortcut = (action: NonNullable<CuratedShelfConfig["action"]>) => {
+    setActiveCategory(action.category ?? "all");
+    setActiveRegion(action.region ?? "all");
+    setActiveVibe(action.vibe ?? "all");
+    setActiveSpendTier("all");
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const scrollToResults = () => {
     if (normalizedQuery && filteredDestinations.length === 0 && allQueryMatches.length > 0) {
@@ -308,7 +420,7 @@ export default function DestinationsPage() {
               transition={{ delay: 0.2 }}
               className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
             >
-              Explore {activeDestinations.length} destinations across the Philippines — selected for solo safety, easy transport, and friendly local hosts.
+              Explore {phDestinations.length} destinations across the Philippines — selected for solo safety, easy transport, and friendly local hosts.
             </motion.p>
 
             <motion.div
@@ -538,190 +650,290 @@ export default function DestinationsPage() {
               </div>
             </div>
           )}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-16">
-            <div className="flex flex-wrap items-center gap-2">
-              {CATEGORIES.map((cat) => (
+          {/* Start-here country overview strip + curated shelves (default discovery mode only) */}
+          {isDefaultBrowse && countryOverview && (
+            <Link
+              href={`/destinations/${countryOverview.id}`}
+              className="group mb-14 flex flex-col sm:flex-row sm:items-center gap-5 p-4 sm:p-5 rounded-2xl bg-white border border-slate/10 shadow-sm hover:shadow-lg hover:border-ocean/25 transition-all"
+            >
+              <div className="relative w-full sm:w-44 aspect-[16/10] sm:aspect-[4/3] rounded-xl overflow-hidden shrink-0 bg-slate">
+                <Image
+                  src={countryOverview.image}
+                  alt={countryOverview.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 176px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-ocean">
+                  New to the Philippines?
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate tracking-tight mt-1">
+                  Start with the full archipelago route guide
+                </h2>
+                <p className="text-sm text-slate/65 font-medium mt-1 leading-relaxed max-w-2xl">
+                  Compare Luzon, Palawan, Visayas, and Mindanao loops, dry seasons, ferry hubs, and solo pacing before picking your stops.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ocean shrink-0 sm:pr-2 group-hover:translate-x-1 transition-transform">
+                Read Guide <ArrowRight className="w-4 h-4" />
+              </span>
+            </Link>
+          )}
+
+          {isDefaultBrowse && (
+            <div className="space-y-14 mb-20">
+              {CURATED_SHELVES.map((shelf) => {
+                const shelfItems = shelf.ids
+                  .map((id) => phDestinations.find((d) => d.id === id))
+                  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+                return (
+                  <DestinationShelf
+                    key={shelf.id}
+                    title={shelf.title}
+                    subtitle={shelf.subtitle}
+                    items={shelfItems}
+                    onSeeAll={
+                      shelf.action
+                        ? () => applyShelfShortcut(shelf.action!)
+                        : undefined
+                    }
+                    seeAllLabel={shelf.action?.label}
+                  />
+                );
+              })}
+            </div>
+          )}
+
+          {/* Full Directory Header + Controls */}
+          <div ref={gridRef} className="scroll-mt-28">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 pb-4 border-b border-slate/10">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-ocean">
+                  Full Directory
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate mt-1">
+                  {activeRegion !== "all"
+                    ? `${activeRegion} Destinations`
+                    : activeCategory !== "all"
+                      ? CATEGORIES.find((c) => c.id === activeCategory)?.label ?? "Destinations"
+                      : "Browse All Destinations"}
+                </h2>
+              </div>
+              <p className="text-sm font-medium text-slate/65 tabular-nums">
+                Showing{" "}
+                <span className="font-bold text-slate">{displayedDestinations.length}</span>{" "}
+                of{" "}
+                <span className="font-bold text-slate">{filteredDestinations.length}</span>{" "}
+                {filteredDestinations.length === 1 ? "hub" : "hubs"}
+              </p>
+            </div>
+
+            {/* Region Quick-Tabs */}
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              {MACRO_REGIONS.map((region) => (
                 <button
-                  key={cat.id}
+                  key={region}
+                  type="button"
                   onClick={() => {
-                    setActiveCategory(cat.id);
-                    trackEvent("destination_filter", { filter_type: "category", value: cat.id });
+                    setActiveRegion(region);
+                    trackEvent("destination_filter", { filter_type: "region", value: region });
                   }}
                   className={cn(
-                    "flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap border-2",
-                    activeCategory === cat.id
-                      ? "bg-slate border-slate text-white shadow-xl shadow-slate/20"
-                      : "bg-white border-slate/5 text-slate/65 hover:border-slate/20 hover:text-slate"
+                    "px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all border whitespace-nowrap tabular-nums",
+                    activeRegion === region
+                      ? "bg-ocean border-ocean text-white shadow-md shadow-ocean/20"
+                      : "bg-white border-slate/10 text-slate/70 hover:border-ocean/30 hover:text-ocean"
                   )}
                 >
-                  <cat.icon className={cn("w-4 h-4", activeCategory === cat.id ? "text-lagoon-light" : "")} />
-                  {cat.label}
+                  {region === "all" ? `All Regions (${regionCounts.all})` : `${region} (${regionCounts[region]})`}
                 </button>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              {/* Filter Dropdown */}
-              <div className="relative" ref={filterRef}>
-                <button
-                  onClick={() => setFilterOpen((v) => !v)}
-                  className={cn(
-                    "flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white border text-xs font-bold transition-all",
-                    activeRegion !== "all" || activeVibe !== "all" || activeSpendTier !== "all"
-                      ? "border-ocean text-ocean ring-4 ring-ocean/5"
-                      : "border-slate/5 text-slate/60 hover:border-slate/20"
-                  )}
-                >
-                  <Filter className="w-4 h-4" />
-                  <span>Filters</span>
-                  {(activeRegion !== "all" || activeVibe !== "all" || activeSpendTier !== "all") && (
-                    <span className="w-2 h-2 rounded-full bg-sunset animate-pulse" />
-                  )}
-                </button>
-
-                <AnimatePresence>
-                  {filterOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute top-full left-0 md:left-auto md:right-0 mt-2 w-[min(18rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate/10 p-5 sm:p-6 z-50"
-                    >
-                      <div className="space-y-6">
-                        <div>
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-xs font-bold uppercase tracking-widest text-slate/65">Region</span>
-                            {activeRegion !== "all" && (
-                              <button onClick={() => setActiveRegion("all")} className="text-xs text-sunset font-bold uppercase hover:underline">Clear</button>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {REGIONS.map(region => (
-                                <button
-                                  key={region}
-                                  onClick={() => {
-                                    setActiveRegion(region);
-                                    trackEvent("destination_filter", { filter_type: "region", value: region });
-                                  }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all",
-                                  activeRegion === region
-                                    ? "bg-slate text-white"
-                                    : "bg-slate/5 text-slate/60 hover:bg-slate/10"
-                                )}
-                              >
-                                {region}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-xs font-bold uppercase tracking-widest text-slate/65">Vibe</span>
-                            {activeVibe !== "all" && (
-                              <button onClick={() => setActiveVibe("all")} className="text-xs text-sunset font-bold uppercase hover:underline">Clear</button>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {VIBES.map(vibe => (
-                              <button
-                                key={vibe}
-                                onClick={() => {
-                                  setActiveVibe(vibe);
-                                  trackEvent("destination_filter", { filter_type: "vibe", value: vibe });
-                                }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all",
-                                  activeVibe === vibe
-                                    ? "bg-ocean text-white"
-                                    : "bg-ocean/5 text-ocean/60 hover:bg-ocean/10"
-                                )}
-                              >
-                                {vibe}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex items-center justify-between mb-4">
-                            <span className="text-xs font-bold uppercase tracking-widest text-slate/65">Spend Tier</span>
-                            {activeSpendTier !== "all" && (
-                              <button onClick={() => setActiveSpendTier("all")} className="text-xs text-sunset font-bold uppercase hover:underline">Clear</button>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {SPEND_TIER_OPTIONS.map((tier) => (
-                              <button
-                                key={tier}
-                                onClick={() => {
-                                  setActiveSpendTier(tier);
-                                  trackEvent("destination_filter", { filter_type: "spend_tier", value: tier });
-                                }}
-                                className={cn(
-                                  "px-3 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all",
-                                  activeSpendTier === tier
-                                    ? "bg-slate text-white"
-                                    : "bg-slate/5 text-slate/65 hover:bg-slate/10"
-                                )}
-                              >
-                                {tier}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+              <div className="flex flex-wrap items-center gap-2">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveCategory(cat.id);
+                      trackEvent("destination_filter", { filter_type: "category", value: cat.id });
+                    }}
+                    className={cn(
+                      "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap border",
+                      activeCategory === cat.id
+                        ? "bg-slate border-slate text-white shadow-lg shadow-slate/15"
+                        : "bg-white border-slate/10 text-slate/65 hover:border-slate/25 hover:text-slate"
+                    )}
+                  >
+                    <cat.icon className={cn("w-3.5 h-3.5", activeCategory === cat.id ? "text-lagoon-light" : "")} />
+                    {cat.label}
+                  </button>
+                ))}
               </div>
 
-              {/* Sort Dropdown */}
-              <div className="relative" ref={sortRef}>
-                <button
-                  onClick={() => setSortOpen((v) => !v)}
-                  className="flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white border border-slate/5 text-xs font-bold text-slate shadow-sm hover:border-slate/20 transition-all"
-                >
-                  <span className="text-xs font-bold uppercase tracking-widest text-slate/65 mr-1">Sort:</span>
-                  {activeSortLabel}
-                  <ChevronDown className={`w-4 h-4 text-ocean transition-transform duration-200 ${sortOpen ? "rotate-180" : ""}`} />
-                </button>
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Filter Dropdown (Vibe & Spend Tier) */}
+                <div className="relative" ref={filterRef}>
+                  <button
+                    type="button"
+                    onClick={() => setFilterOpen((v) => !v)}
+                    className={cn(
+                      "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-white border text-xs font-bold transition-all",
+                      activeVibe !== "all" || activeSpendTier !== "all"
+                        ? "border-ocean text-ocean ring-4 ring-ocean/5"
+                        : "border-slate/10 text-slate/65 hover:border-slate/25"
+                    )}
+                  >
+                    <Filter className="w-3.5 h-3.5" />
+                    <span>More Filters</span>
+                    {(activeVibe !== "all" || activeSpendTier !== "all") && (
+                      <span className="w-2 h-2 rounded-full bg-sunset animate-pulse" />
+                    )}
+                  </button>
 
-                <AnimatePresence>
-                  {sortOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute top-full right-0 mt-2 w-52 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden z-50"
-                    >
-                      {SORT_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.id}
-                          onClick={() => { setSortBy(opt.id); setSortOpen(false); }}
-                          className={`w-full text-left px-5 py-3 text-xs font-bold uppercase tracking-widest transition-colors ${sortBy === opt.id
-                              ? "bg-slate text-white"
-                              : "text-slate/60 hover:bg-slate/5 hover:text-slate"
-                            }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                  <AnimatePresence>
+                    {filterOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute top-full left-0 md:left-auto md:right-0 mt-2 w-[min(18rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-2xl border border-slate/10 p-5 sm:p-6 z-50"
+                      >
+                        <div className="space-y-6">
+                          <div>
+                            <div className="flex items-center justify-between mb-3">
+                              <span className="text-xs font-bold uppercase tracking-widest text-slate/65">Vibe</span>
+                              {activeVibe !== "all" && (
+                                <button type="button" onClick={() => setActiveVibe("all")} className="text-xs text-sunset font-bold uppercase hover:underline">Clear</button>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {VIBES.map(vibe => (
+                                <button
+                                  key={vibe}
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveVibe(vibe);
+                                    trackEvent("destination_filter", { filter_type: "vibe", value: vibe });
+                                  }}
+                                  className={cn(
+                                    "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all",
+                                    activeVibe === vibe
+                                      ? "bg-ocean text-white"
+                                      : "bg-ocean/5 text-ocean/70 hover:bg-ocean/10"
+                                  )}
+                                >
+                                  {vibe}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between mb-3">
+                              <span className="text-xs font-bold uppercase tracking-widest text-slate/65">Spend Tier</span>
+                              {activeSpendTier !== "all" && (
+                                <button type="button" onClick={() => setActiveSpendTier("all")} className="text-xs text-sunset font-bold uppercase hover:underline">Clear</button>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {SPEND_TIER_OPTIONS.map((tier) => (
+                                <button
+                                  key={tier}
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveSpendTier(tier);
+                                    trackEvent("destination_filter", { filter_type: "spend_tier", value: tier });
+                                  }}
+                                  className={cn(
+                                    "px-3 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all",
+                                    activeSpendTier === tier
+                                      ? "bg-slate text-white"
+                                      : "bg-slate/5 text-slate/65 hover:bg-slate/10"
+                                  )}
+                                >
+                                  {tier}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Sort Dropdown */}
+                <div className="relative" ref={sortRef}>
+                  <button
+                    type="button"
+                    onClick={() => setSortOpen((v) => !v)}
+                    className="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-white border border-slate/10 text-xs font-bold text-slate shadow-sm hover:border-slate/25 transition-all"
+                  >
+                    <span className="text-xs font-bold uppercase tracking-widest text-slate/65 mr-1">Sort:</span>
+                    {activeSortLabel}
+                    <ChevronDown className={`w-4 h-4 text-ocean transition-transform duration-200 ${sortOpen ? "rotate-180" : ""}`} />
+                  </button>
+
+                  <AnimatePresence>
+                    {sortOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute top-full right-0 mt-2 w-52 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden z-50"
+                      >
+                        {SORT_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => { setSortBy(opt.id); setSortOpen(false); }}
+                            className={`w-full text-left px-5 py-3 text-xs font-bold uppercase tracking-widest transition-colors ${sortBy === opt.id
+                                ? "bg-slate text-white"
+                                : "text-slate/60 hover:bg-slate/5 hover:text-slate"
+                              }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
+
+            {/* Active Filter Chips Clear Bar */}
+            {!isDefaultBrowse && !normalizedQuery && (
+              <div className="flex flex-wrap items-center gap-2 mb-8">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory("all");
+                    setActiveRegion("all");
+                    setActiveVibe("all");
+                    setActiveSpendTier("all");
+                  }}
+                  className="text-xs font-bold text-sunset hover:underline inline-flex items-center gap-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Reset all filters
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Grid */}
           <motion.div
             layout
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
           >
             <AnimatePresence mode="popLayout">
-              {filteredDestinations.map((dest) => {
+              {displayedDestinations.map((dest) => {
                 const idealStay = getDestinationFieldGuide(dest.id)?.idealStay;
                 const spendTier = getDestinationSpendTier(dest.id);
                 return (
@@ -803,6 +1015,40 @@ export default function DestinationsPage() {
               })}
             </AnimatePresence>
           </motion.div>
+
+          {/* Progressive Load More / Collapse */}
+          {filteredDestinations.length > INITIAL_GRID_COUNT && (
+            <div className="mt-14 flex flex-col items-center gap-3">
+              <p className="text-xs font-semibold text-slate/55 uppercase tracking-widest tabular-nums">
+                Showing {displayedDestinations.length} of {filteredDestinations.length} destinations
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {remainingCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + GRID_LOAD_STEP)}
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-slate hover:bg-ocean text-white font-bold text-xs uppercase tracking-widest transition-colors shadow-lg focus-ring"
+                  >
+                    Show {Math.min(GRID_LOAD_STEP, remainingCount)} more{" "}
+                    {Math.min(GRID_LOAD_STEP, remainingCount) === 1 ? "destination" : "destinations"}
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                )}
+                {visibleCount > INITIAL_GRID_COUNT && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisibleCount(INITIAL_GRID_COUNT);
+                      gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-slate/15 text-slate/70 hover:text-slate hover:border-slate/30 font-bold text-xs uppercase tracking-widest transition-colors focus-ring"
+                  >
+                    Show fewer
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {filteredDestinations.length === 0 && (
             <motion.div
