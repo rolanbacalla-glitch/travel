@@ -361,7 +361,7 @@ export default function GuidesPage() {
                       <span className="text-sm font-bold tabular-nums">{dest.rating}</span>
                     </div>
                     <div className="w-1 h-1 rounded-full bg-white/40" />
-                    <span className="text-xs sm:text-sm font-medium">Recommended by 2,000+ travellers</span>
+                    <span className="text-xs sm:text-sm font-medium">Curated for solo travellers</span>
                   </div>
                 </div>
               </div>

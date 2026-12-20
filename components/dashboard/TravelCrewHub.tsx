@@ -613,7 +613,7 @@ export function TravelCrewHub({
                     href="/destinations"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-sunset hover:underline"
                   >
-                    Explore All 16 Hubs
+                    Explore All Destinations
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

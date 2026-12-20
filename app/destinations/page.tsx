@@ -298,20 +298,6 @@ export default function DestinationsPage() {
 
   const liveSearchMatches = normalizedQuery ? allQueryMatches.slice(0, 5) : [];
 
-  const regionCounts = React.useMemo(() => {
-    const counts: Record<MacroRegion, number> = {
-      all: phDestinations.length,
-      Luzon: 0,
-      Palawan: 0,
-      Visayas: 0,
-      Mindanao: 0,
-    };
-    for (const dest of phDestinations) {
-      counts[getMacroRegion(dest.region)] += 1;
-    }
-    return counts;
-  }, [phDestinations]);
-
   const applyShelfShortcut = (action: NonNullable<CuratedShelfConfig["action"]>) => {
     setActiveCategory(action.category ?? "all");
     setActiveRegion(action.region ?? "all");
@@ -420,7 +406,7 @@ export default function DestinationsPage() {
               transition={{ delay: 0.2 }}
               className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
             >
-              Explore {phDestinations.length} destinations across the Philippines — selected for solo safety, easy transport, and friendly local hosts.
+              Explore curated destinations across the Philippines — selected for solo safety, easy transport, and friendly local hosts.
             </motion.p>
 
             <motion.div
@@ -556,8 +542,7 @@ export default function DestinationsPage() {
                           className="w-full px-5 py-3 bg-slate/[0.03] hover:bg-slate/[0.06] text-xs font-bold text-sunset flex items-center justify-between transition-colors border-t border-slate/10"
                         >
                           <span>
-                            View all {allQueryMatches.length}{" "}
-                            {allQueryMatches.length === 1 ? "destination" : "destinations"} matching &ldquo;
+                            View all matches for &ldquo;
                             {isUsingTypoFallback ? typoSuggestions[0].label : searchQuery.trim()}&rdquo;
                           </span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -620,11 +605,7 @@ export default function DestinationsPage() {
                   </>
                 ) : (
                   <>
-                    Showing{" "}
-                    <span className="font-bold text-slate tabular-nums">
-                      {filteredDestinations.length}
-                    </span>{" "}
-                    {filteredDestinations.length === 1 ? "destination" : "destinations"} for{" "}
+                    Matches for{" "}
                     <span className="font-bold text-slate">&ldquo;{searchQuery.trim()}&rdquo;</span>
                   </>
                 )}
@@ -721,13 +702,6 @@ export default function DestinationsPage() {
                       : "Browse All Destinations"}
                 </h2>
               </div>
-              <p className="text-sm font-medium text-slate/65 tabular-nums">
-                Showing{" "}
-                <span className="font-bold text-slate">{displayedDestinations.length}</span>{" "}
-                of{" "}
-                <span className="font-bold text-slate">{filteredDestinations.length}</span>{" "}
-                {filteredDestinations.length === 1 ? "hub" : "hubs"}
-              </p>
             </div>
 
             {/* Region Quick-Tabs */}
@@ -747,7 +721,7 @@ export default function DestinationsPage() {
                       : "bg-white border-slate/10 text-slate/70 hover:border-ocean/30 hover:text-ocean"
                   )}
                 >
-                  {region === "all" ? `All Regions (${regionCounts.all})` : `${region} (${regionCounts[region]})`}
+                  {region === "all" ? "All Regions" : region}
                 </button>
               ))}
             </div>
@@ -1019,9 +993,6 @@ export default function DestinationsPage() {
           {/* Progressive Load More / Collapse */}
           {filteredDestinations.length > INITIAL_GRID_COUNT && (
             <div className="mt-14 flex flex-col items-center gap-3">
-              <p className="text-xs font-semibold text-slate/55 uppercase tracking-widest tabular-nums">
-                Showing {displayedDestinations.length} of {filteredDestinations.length} destinations
-              </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {remainingCount > 0 && (
                   <button
@@ -1029,8 +1000,7 @@ export default function DestinationsPage() {
                     onClick={() => setVisibleCount((prev) => prev + GRID_LOAD_STEP)}
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-slate hover:bg-ocean text-white font-bold text-xs uppercase tracking-widest transition-colors shadow-lg focus-ring"
                   >
-                    Show {Math.min(GRID_LOAD_STEP, remainingCount)} more{" "}
-                    {Math.min(GRID_LOAD_STEP, remainingCount) === 1 ? "destination" : "destinations"}
+                    Show more destinations
                     <ChevronDown className="w-4 h-4" />
                   </button>
                 )}

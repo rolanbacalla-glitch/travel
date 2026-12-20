@@ -28,7 +28,6 @@ export function DestinationsSection() {
   const featuredDestinations = FEATURED_DESTINATION_IDS
     .map((id) => destinations.find((d) => d.id === id))
     .filter((d): d is NonNullable<typeof d> => Boolean(d));
-  const totalPhCount = destinations.filter((d) => d.id !== "philippines").length;
 
   const getCardStep = useCallback(() => {
     const firstCard = scrollRef.current?.firstElementChild?.firstElementChild as HTMLElement | null;
@@ -118,7 +117,7 @@ export function DestinationsSection() {
             href="/destinations"
             className="group flex items-center gap-3 text-slate font-bold tracking-tight hover:text-ocean transition-colors duration-200"
           >
-            <span>Explore All {totalPhCount} Destinations</span>
+            <span>Explore All Destinations</span>
             <div className="w-10 h-10 rounded-full border border-slate/15 flex items-center justify-center group-hover:bg-ocean group-hover:border-ocean group-hover:text-white transition-all duration-300">
               <ArrowRight className="w-4 h-4" />
             </div>

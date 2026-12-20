@@ -18,7 +18,7 @@ export function ActionLinksSection() {
     },
     {
       title: "Explore Destinations",
-      desc: "Discover 87+ vetted locations across Southeast Asia tailored for solo safety.",
+      desc: "Discover vetted places across the Philippines and beyond, tailored for solo safety.",
       href: "/destinations",
       icon: Map,
       color: "bg-sunset",
