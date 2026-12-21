@@ -11,9 +11,9 @@ import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
 import { GUIDE_DESTINATIONS, destinations } from "@/lib/data";
 import {
-  getDestinationFieldGuide,
-  getDestinationWaterfallNames,
-} from "@/lib/data/destinationGuides";
+  getDestinationGuideSummary,
+  getDestinationWaterfallNamesSummary,
+} from "@/lib/data/destinationGuideSummaries";
 import { getFestivalsForDestination } from "@/lib/data/festivals";
 
 export default function GuideDetailPage() {
@@ -33,8 +33,8 @@ export default function GuideDetailPage() {
 
   const curatedGuide = GUIDE_DESTINATIONS.find((g) => g.id === id);
   const destMatch = destinations.find((d) => d.id === id);
-  const fieldGuide = getDestinationFieldGuide(id);
-  const waterfalls = getDestinationWaterfallNames(id);
+  const fieldGuide = getDestinationGuideSummary(id);
+  const waterfalls = getDestinationWaterfallNamesSummary(id);
   const festivals = getFestivalsForDestination(id);
 
   const guide = curatedGuide
@@ -44,7 +44,7 @@ export default function GuideDetailPage() {
           id: destMatch.id,
           title: destMatch.title,
           tagline: destMatch.tagline,
-          desc: destMatch.description || fieldGuide?.overviewParagraphs?.[0] || destMatch.tagline,
+          desc: destMatch.description || fieldGuide?.overviewLead || destMatch.tagline,
           image: destMatch.image,
           safetyScore: `${destMatch.rating.toFixed(1)}/5`,
           rating: destMatch.rating,
@@ -105,6 +105,7 @@ export default function GuideDetailPage() {
             src={guide.image}
             alt={guide.title}
             fill
+            sizes="100vw"
             className="object-cover"
             priority
           />
@@ -234,7 +235,7 @@ export default function GuideDetailPage() {
                 <li className="flex items-start gap-3">
                   <span className="text-sunset font-bold tabular-nums">03.</span>
                   <span>
-                    {fieldGuide?.logistics.medicalAndSafety ||
+                    {fieldGuide?.medicalAndSafety ||
                       "Respect local customs, confirm fares upfront, and check PAGASA weather advisories before sea crossings."}
                   </span>
                 </li>
@@ -244,7 +245,7 @@ export default function GuideDetailPage() {
             <div className="space-y-3 pt-6 border-t border-slate/10">
               <h2 className="text-xl sm:text-2xl font-bold text-slate">Getting Around</h2>
               <p className="text-slate/75 leading-relaxed text-sm sm:text-base">
-                {fieldGuide?.logistics.gettingAround ||
+                {fieldGuide?.gettingAround ||
                   "Tricycles, vans, and motorbikes are the main modes of local transport. Always agree on fares before boarding, and wear a helmet with a valid licence if renting a scooter."}
               </p>
             </div>

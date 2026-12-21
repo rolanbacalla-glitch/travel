@@ -23,10 +23,10 @@ import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
 import { destinations } from "@/lib/data";
 import {
-  destinationHasWaterfalls,
-  getDestinationFieldGuide,
-  getDestinationWaterfallNames,
-} from "@/lib/data/destinationGuides";
+  destinationHasWaterfallsSummary,
+  getDestinationGuideSummary,
+  getDestinationWaterfallNamesSummary,
+} from "@/lib/data/destinationGuideSummaries";
 import {
   FESTIVAL_CATEGORIES,
   FESTIVAL_MONTHS,
@@ -154,11 +154,11 @@ export default function GuidesPage() {
     return destinations
       .filter((d) => d.id !== "philippines")
       .map((d) => {
-        const fieldGuide = getDestinationFieldGuide(d.id);
-        const waterfalls = getDestinationWaterfallNames(d.id);
-        const hasWaterfalls = destinationHasWaterfalls(d.id);
+        const fieldGuide = getDestinationGuideSummary(d.id);
+        const waterfalls = getDestinationWaterfallNamesSummary(d.id);
+        const hasWaterfalls = destinationHasWaterfallsSummary(d.id);
         const festivals = getFestivalsForDestination(d.id);
-        const landmarkNames = fieldGuide?.landmarks.map((l) => l.name) ?? [];
+        const landmarkNames = fieldGuide?.landmarkNames ?? [];
         return {
           ...d,
           idealStay: fieldGuide?.idealStay ?? "3 – 5 days",
@@ -260,6 +260,7 @@ export default function GuidesPage() {
             src="https://images.pexels.com/photos/1450360/pexels-photo-1450360.jpeg?auto=compress&cs=tinysrgb&w=1200"
             alt="Siargao Coastline"
             fill
+            sizes="100vw"
             className="object-cover"
             priority
           />

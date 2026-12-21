@@ -1,6 +1,11 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, OAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from "firebase/app-check";
 import { getAnalytics, isSupported, logEvent } from "firebase/analytics";
@@ -8,14 +13,32 @@ import firebaseConfig from "../firebase-applet-config.json";
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Connect to the provisioned Firebase Auth & Firestore instance
+// Connect to the provisioned Firebase Auth & Firestore instance with client-side IndexedDB caching
 const configuredDatabaseId = (
   firebaseConfig as { firestoreDatabaseId?: string }
 ).firestoreDatabaseId;
+
+function createFirestoreClient() {
+  if (typeof window !== "undefined") {
+    try {
+      return configuredDatabaseId
+        ? initializeFirestore(
+            app,
+            { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) },
+            configuredDatabaseId
+          )
+        : initializeFirestore(app, {
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+          });
+    } catch {
+      // Already initialized or browser blocks IndexedDB (e.g. strict private browsing)
+    }
+  }
+  return configuredDatabaseId ? getFirestore(app, configuredDatabaseId) : getFirestore(app);
+}
+
 export const auth = getAuth(app);
-export const db: any = configuredDatabaseId
-  ? getFirestore(app, configuredDatabaseId)
-  : getFirestore(app);
+export const db: any = createFirestoreClient();
 export const storage = getStorage(app);
 
 let appCheck: AppCheck | null = null;

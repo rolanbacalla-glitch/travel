@@ -41,6 +41,10 @@ import { getFestivalsForDestination } from "@/lib/data/festivals";
 import { cn } from "@/lib/utils";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import {
+  getCachedDestination,
+  setCachedDestination,
+} from "@/lib/destinations/cache";
 import { trackEvent } from "@/lib/analytics";
 
 const SAVED_STORAGE_KEY = "travelkin_saved_destinations";
@@ -112,8 +116,26 @@ export default function DestinationDetail() {
   const { id } = useParams();
   const destId = typeof id === "string" ? id : Array.isArray(id) ? id[0] : "";
 
-  const [destination, setDestination] = useState<DestinationMetadata | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialDestination = React.useMemo(() => {
+    if (!destId) return null;
+    const cached = getCachedDestination(destId);
+    const fallback = fallbackDestinations.find((d) => d.id === destId);
+    const guide = getDestinationFieldGuide(destId);
+    if (cached) {
+      return {
+        ...(fallback || ({} as DestinationMetadata)),
+        ...cached,
+        fieldGuide: guide ?? fallback?.fieldGuide,
+      } as DestinationMetadata;
+    }
+    if (fallback) {
+      return { ...fallback, fieldGuide: guide } as DestinationMetadata;
+    }
+    return null;
+  }, [destId]);
+
+  const [destination, setDestination] = useState<DestinationMetadata | null>(initialDestination);
+  const [loading, setLoading] = useState(!initialDestination);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [viewMode, setViewMode] = useState<"guide" | "logistics">("guide");
@@ -127,9 +149,14 @@ export default function DestinationDetail() {
   const navLinks = ["Destinations", "Crew", "Guides", "Safety"];
 
   useEffect(() => {
+    if (!destId) return;
+    if (initialDestination) {
+      setDestination(initialDestination);
+      setLoading(false);
+    }
+
     const fetchDestination = async () => {
       try {
-        if (!destId) return;
         const fallback = fallbackDestinations.find((d) => d.id === destId);
         const guide = getDestinationFieldGuide(destId);
 
@@ -154,14 +181,22 @@ export default function DestinationDetail() {
               ? remote.gallery
               : fallback?.gallery || [];
 
-          setDestination({
+          const mergedDest = {
             ...(fallback || ({} as DestinationMetadata)),
             ...remote,
             id: docSnap.id,
             image: mergedImage,
             gallery: mergedGallery,
             fieldGuide: guide ?? fallback?.fieldGuide,
-          } as DestinationMetadata);
+          } as DestinationMetadata;
+
+          setDestination(mergedDest);
+          setCachedDestination(destId, {
+            ...remote,
+            id: docSnap.id,
+            image: mergedImage,
+            gallery: mergedGallery,
+          });
         } else if (fallback) {
           setDestination({ ...fallback, fieldGuide: guide });
         } else {
@@ -171,13 +206,13 @@ export default function DestinationDetail() {
         const fallback = fallbackDestinations.find((d) => d.id === destId);
         const guide = getDestinationFieldGuide(destId);
         if (fallback) setDestination({ ...fallback, fieldGuide: guide });
-        else setDestination(null);
+        else if (!initialDestination) setDestination(null);
       } finally {
         setLoading(false);
       }
     };
     fetchDestination();
-  }, [destId]);
+  }, [destId, initialDestination]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -336,6 +371,7 @@ export default function DestinationDetail() {
             src={destination.image}
             alt={destination.title}
             fill
+            sizes="100vw"
             className="object-cover"
             priority
           />

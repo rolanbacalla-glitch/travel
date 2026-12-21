@@ -25,13 +25,17 @@ import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
 import { destinations as fallbackDestinations, DESTINATION_HERO_IMAGES } from "@/lib/data";
 import {
-  destinationHasWaterfalls,
-  getDestinationFieldGuide,
-  getDestinationSpendTier,
-  getDestinationWaterfallNames,
+  destinationHasWaterfallsSummary,
+  getDestinationGuideSummary,
+  getDestinationSpendTierSummary,
+  getDestinationWaterfallNamesSummary,
   SPEND_TIER_OPTIONS,
   type SpendTier,
-} from "@/lib/data/destinationGuides";
+} from "@/lib/data/destinationGuideSummaries";
+import {
+  getCachedDestinationsList,
+  setCachedDestinationsList,
+} from "@/lib/destinations/cache";
 import { getFestivalsForDestination } from "@/lib/data/festivals";
 import { cn } from "@/lib/utils";
 import { collection, getDocs } from "firebase/firestore";
@@ -144,6 +148,12 @@ export default function DestinationsPage() {
   };
 
   useEffect(() => {
+    const cached = getCachedDestinationsList();
+    if (cached && cached.length > 0) {
+      setDbDestinations(cached);
+      setLoading(false);
+    }
+
     const fetchDestinations = async () => {
       try {
         if (!db) throw new Error("DB not ready");
@@ -167,8 +177,11 @@ export default function DestinationsPage() {
           });
         });
         setDbDestinations(data);
+        setCachedDestinationsList(data);
       } catch (error) {
-        console.warn("Failed to fetch destinations from Firebase. Falling back to static data.");
+        if (!cached) {
+          console.warn("Failed to fetch destinations from Firebase. Falling back to static data.");
+        }
       } finally {
         setLoading(false);
       }
@@ -250,14 +263,14 @@ export default function DestinationsPage() {
   const getDestinationSearchableFields = (dest: any): (string | undefined)[] => {
     const categoryLabel =
       CATEGORIES.find((c) => c.id === (dest.tag || "").toLowerCase())?.label ?? "";
-    const guide = getDestinationFieldGuide(dest.id);
-    const waterfallNames = getDestinationWaterfallNames(dest.id);
+    const guide = getDestinationGuideSummary(dest.id);
+    const waterfallNames = getDestinationWaterfallNamesSummary(dest.id);
     const festivalNames = getFestivalsForDestination(dest.id).flatMap((f) => [
       f.name,
       f.monthLabel,
       f.category,
     ]);
-    const landmarkNames = guide?.landmarks.map((l) => `${l.name} ${l.category}`) ?? [];
+    const landmarkNames = guide?.landmarkNames ?? [];
     return [
       dest.title,
       dest.id?.replace(/-/g, " "),
@@ -268,7 +281,7 @@ export default function DestinationsPage() {
       categoryLabel,
       dest.region,
       dest.vibe,
-      destinationHasWaterfalls(dest.id) ? "waterfall waterfalls falls" : "",
+      destinationHasWaterfallsSummary(dest.id) ? "waterfall waterfalls falls" : "",
       ...waterfallNames,
       ...festivalNames,
       ...landmarkNames,
@@ -298,12 +311,12 @@ export default function DestinationsPage() {
     .filter((dest) => {
       const matchesCategory =
         activeCategory === "all" ||
-        (activeCategory === "waterfalls" && destinationHasWaterfalls(dest.id)) ||
+        (activeCategory === "waterfalls" && destinationHasWaterfallsSummary(dest.id)) ||
         (activeCategory === "festivals" && getFestivalsForDestination(dest.id).length > 0) ||
         (dest.tag && dest.tag.toLowerCase() === activeCategory.toLowerCase());
       const matchesRegion = activeRegion === "all" || getMacroRegion(dest.region) === activeRegion;
       const matchesVibe = activeVibe === "all" || (dest.vibe && dest.vibe.toLowerCase().includes(activeVibe.toLowerCase()));
-      const matchesTier = activeSpendTier === "all" || getDestinationSpendTier(dest.id) === activeSpendTier;
+      const matchesTier = activeSpendTier === "all" || getDestinationSpendTierSummary(dest.id) === activeSpendTier;
       return matchesCategory && matchesRegion && matchesVibe && matchesTier;
     })
     .sort((a, b) => {
@@ -938,8 +951,8 @@ export default function DestinationsPage() {
           >
             <AnimatePresence mode="popLayout">
               {displayedDestinations.map((dest) => {
-                const idealStay = getDestinationFieldGuide(dest.id)?.idealStay;
-                const spendTier = getDestinationSpendTier(dest.id);
+                const idealStay = getDestinationGuideSummary(dest.id)?.idealStay;
+                const spendTier = getDestinationSpendTierSummary(dest.id);
                 return (
                 <motion.div
                   key={dest.id}
