@@ -4,17 +4,22 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Star, Shield, MapPin, Calendar, Users, ArrowRight } from "lucide-react";
+import { ArrowLeft, Star, Shield, Calendar, Users, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
-import { GUIDE_DESTINATIONS } from "@/lib/data";
+import { GUIDE_DESTINATIONS, destinations } from "@/lib/data";
+import {
+  getDestinationFieldGuide,
+  getDestinationWaterfallNames,
+} from "@/lib/data/destinationGuides";
+import { getFestivalsForDestination } from "@/lib/data/festivals";
 
 export default function GuideDetailPage() {
   const params = useParams();
-  const id = params.id as string;
-  
+  const id = typeof params.id === "string" ? params.id : Array.isArray(params.id) ? params.id[0] : "";
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -26,13 +31,32 @@ export default function GuideDetailPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const guide = GUIDE_DESTINATIONS.find((g) => g.id === id);
+  const curatedGuide = GUIDE_DESTINATIONS.find((g) => g.id === id);
+  const destMatch = destinations.find((d) => d.id === id);
+  const fieldGuide = getDestinationFieldGuide(id);
+  const waterfalls = getDestinationWaterfallNames(id);
+  const festivals = getFestivalsForDestination(id);
+
+  const guide = curatedGuide
+    ? curatedGuide
+    : destMatch
+      ? {
+          id: destMatch.id,
+          title: destMatch.title,
+          tagline: destMatch.tagline,
+          desc: destMatch.description || fieldGuide?.overviewParagraphs?.[0] || destMatch.tagline,
+          image: destMatch.image,
+          safetyScore: `${destMatch.rating.toFixed(1)}/5`,
+          rating: destMatch.rating,
+          tags: [destMatch.region, destMatch.vibe, ...(waterfalls.length > 0 ? ["Waterfalls"] : [])],
+        }
+      : null;
 
   const navLinks = ["Destinations", "Crew", "Guides", "Safety"];
 
   if (!guide) {
     return (
-      <div className="min-h-screen bg-sand flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-sand flex flex-col items-center justify-center px-6 text-center">
         <h1 className="text-4xl font-bold text-slate mb-4">Guide not found</h1>
         <Link href="/guides" className="text-sunset font-bold hover:underline">
           Return to Guides
@@ -68,13 +92,16 @@ export default function GuideDetailPage() {
         </div>
 
         <div className="relative z-20 max-w-5xl mx-auto px-6 text-center">
-          <Link href="/guides" className="inline-flex items-center gap-2 text-white/85 hover:text-white transition-colors font-bold text-xs uppercase tracking-widest mb-6">
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-2 text-white/85 hover:text-white transition-colors font-semibold text-xs uppercase tracking-widest mb-6"
+          >
             <ArrowLeft className="w-4 h-4" /> Back to Guides
           </Link>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-bold text-white mb-5 leading-tight"
+            className="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-5 leading-tight [text-wrap:balance]"
           >
             {guide.title}
           </motion.h1>
@@ -82,7 +109,7 @@ export default function GuideDetailPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-xl md:text-2xl text-lagoon-light font-semibold"
+            className="text-lg sm:text-xl md:text-2xl text-lagoon-light font-semibold"
           >
             {guide.tagline}
           </motion.p>
@@ -90,73 +117,142 @@ export default function GuideDetailPage() {
       </section>
 
       <section className="py-12 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 md:p-12 -mt-20 sm:-mt-32 relative z-30 border border-slate-100">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-6 mb-8 sm:mb-10 pb-8 sm:pb-10 border-b border-slate-100">
-            <div className="flex items-center gap-2 text-slate font-bold text-sm sm:text-base">
-              <Star className="w-5 h-5 text-sunset fill-sunset" />
-              {guide.rating} Rating
+        <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 md:p-12 -mt-20 sm:-mt-32 relative z-30 border border-slate/10">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-slate/10">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate/75 font-medium">
+              <span className="inline-flex items-center gap-1.5 font-bold text-slate tabular-nums">
+                <Star className="w-4 h-4 text-sunset fill-sunset" />
+                {guide.rating}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate">
+                <Shield className="w-4 h-4 text-emerald-600" />
+                Solo Rating {guide.safetyScore}
+              </span>
+              {fieldGuide && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{fieldGuide.idealStay}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Best: {fieldGuide.bestMonths}</span>
+                </>
+              )}
             </div>
-            <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-300" />
-            <div className="flex items-center gap-2 text-slate font-bold text-sm sm:text-base">
-              <Shield className="w-5 h-5 text-emerald-500" />
-              Safety Score: {guide.safetyScore}
-            </div>
-            <div className="hidden sm:block w-1 h-1 rounded-full bg-slate-300" />
-            <div className="flex flex-wrap gap-2">
-              {guide.tags.map(tag => (
-                <span key={tag} className="px-3 py-1 rounded-full bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-widest border border-slate-200">
-                  {tag}
-                </span>
-              ))}
-            </div>
+
+            {destMatch && (
+              <Link
+                href={`/destinations/${destMatch.id}`}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-ocean hover:underline whitespace-nowrap shrink-0"
+              >
+                <span>Open Full Field Guide</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
 
-          <div className="prose prose-lg prose-slate max-w-none">
-            <p className="text-slate-600 leading-relaxed text-xl mb-8">
+          <div className="space-y-10">
+            <p className="text-slate/80 leading-relaxed text-lg sm:text-xl">
               {guide.desc}
             </p>
-            
-            <h3 className="text-2xl font-bold text-slate mb-4 mt-12">Solo Survival Tips</h3>
-            <ul className="space-y-4 text-slate-600">
-              <li className="flex items-start gap-3">
-                <span className="text-sunset font-bold mt-1">1.</span>
-                <span>Connect with local communities and verified solo travellers through our app to plan your days.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-sunset font-bold mt-1">2.</span>
-                <span>Keep your emergency contacts updated in your Kin profile. Our 24/7 team monitors local alerts.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="text-sunset font-bold mt-1">3.</span>
-                <span>Respect local customs and environments. Leave no trace, and support local businesses wherever possible.</span>
-              </li>
-            </ul>
 
-            <h3 className="text-2xl font-bold text-slate mb-4 mt-12">Getting Around</h3>
-            <p className="text-slate-600 leading-relaxed mb-12">
-              Tricycles and motorbikes are the main mode of transport. Always negotiate fares before hopping in, or use trusted local apps if available. If renting a scooter, ensure you have an international licence and always wear a helmet—safety first.
-            </p>
+            {waterfalls.length > 0 && (
+              <div className="space-y-3 pt-6 border-t border-slate/10">
+                <h2 className="text-xl font-bold text-slate">Waterfalls to Visit</h2>
+                <p className="text-sm sm:text-base text-slate/75 leading-relaxed">
+                  {waterfalls.join(" · ")}
+                </p>
+              </div>
+            )}
+
+            {festivals.length > 0 && (
+              <div className="space-y-4 pt-6 border-t border-slate/10">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h2 className="text-xl font-bold text-slate">Seasonal Festivals &amp; Events</h2>
+                  <Link
+                    href="/guides#festivals"
+                    className="text-xs font-semibold text-sunset hover:underline whitespace-nowrap"
+                  >
+                    Full calendar →
+                  </Link>
+                </div>
+                <div className="divide-y divide-slate/10 border-t border-b border-slate/10">
+                  {festivals.map((event) => (
+                    <div key={event.id} className="py-4 space-y-1.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="text-base font-bold text-slate">{event.name}</h3>
+                        <span className="text-xs font-semibold text-slate/60">
+                          {event.monthLabel} · {event.crowdLevel}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-sunset">
+                        {event.bookingLeadTime}
+                      </p>
+                      <p className="text-sm text-slate/75 leading-relaxed">
+                        {event.soloSafetyTip}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-4 pt-6 border-t border-slate/10">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate">Solo Survival Tips</h2>
+              <ul className="space-y-3 text-slate/75 text-sm sm:text-base">
+                <li className="flex items-start gap-3">
+                  <span className="text-sunset font-bold tabular-nums">01.</span>
+                  <span>
+                    Connect with verified solo travellers in your destination hub to split private boats, vans, and accredited local guides.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-sunset font-bold tabular-nums">02.</span>
+                  <span>
+                    Save your emergency contacts inside your offline Safety Vault and download offline maps before heading into islands, canyons, or mountain passes.
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="text-sunset font-bold tabular-nums">03.</span>
+                  <span>
+                    {fieldGuide?.logistics.medicalAndSafety ||
+                      "Respect local customs, confirm fares upfront, and check PAGASA weather advisories before sea crossings."}
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3 pt-6 border-t border-slate/10">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate">Getting Around</h2>
+              <p className="text-slate/75 leading-relaxed text-sm sm:text-base">
+                {fieldGuide?.logistics.gettingAround ||
+                  "Tricycles, vans, and motorbikes are the main modes of local transport. Always agree on fares before boarding, and wear a helmet with a valid licence if renting a scooter."}
+              </p>
+            </div>
 
             {/* Cross-Link Actions to Dashboard */}
-            <div className="p-5 sm:p-8 rounded-3xl bg-slate/5 border border-slate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6 not-prose">
+            <div className="p-5 sm:p-7 rounded-2xl bg-slate/[0.03] border border-slate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div>
-                <h4 className="text-xl font-bold text-slate mb-1">Travelling to {guide.title}?</h4>
-                <p className="text-sm text-slate-500">Connect with active solo travellers or add this island loop to your itinerary.</p>
+                <h3 className="text-lg font-bold text-slate mb-1">
+                  Travelling to {guide.title}?
+                </h3>
+                <p className="text-sm text-slate/65">
+                  Explore the full destination hub or coordinate shared day plans in your dashboard.
+                </p>
               </div>
               <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <Link
-                  href={`/dashboard?tab=itinerary`}
-                  className="w-full sm:w-auto justify-center px-6 py-3.5 bg-sunset text-white font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-sunset/90 transition-all flex items-center gap-2"
+                  href="/dashboard?tab=itinerary"
+                  className="w-full sm:w-auto justify-center px-5 py-3 bg-sunset text-white font-semibold rounded-xl text-xs uppercase tracking-wider hover:bg-sunset-dark transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <Calendar className="w-4 h-4 shrink-0" />
-                  <span>Add to Wander List</span>
+                  <span>Open Day Plan</span>
                 </Link>
                 <Link
                   href={`/dashboard?tab=hub&hub=${guide.id}`}
-                  className="w-full sm:w-auto justify-center px-6 py-3.5 bg-slate text-white font-bold rounded-2xl text-xs uppercase tracking-widest hover:bg-slate/90 transition-all flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-5 py-3 bg-slate text-white font-semibold rounded-xl text-xs uppercase tracking-wider hover:bg-slate/90 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <Users className="w-4 h-4 shrink-0" />
-                  <span>Discover Kin in {guide.title}</span>
+                  <span>Open Crew Hub</span>
                 </Link>
               </div>
             </div>

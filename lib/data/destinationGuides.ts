@@ -1,3 +1,5 @@
+import { getFestivalsForDestination, type FestivalEvent } from "./festivals";
+
 export interface DestinationLandmark {
   name: string;
   area: string;
@@ -51,6 +53,7 @@ export interface DestinationFieldGuide {
   logistics: DestinationLogistics;
   soloFitSummary: string;
   budgetNote: string;
+  festivals?: FestivalEvent[];
 }
 
 export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
@@ -265,6 +268,14 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
           "The classic three-island boat circuit: a bare white sandbar, a palm-shaded lunch island, and a tiny reef-ringed islet.",
         tip: "Split a private boat with 4–6 travellers so you can pick fresh seafood at General Luna market for lunch on Daku.",
       },
+      {
+        name: "Taktak Falls",
+        area: "Santa Monica (North Siargao)",
+        category: "Waterfall & Swimming",
+        summary:
+          "Siargao's only waterfall—a 15-metre rainforest cascade tumbling into a cool freshwater basin with concrete jump ledges, ideal after a hot northern drive.",
+        tip: "Pair Taktak Falls with Pacifico Beach and Alegria on a full northern island loop; visit after recent rain for the strongest flow.",
+      },
     ],
     activities: [
       {
@@ -282,11 +293,11 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
           "Splitting a licensed bangka boat with 4–6 verified travellers drops per-person cost and lets you add quiet Corregidor Island.",
       },
       {
-        title: "North Island Scooter or Tuk-Tuk Loop",
+        title: "North Island Loop to Magpupungko & Taktak Falls",
         format: "Better with a Crew",
         duration: "Full day",
         description:
-          "Ride (or hire a shared bao-bao tuk-tuk if you don't ride a scooter) through Maasin, Magpupungko, and Pacifico Beach.",
+          "Ride (or hire a shared bao-bao tuk-tuk if you don't ride a scooter) through Maasin, Magpupungko, Pacifico Beach, and northern Taktak Falls.",
       },
       {
         title: "Sunset Yoga & Communal Dinners",
@@ -361,7 +372,7 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
       gettingAround:
         "Bao-bao tuk-tuks run continuously along Tourism Road (PHP 30–50 short hops). Rent a scooter (~PHP 350–450/day) only if you have a valid licence and riding experience—always wear a helmet.",
       bestTime:
-        "March to October offers the sunniest skies and calmer island-hopping seas. Peak surf swell runs August to November; December–February brings heavier rains.",
+        "March to October offers the sunniest skies and calmer island-hopping seas. Peak surf swell runs August to November, highlighted by the Siargao International Surfing Cup (Oct–Nov); December–February brings heavier rains.",
       connectivity:
         "Many cafés and co-working spaces in General Luna run Starlink Wi-Fi. Mobile 4G (Smart/Globe) works in town but drops in rural stretches north.",
       cashAndAtms:
@@ -429,6 +440,14 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
           "A guided, harnessed steel-walkway climb over limestone crags giving panoramic views over the town and bay.",
         tip: "Book the official Canopy Walk (with harness and helmet) rather than unofficial scrambling trails.",
       },
+      {
+        name: "Kuyawyaw Falls",
+        area: "Barangay Cataban, Taytay (~45 mins south)",
+        category: "Tiered Waterfall",
+        summary:
+          "A lush three-tiered rainforest waterfall with deep emerald plunge pools and vine-framed boulders—a refreshing freshwater break between island-hopping days.",
+        tip: "Hire a local guide at the trailhead and wear grip sandals for the short shaded jungle trek to the second tier.",
+      },
     ],
     activities: [
       {
@@ -451,6 +470,13 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
         duration: "Half day",
         description:
           "Paddle across from Corong-Corong or Lio to quieter beaches like Paradise Beach and Pasandigan Cove.",
+      },
+      {
+        title: "Kuyawyaw Falls Overland Swim",
+        format: "Better with a Crew",
+        duration: "Half day",
+        description:
+          "Split a tricycle or scooter ride south toward Taytay for a cool freshwater swim beneath three jungle waterfall tiers.",
       },
       {
         title: "Sunset Hangout along Corong-Corong",
@@ -593,6 +619,14 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
           "721 concrete steps climbing above Coron Town for sweeping sunset views across Coron Island and the bay.",
         tip: "Start climbing around 4:45pm with water—it's hot on the way up and breezy at the top.",
       },
+      {
+        name: "Concepcion Falls",
+        area: "Busuanga Island (~45 mins west of Coron Town)",
+        category: "Rainforest Waterfall",
+        summary:
+          "A tranquil freshwater jungle cascade with a cool emerald plunge pool tucked just off the scenic coastal highway—ideal on a rest day away from boat tours.",
+        tip: "Easy flat 10-minute walk from the highway; pair it with Ocam-Ocam Beach or an inland scooter loop.",
+      },
     ],
     activities: [
       {
@@ -615,6 +649,13 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
         duration: "Full day",
         description:
           "A longer southern boat crossing rewarding you with powdery white sandbars and far fewer crowds than Coron Island.",
+      },
+      {
+        title: "Concepcion Falls & Inland Busuanga Loop",
+        format: "Better with a Crew",
+        duration: "Half day",
+        description:
+          "Split a van or ride west to swim beneath shaded Concepcion Falls and explore Busuanga's quiet northern coast.",
       },
       {
         title: "Sunset Climb + Maquinit Hot Springs",
@@ -700,7 +741,7 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
 
   cebu: {
     idealStay: "5 – 7 days",
-    bestMonths: "Dec – May",
+    bestMonths: "Dec – May (Jan for Sinulog)",
     entryHub: "Mactan-Cebu Airport (CEB)",
     pace: "High-energy · Reefs, falls & city food",
     overviewHeadline:
@@ -846,7 +887,7 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
       gettingAround:
         "Use Grab in Cebu City (always meter or app). In Moalboal, tricycles shuttle between town, Panagsama, and White Beach (PHP 100–200), or rent a scooter to explore south.",
       bestTime:
-        "December to May is driest; canyoneering and the Sardine Run operate year-round unless heavy storms temporarily close Badian River.",
+        "December to May is driest; the 3rd Sunday of January hosts the massive Sinulog Festival in Cebu City (book 3–4 months early). Canyoneering and the Sardine Run run year-round unless storms temporarily close Badian River.",
       connectivity:
         "Strong 5G in Cebu City; reliable 4G and café Wi-Fi throughout Panagsama Beach.",
       cashAndAtms:
@@ -3484,7 +3525,7 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
         area: "Valencia Highlands (30 min inland)",
         category: "Nature & Waterfalls",
         summary:
-          "Dramatic 30-metre narrow canyon waterfall paired with volcanic sulphur pools and cool mountain cafés.",
+          "Dramatic 30-metre narrow canyon waterfall paired with volcanic sulphur pools and cool mountain cafés—or venture further southwest to wide curtain-like Niludhan Falls.",
         tip: "Note the steep stairs at Casaroro—wear sturdy sandals or trainers.",
       },
       {
@@ -5554,10 +5595,892 @@ export const DESTINATION_GUIDES: Record<string, DestinationFieldGuide> = {
     budgetNote:
       "Comfortable city stays, cafés, and local meals average £24–£44/day (rafting tour extra).",
   },
+
+  iligan: {
+    idealStay: "2 – 3 days",
+    bestMonths: "Dec – May (Sep for Diyandi Festival)",
+    entryHub: "Laguindingan Airport (CGY) + 1.5 hr bus",
+    pace: "Active · Waterfalls & canyon pools",
+    overviewHeadline:
+      "The City of Majestic Waterfalls—over 20 roaring cascades tucked minutes outside town.",
+    overviewParagraphs: [
+      "Sitting just 90 minutes west of Cagayan de Oro's airport along Northern Mindanao's coast, Iligan is home to more than twenty waterfalls ranging from towering hydroelectric drops to turquoise jungle amphitheatres.",
+      "Because mainstream international tourists rarely detour off the Visayas trail, Iligan feels refreshingly unhurried and affordable. Solo travellers easily team up with a licensed driver or small crew to hop between Tinago, Maria Cristina, and Mimbalut Falls in a single epic day.",
+    ],
+    landmarks: [
+      {
+        name: "Tinago Falls",
+        area: "Barangay Ditucalan (30 mins from centre)",
+        category: "Canyon Waterfall",
+        summary:
+          "A dramatic 73-metre curtain waterfall hidden inside a deep tropical ravine, reached via ~500 shaded steps into a glowing turquoise swimming lagoon.",
+        tip: "Rent a lifejacket and ride the bamboo raft right beneath the waterfall curtain—arrive before 9:30am for calm light.",
+      },
+      {
+        name: "Maria Cristina Falls",
+        area: "Agus River (20 mins from centre)",
+        category: "Iconic Twin Falls",
+        summary:
+          "The Philippines' legendary 98-metre twin cascade powering Mindanao's hydro grid, framed by a lush botanical nature park.",
+        tip: "Check Nature Park viewing-deck release schedules locally—Saturday mornings often feature fuller spillway flow.",
+      },
+      {
+        name: "Mimbalut Falls",
+        area: "Barangay Buru-un",
+        category: "Multi-Tier Waterfall",
+        summary:
+          "Easily accessible terraced waterfall with wide shallow rock ledges and cool jungle shade right beside the road.",
+        tip: "Great final rinse-off stop after climbing back up the steps at Tinago Falls.",
+      },
+      {
+        name: "Timoga Cold Springs",
+        area: "Buru-un Highway",
+        category: "Natural Spring Pools",
+        summary:
+          "Free-flowing, crystal-clear mountain spring pools fed directly by subterranean aquifers—ice-cold and locally beloved on hot afternoons.",
+        tip: "Pair Timoga with freshly roasted lechon from the famous roadside stalls lining Buru-un.",
+      },
+    ],
+    activities: [
+      {
+        title: "Three-Waterfall Circuit (Tinago, Maria Cristina & Mimbalut)",
+        format: "Better with a Crew",
+        duration: "Full day",
+        description:
+          "Split a local car or habal-habal drivers to connect Iligan's signature cascades without rushing public jeepney transfers.",
+      },
+      {
+        title: "Bamboo Raft Swim at Tinago Lagoon",
+        format: "Great Solo",
+        duration: "2 – 3 hours",
+        description:
+          "Descend the ravine stairs, float across the mineral-blue basin, and feel the thunderous mist beneath the falls.",
+      },
+      {
+        title: "Timoga Spring Dip & Buru-un Lechon Feast",
+        format: "Great Solo",
+        duration: "Half day",
+        description:
+          "Unwind in natural spring-fed pools and sample crispy Iligan lechon along the coastal strip.",
+      },
+    ],
+    whereToStay: [
+      {
+        name: "Iligan City Proper / Tibanga",
+        vibe: "Practical & friendly",
+        bestFor: "Cafés, ATMs & easy transit",
+        description:
+          "Clean budget hotels and local cafés near MSU-IIT university district with quick transport links south to the waterfalls.",
+      },
+      {
+        name: "Buru-un Coastal Strip",
+        vibe: "Relaxed & closer to falls",
+        bestFor: "Early starts to Tinago & Timoga",
+        description:
+          "Sits right along the waterfall corridor west of downtown, cutting morning travel time in half.",
+      },
+    ],
+    localFood: [
+      {
+        dish: "Iligan Lechon (Buru-un)",
+        note: "Crispy, lemongrass-stuffed roasted pork sold by weight along the highway near Timoga Springs.",
+      },
+      {
+        dish: "Cheding's Toasted Peanuts",
+        note: "Iligan's iconic garlic-roasted local snack—an institution since 1966.",
+      },
+      {
+        dish: "Halang-Halang & Pater",
+        note: "Spicy coconut chicken stew and Maranao-inspired spiced rice wrapped in banana leaves.",
+      },
+    ],
+    sampleFlow: [
+      {
+        day: "Day 1",
+        title: "Arrive from CGY & Maria Cristina",
+        plan: "Catch the Rural Transit bus west from Laguindingan Airport, check into Tibanga, and visit Maria Cristina Nature Park.",
+      },
+      {
+        day: "Day 2",
+        title: "Tinago Falls, Mimbalut & Timoga Springs",
+        plan: "Early start down into Tinago ravine for bamboo rafting, swing by Mimbalut Falls, and end with cold springs and Buru-un lechon.",
+      },
+      {
+        day: "Day 3",
+        title: "Onward to Cagayan de Oro or Camiguin",
+        plan: "Morning coffee in town before hopping back east to CDO for white-water rafting or the ferry to Camiguin.",
+      },
+    ],
+    logistics: {
+      gettingThere:
+        "Fly into Laguindingan Airport (CGY), take a short shuttle to the national highway, and board a frequent air-con Rural Transit bus west to Iligan (~1.5 hrs).",
+      gettingAround:
+        "Jeepneys and tricycles cover town cheaply; for Tinago and Maria Cristina Falls, hiring a vetted local driver or split car (~PHP 1,800–2,500/day) is far smoother.",
+      bestTime:
+        "December to May brings clear turquoise water at Tinago; late September brings Iligan's vibrant Diyandi Festival.",
+      connectivity:
+        "Reliable 4G in Iligan City proper; signal drops inside the deep Tinago ravine.",
+      cashAndAtms:
+        "Plenty of ATMs downtown; carry PHP cash in small notes for environmental fees, lifejackets, and bamboo raft tips.",
+      medicalAndSafety:
+        "Iligan has modern city hospitals (Adventist Medical Center, Mercy Community Hospital). Stick to main tourist waterfall areas during daylight hours and check current regional guidance before heading further southwest.",
+      localTip:
+        "Pace yourself climbing the ~500 steps back out of Tinago Falls—bring water and a dry bag for phones.",
+    },
+    soloFitSummary:
+      "Unbeatable waterfall density and low daily costs—easiest paired with Cagayan de Oro and Camiguin.",
+    budgetNote:
+      "Very budget-friendly: comfortable stays, local meals, and shared waterfall transport average £22–£38/day.",
+  },
+
+  biliran: {
+    idealStay: "3 – 4 days",
+    bestMonths: "Mar – Aug (Jun for Pintados via Tacloban)",
+    entryHub: "Tacloban Airport (TAC) + 2.5 hr van",
+    pace: "Slow · Hidden waterfalls & volcanic islands",
+    overviewHeadline:
+      "Eastern Visayas' secret island of volcanic waterfalls, emerald rice terraces, and zero mass tourism.",
+    overviewParagraphs: [
+      "Connected to Leyte by a scenic sea bridge just 2.5 hours north of Tacloban Airport, Biliran packs an astonishing concentration of multi-tiered jungle waterfalls, hot springs, and clear offshore islets into a compact loop you can circle in a single day.",
+      "Because it remains largely off the international backpacker map, solo travellers are met with genuine small-island warmth, empty swimming basins beneath towering cascades, and easy independent scooter or habal-habal exploration.",
+    ],
+    landmarks: [
+      {
+        name: "Ulan-Ulan Falls",
+        area: "Almeria (West Biliran)",
+        category: "Canyon Waterfall",
+        summary:
+          "A dramatic 25-metre cascade framed by mossy volcanic canyon walls and giant ferns—named 'rain-rain' for the constant mist filling the emerald basin.",
+        tip: "Wear grippy water shoes for the scenic 15-minute river-stone walk from the trailhead.",
+      },
+      {
+        name: "Tinago Falls (Caibiran)",
+        area: "Caibiran (East Biliran)",
+        category: "Jungle Waterfall",
+        summary:
+          "A roaring twin-stream waterfall crashing into a deep jade pool beside a shaded riverside park—effortless access right off the coastal road.",
+        tip: "Go mid-morning when sunbeams slice straight down into the plunge pool.",
+      },
+      {
+        name: "Sambawan Island",
+        area: "Off Maripipi Island (Northwest)",
+        category: "Islet & Marine Sanctuary",
+        summary:
+          "A curved volcanic islet with grassy hill viewpoints, powdery coral sand, and vibrant reef drop-offs.",
+        tip: "Best visited as a calm-sea day trip or overnight cottage stay from Naval or Kawayan port.",
+      },
+      {
+        name: "Tomalistis Falls & Mainit Hot Springs",
+        area: "Caibiran",
+        category: "Coastal Falls & Springs",
+        summary:
+          "Pure spring water tumbling directly toward the sea at Tomalistis, paired with steaming volcanic sulphur pools inland at Mainit.",
+        tip: "Combine Ulan-Ulan, Tinago, Tomalistis, and Mainit into one unforgettable island-wide waterfall loop.",
+      },
+    ],
+    activities: [
+      {
+        title: "Full-Island Waterfall Scooter or Habal-Habal Loop",
+        format: "Great Solo",
+        duration: "Full day",
+        description:
+          "Circle Biliran's coastal and highland roads stopping at Ulan-Ulan Falls, Recoletos Falls, Tinago Falls, and Iyusan Rice Terraces.",
+      },
+      {
+        title: "Sambawan Island Boat & Reef Day",
+        format: "Better with a Crew",
+        duration: "Full day",
+        description:
+          "Splitting a licensed outrigger boat from Kawayan port drops costs sharply and gives you an uncrowded reef sanctuary all afternoon.",
+      },
+      {
+        title: "Higatangan Island Shifting Sandbar Hop",
+        format: "Better with a Crew",
+        duration: "Half day",
+        description:
+          "Short 45-minute boat hop from Naval Pier to a dramatic 200-metre curving white sandbar.",
+      },
+    ],
+    whereToStay: [
+      {
+        name: "Naval Town Proper",
+        vibe: "Friendly & practical",
+        bestFor: "Solo base, ATMs & Higatangan boats",
+        description:
+          "Biliran's walkable capital hub with boutique inns, cafés, scooter rentals, and direct vans from Tacloban.",
+      },
+      {
+        name: "Almeria Coast",
+        vibe: "Quiet & sunset-facing",
+        bestFor: "Proximity to Ulan-Ulan Falls & sea breezes",
+        description:
+          "Just 15 minutes north of Naval with calm beachfront resorts overlooking the Biliran Strait.",
+      },
+    ],
+    localFood: [
+      {
+        dish: "Fresh Kinilaw & Grilled Reef Fish",
+        note: "Caught daily around Higatangan and Maripipi and served simply with calamansi and chilli along Naval baywalk.",
+      },
+      {
+        dish: "Suman Latik & Binagol",
+        note: "Eastern Visayas sweet sticky-rice cakes and creamy taro-coconut pudding steamed in coconut shells.",
+      },
+      {
+        dish: "Naval Night-Market BBQ",
+        note: "Affordable waterfront skewers and garlic rice ideal for relaxed solo dinners.",
+      },
+    ],
+    sampleFlow: [
+      {
+        day: "Day 1",
+        title: "Arrive via Tacloban & Naval Sunset",
+        plan: "Land at TAC, catch a van across San Juanico and Biliran bridges into Naval, and grab waterfront dinner.",
+      },
+      {
+        day: "Day 2",
+        title: "The Grand Waterfall Loop",
+        plan: "Spend the day chasing Ulan-Ulan Falls, Iyusan Rice Terraces, Tinago Falls, and Mainit Hot Springs.",
+      },
+      {
+        day: "Day 3",
+        title: "Sambawan or Higatangan Island",
+        plan: "Join a shared morning boat out to Sambawan Island's reef sanctuary or Higatangan's shifting sandbar.",
+      },
+    ],
+    logistics: {
+      gettingThere:
+        "Fly from Manila or Cebu to Tacloban Airport (TAC), then take a frequent air-con van from Tacloban Grand Tours terminal straight to Naval, Biliran (~2.5 hrs).",
+      gettingAround:
+        "Scooters (~PHP 400–500/day) and local habal-habal drivers who double as waterfall guides are the easiest way around the island's smooth paved loop.",
+      bestTime:
+        "March to August gives the calmest seas for Sambawan Island; late June pairs easily with Tacloban's Pintados-Kasadyaan Festival.",
+      connectivity:
+        "4G works reliably in Naval and Almeria; patchy inside mountain waterfall canyons.",
+      cashAndAtms:
+        "ATMs sit in Naval town proper—withdraw cash before heading to outer waterfalls or offshore islands.",
+      medicalAndSafety:
+        "Biliran Provincial Hospital is located right in Naval. Exceptionally safe, low-crime island—watch for wet moss on waterfall rocks and sudden mountain showers.",
+      localTip:
+        "Stay an extra night in Eastern Visayas to pair Biliran's waterfalls with Samar's caves and Tarangban Falls.",
+    },
+    soloFitSummary:
+      "A dream for solo waterfall chasers seeking raw nature, welcoming locals, and effortless scooter loops without crowds.",
+    budgetNote:
+      "One of the best-value islands in the country—plan £20–£36/day (boat trips split with a crew).",
+  },
+
+  samar: {
+    idealStay: "3 – 4 days",
+    bestMonths: "Mar – Aug",
+    entryHub: "Tacloban Airport (TAC) or Calbayog (CYP)",
+    pace: "Adventurous · Caves, rapids & jungle cascades",
+    overviewHeadline:
+      "The Philippines' wild caving and waterfall frontier—subterranean cathedrals, curtain cascades, and river rapids.",
+    overviewParagraphs: [
+      "Samar Island Natural Park shelters one of the largest remaining tracts of lowland rainforest in the Philippines. Just across the iconic San Juanico Bridge from Tacloban, limestone highlands hide massive cave chambers, multi-tiered waterfalls, and turquoise jungle rivers.",
+      "Samar shines brightest for adventurous solo travellers who want genuine expedition energy: every major cave and river run is managed by trained community guides, making it safe to join small groups while directly supporting rural villages.",
+    ],
+    landmarks: [
+      {
+        name: "Tarangban Falls",
+        area: "Calbiga, Western Samar",
+        category: "Multi-Tier Waterfall",
+        summary:
+          "A sweeping, multi-tiered limestone curtain waterfall roaring into an emerald jungle basin—one of the most photogenic cascades in the Visayas.",
+        tip: "Pair Tarangban with nearby Bangon Falls on a guided half-day trek from Calbiga.",
+      },
+      {
+        name: "Langun-Gobingob Caves",
+        area: "Calbiga, Western Samar",
+        category: "Mega Cave System",
+        summary:
+          "The largest cave system in the Philippines—soaring cathedral-sized chambers, crystalline stalagmites, and subterranean rivers explored with accredited caving guides.",
+        tip: "Choose the beginner-friendly 3-hour day circuit if you don't want an overnight spelunking camp; bring a headlamp and sturdy shoes.",
+      },
+      {
+        name: "Ulot River Torpedo Boat Run",
+        area: "Paranas, Samar Island Natural Park",
+        category: "River Adventure",
+        summary:
+          "Board a slim wooden motorized 'torpedo boat' steered by community boatmen through 10 kilometres of rushing jungle rapids and shaded canyon pools.",
+        tip: "Put everything in a dry bag—you will get happily soaked shooting the rapids.",
+      },
+      {
+        name: "Sohoton Natural Bridge National Park",
+        area: "Basey, Western Samar",
+        category: "Karst River & Caves",
+        summary:
+          "Quiet emerald river paddling beneath a towering limestone bridge, crystal caves, and overhanging forest cliffs—just 1.5 hours from Tacloban.",
+        tip: "An effortless half-day warm-up before heading deeper north to Calbiga and Paranas.",
+      },
+    ],
+    activities: [
+      {
+        title: "Tarangban & Bangon Falls Rainforest Trek",
+        format: "Better with a Crew",
+        duration: "Half day",
+        description:
+          "Hire a local Calbiga guide and habal-habal to reach Samar's twin rainforest waterfall giants.",
+      },
+      {
+        title: "Ulot River Torpedo Boat Expedition",
+        format: "Better with a Crew",
+        duration: "Half day",
+        description:
+          "Boats carry up to 5 passengers—splitting one with a small crew keeps per-person cost low and doubles the adrenaline.",
+      },
+      {
+        title: "Guided Langun-Gobingob Cave Exploration",
+        format: "Better with a Crew",
+        duration: "Half to full day",
+        description:
+          "Accredited Samar caving guides supply helmets and safety briefings for exploring vast illuminated karst chambers.",
+      },
+    ],
+    whereToStay: [
+      {
+        name: "Catbalogan or Calbiga Town",
+        vibe: "Grounded & convenient",
+        bestFor: "Direct access to Tarangban Falls & caves",
+        description:
+          "Simple family-run guesthouses and eco-lodges putting you right beside the Calbiga and Paranas trailheads.",
+      },
+      {
+        name: "Tacloban City (Leyte Side)",
+        vibe: "Urban & comfortable",
+        bestFor: "Hotels, dining & day trips across San Juanico Bridge",
+        description:
+          "Stronger café and hotel options while keeping Basey, Paranas, and Calbiga within 1–2 hours by van.",
+      },
+    ],
+    localFood: [
+      {
+        dish: "Samar Tamalos & Binagol",
+        note: "Savory spiced rice-and-pork tamales steamed in banana leaves alongside sweet taro binagol.",
+      },
+      {
+        dish: "Freshwater Prawns & Tinola",
+        note: "Simple village lunches prepared by community cooperatives at Ulot River and Basey.",
+      },
+      {
+        dish: "Moron (Chocolate Suman)",
+        note: "Marbled cacao-and-coconut sticky rice rolls—perfect trail energy for cave and waterfall days.",
+      },
+    ],
+    sampleFlow: [
+      {
+        day: "Day 1",
+        title: "San Juanico Bridge & Sohoton Natural Bridge",
+        plan: "Cross from Tacloban into Samar for a peaceful emerald river cruise and cave walk in Basey.",
+      },
+      {
+        day: "Day 2",
+        title: "Ulot River Torpedo Boat & Paranas",
+        plan: "Ride the community-run torpedo boats through Samar Island Natural Park rapids and swim in canyon pools.",
+      },
+      {
+        day: "Day 3",
+        title: "Tarangban Falls & Calbiga Caves",
+        plan: "Morning trek to roaring Tarangban Falls followed by a guided afternoon circuit inside Langun-Gobingob Caves.",
+      },
+    ],
+    logistics: {
+      gettingThere:
+        "Fly into Tacloban Airport (TAC) from Manila or Cebu; frequent vans and buses cross San Juanico Bridge into Basey, Paranas, and Calbiga (1–2 hrs).",
+      gettingAround:
+        "Inter-town vans connect the main highway cheaply; community tourism desks at Paranas and Calbiga arrange accredited guides and habal-habal transfers.",
+      bestTime:
+        "March to August brings safer river levels for caving and torpedo boating; heavy monsoon rains (Nov–Jan) can close caves and swell rivers.",
+      connectivity:
+        "4G works along highway towns; expect zero signal inside Samar Island Natural Park and cave interiors.",
+      cashAndAtms:
+        "Withdraw PHP cash in Tacloban or Catbalogan—community tourism sites are strictly cash-only.",
+      medicalAndSafety:
+        "Always register at municipal tourism offices and use accredited local caving/river guides—never enter caves solo or during heavy rainfall.",
+      localTip:
+        "Pack quick-dry clothes, sturdy water shoes, and a 20L dry bag—Samar is pure wet-and-wild adventure.",
+    },
+    soloFitSummary:
+      "Incredible off-the-beaten-path adventure hub—best enjoyed by teaming up with 2–4 fellow travellers to share boats and guides.",
+    budgetNote:
+      "Affordable stays and community tours average £25–£45/day when sharing river boats and caving guides.",
+  },
+
+  romblon: {
+    idealStay: "4 – 5 days",
+    bestMonths: "Dec – May",
+    entryHub: "Tugdan Airport (TBH) or Batangas Overnight Ferry",
+    pace: "Slow · Empty sandbars, rivers & rainforest",
+    overviewHeadline:
+      "Marble heritage, blinding white sandbars, and Sibuyan Island—the untouched 'Galápagos of Asia.'",
+    overviewParagraphs: [
+      "Tucked peacefully in the Sibuyan Sea between Luzon and the Visayas, Romblon province is made up of three main islands—Tablas, Romblon Island, and wildly forested Sibuyan. While known locally as the Marble Capital of the Philippines, travellers fall in love with its near-empty beaches and impossibly clear rivers.",
+      "Solo travellers come to Romblon to breathe: walk out along Bonbon Beach's curving white sandbar at low tide, watch artisans hand-carve marble in heritage town, or cross to Sibuyan Island for glass-clear Cantingas River, jungle waterfalls, and uninhabited Cresta de Gallo.",
+    ],
+    landmarks: [
+      {
+        name: "Cresta de Gallo",
+        area: "Off Sibuyan Island",
+        category: "Remote Sandbar",
+        summary:
+          "A sweeping crescent of powdery white coral sand surrounded by translucent turquoise reefs—often with just a handful of visitors.",
+        tip: "Bring reef-safe sunscreen, water, and shade gear—there are no commercial resorts on the sandbar.",
+      },
+      {
+        name: "Bonbon Beach & Fort San Andres",
+        area: "Romblon Island",
+        category: "Sandbar & Heritage",
+        summary:
+          "A graceful tidal sandbar connecting Romblon Island to Bang-ug islet, overlooked by a 17th-century coral-stone hilltop fortress.",
+        tip: "Walk Bonbon at low tide for sunset, then catch sunrise views from Fort San Andres.",
+      },
+      {
+        name: "Cantingas River & Cataja / Dagubdob Falls",
+        area: "San Fernando, Sibuyan Island",
+        category: "Cleanest River & Waterfalls",
+        summary:
+          "Mineral-clear turquoise spring river fed by Mount Guiting-Guiting, paired with serene rainforest cascades like Cataja and Dagubdob Falls.",
+        tip: "Visit Cantingas River mid-morning for cool cliff-platform swims beneath overhanging emerald jungle.",
+      },
+      {
+        name: "Romblon Marble Workshops",
+        area: "Romblon Town",
+        category: "Living Craft",
+        summary:
+          "Family-run studios turning local veined marble into mortars, chess sets, and sculptures—friendly to wander solo on foot.",
+        tip: "Support small family carvers directly near the pier and town plaza.",
+      },
+    ],
+    activities: [
+      {
+        title: "Boat Day to Cresta de Gallo Sandbar",
+        format: "Better with a Crew",
+        duration: "Full day",
+        description:
+          "Split a licensed bangka from San Fernando (Sibuyan) to swim, snorkel, and picnic on one of the country's cleanest sandbars.",
+      },
+      {
+        title: "Sibuyan Rainforest Waterfalls & Cantingas River Loop",
+        format: "Great Solo",
+        duration: "Half day",
+        description:
+          "Rent a scooter or tricycle on Sibuyan to dip in Cantingas River and hike shaded trails to Dagubdob and Cataja Falls.",
+      },
+      {
+        title: "Romblon Island Cove & Heritage Scooter Ride",
+        format: "Great Solo",
+        duration: "Half day",
+        description:
+          "Cruise quiet coastal roads past Bonbon Beach, Tiamban Beach, Fort San Andres, and St. Joseph Cathedral.",
+      },
+    ],
+    whereToStay: [
+      {
+        name: "Romblon Town & Lonos Coast",
+        vibe: "Peaceful & walkable",
+        bestFor: "Bonbon Beach, heritage & easy ferry access",
+        description:
+          "Charming bayfront inns and dive lodges minutes from Bonbon sandbar and local eateries.",
+      },
+      {
+        name: "San Fernando / Cajidiocan (Sibuyan)",
+        vibe: "Raw eco-frontier",
+        bestFor: "Cresta de Gallo & Mount Guiting-Guiting foothills",
+        description:
+          "Simple family homestays surrounded by dense rainforest and crystal-clear rivers.",
+      },
+    ],
+    localFood: [
+      {
+        dish: "Sarsa (Romblon Coconut-Chilli Shrimp Paste)",
+        note: "Fresh freshwater shrimp pounded with young coconut and chilli wrapped in leaves—Romblon's proudest regional dish.",
+      },
+      {
+        dish: "Fresh Sibuyan Sea Seafood",
+        note: "Grilled lapu-lapu, squid, and sea grapes bought fresh at Romblon morning market.",
+      },
+      {
+        dish: "Boknoy & Local Kakanin",
+        note: "Warm cassava and coconut rice cakes sold around the town plaza each afternoon.",
+      },
+    ],
+    sampleFlow: [
+      {
+        day: "Day 1",
+        title: "Arrive in Romblon Town & Bonbon Sunset",
+        plan: "Dock in Romblon Town, wander marble workshops and Fort San Andres, and walk out along Bonbon sandbar at golden hour.",
+      },
+      {
+        day: "Day 2",
+        title: "Cross to Sibuyan Island & Cantingas River",
+        plan: "Morning ferry to Sibuyan, afternoon swim in glassy Cantingas River and shaded Dagubdob Falls.",
+      },
+      {
+        day: "Day 3",
+        title: "Cresta de Gallo Island Day",
+        plan: "Early shared boat out to Cresta de Gallo for untouched coral reefs and blinding white sand.",
+      },
+      {
+        day: "Day 4",
+        title: "Slow Morning & Return Connection",
+        plan: "Unhurried island breakfast before catching the ferry back to Tablas/Batangas or onward toward Boracay/Panay.",
+      },
+    ],
+    logistics: {
+      gettingThere:
+        "Take an overnight 2GO / Starlite RoRo ferry from Batangas Port directly to Romblon Island or Sibuyan (~8–10 hrs), or fly Manila → Tugdan Airport (TBH) on Tablas Island and hop a short ferry east.",
+      gettingAround:
+        "Tricycles, scooters (~PHP 400–500/day), and scheduled inter-island passenger boats connect Tablas, Romblon, and Sibuyan.",
+      bestTime:
+        "December to May brings calm Sibuyan Sea crossings; June–October swells can delay inter-island boats.",
+      connectivity:
+        "4G works in town centres (Romblon, Odiongan, Cajidiocan); expect offline peace on Cresta de Gallo and Sibuyan trails.",
+      cashAndAtms:
+        "ATMs operate in Romblon Town and Odiongan, but Sibuyan has limited ATMs—bring ample PHP cash before crossing.",
+      medicalAndSafety:
+        "Romblon Provincial Hospital is in Odiongan with district hospitals on Romblon and Sibuyan. Extremely safe, low-crime province; respect sea-weather advisories before crossing between islands.",
+      localTip:
+        "Check inter-island ferry schedules one day ahead at the port—boats between Romblon Island and Sibuyan usually run once daily.",
+    },
+    soloFitSummary:
+      "Idyllic for slow solo travellers craving crowd-free sandbars, safe rural towns, and wild biodiversity.",
+    budgetNote:
+      "Very reasonable island prices—expect £24–£44/day (Cresta de Gallo boat best split with a crew).",
+  },
+
+  catanduanes: {
+    idealStay: "3 – 4 days",
+    bestMonths: "Mar – Aug (calm cliffs) · Sep – Nov (surf)",
+    entryHub: "Virac Airport (VRC) or Tabaco Ferry from Legazpi",
+    pace: "Rugged · Green cliffs, waterfalls & Pacific surf",
+    overviewHeadline:
+      "The 'Batanes of the East'—emerald Pacific headlands, cascading falls, and mellow barrel surf.",
+    overviewParagraphs: [
+      "Sitting off Bicol's eastern shoulder facing the open Pacific Ocean, Catanduanes rewards travellers who go one step past Mayon Volcano. Sweeping green clifftops at Binurong Point plunge straight into cobalt surf, while inland hills hide turquoise cascades like Maribina Falls.",
+      "Known locally as the Happy Island, Catanduanes has an easygoing surf-and-road-trip culture centred around Virac and Puraran Beach—far quieter than Siargao, dramatically scenic, and warmly welcoming to independent travellers.",
+    ],
+    landmarks: [
+      {
+        name: "Binurong Point",
+        area: "Baras (East Coast)",
+        category: "Coastal Cliff Trail",
+        summary:
+          "Dramatic grassy headlands jutting into roaring Pacific swells—a short 20-minute scenic ridge walk with views rivalling Batanes.",
+        tip: "Arrive for sunrise (5:30am) when golden light hits the green cliffs and sea spray glows orange.",
+      },
+      {
+        name: "Maribina Falls",
+        area: "Bato (~20 mins from Virac)",
+        category: "Tiered Waterfall",
+        summary:
+          "Broad, crystalline multi-tiered waterfall flowing over smooth turquoise-tinted rock ledges into an inviting natural swimming pool.",
+        tip: "Easy roadside stop right on the way between Virac and Baras—great midday cool-down.",
+      },
+      {
+        name: "Puraran Beach (Majestic Wave)",
+        area: "Baras",
+        category: "Surf Beach & Cove",
+        summary:
+          "A crescent white-sand cove famous among surfers for its fast hollow Pacific right-hander, with calm inside corners for swimming.",
+        tip: "Stay overnight at a beachfront nipa cottage so you can walk to Binurong Point at dawn.",
+      },
+      {
+        name: "Tuwad-Tuwadan Blue Lagoon & Balacay Point",
+        area: "Pandan & Baras",
+        category: "Coastal Lagoon & Viewpoint",
+        summary:
+          "Natural rock-rimmed sapphire tidal lagoon and sweeping northern coastal panoramas untouched by big resorts.",
+        tip: "Best explored with a local guide or scooter along the northern loop.",
+      },
+    ],
+    activities: [
+      {
+        title: "Sunrise Hike at Binurong Point + Puraran Surf",
+        format: "Great Solo",
+        duration: "Half day",
+        description:
+          "Watch dawn break over the Pacific cliffs, then drop down to Puraran Beach for coffee and a morning surf or swim.",
+      },
+      {
+        title: "East Coast Waterfall & Viewpoint Road Loop",
+        format: "Better with a Crew",
+        duration: "Full day",
+        description:
+          "Pair Maribina Falls, Bato Church, Balacay Point, and Puraran on a relaxed shared tricycle or scooter loop.",
+      },
+      {
+        title: "Carorian & Hidden Lagoon Boat Trip",
+        format: "Better with a Crew",
+        duration: "Half day",
+        description:
+          "Split a local boat along Baras' rugged coastline to reach secluded coves and quiet jungle waterfalls.",
+      },
+    ],
+    whereToStay: [
+      {
+        name: "Virac Town",
+        vibe: "Easy & practical",
+        bestFor: "Airport access, cafés & ATMs",
+        description:
+          "Clean, walkable provincial capital with boutique hotels and scooter rentals.",
+      },
+      {
+        name: "Puraran Beach (Baras)",
+        vibe: "Laid-back surf cove",
+        bestFor: "Binurong sunrise & oceanfront hammocks",
+        description:
+          "45 minutes northeast of Virac—rustic, social surf cottages steps from the sand.",
+      },
+    ],
+    localFood: [
+      {
+        dish: "Bicol Express & Laing",
+        note: "Rich coconut-milk dishes simmered with taro leaves, smoked fish, and Bicolano chillies.",
+      },
+      {
+        dish: "Fresh Pacific Lobster & Mud Crabs",
+        note: "Catanduanes is famous for abundant, surprisingly affordable coastal seafood cooked in garlic butter or coconut.",
+      },
+      {
+        dish: "Pili Nut Tarts & Mazapan",
+        note: "Buttery Bicolano pili-nut sweets ideal for ferry rides and trail snacks.",
+      },
+    ],
+    sampleFlow: [
+      {
+        day: "Day 1",
+        title: "Arrive in Virac & Maribina Falls",
+        plan: "Fly into Virac (or ferry from Tabaco/Legazpi), cool off at Maribina Falls, and drive out to Puraran Beach for sunset.",
+      },
+      {
+        day: "Day 2",
+        title: "Binurong Point Sunrise & Surf Day",
+        plan: "Early cliff walk at Binurong Point, beachfront breakfast, and mellow surf or cove hopping along Baras.",
+      },
+      {
+        day: "Day 3",
+        title: "Coastal Heritage & Return to Legazpi",
+        plan: "Visit centuries-old Bato Church and Virac boulevard before catching your flight or ferry back to Bicol mainland.",
+      },
+    ],
+    logistics: {
+      gettingThere:
+        "Direct 1-hour flights from Manila to Virac (VRC), or a scenic 3.5-hour RoRo ferry from Tabaco Port (1 hr north of Legazpi City).",
+      gettingAround:
+        "Rent a scooter in Virac (~PHP 450/day) or charter a friendly local tricycle for the scenic Virac–Bato–Baras coastal loop.",
+      bestTime:
+        "March to August brings sunny skies and emerald cliff walks; September–November brings stronger Pacific surf swells—always monitor PAGASA typhoon updates.",
+      connectivity:
+        "Good 4G in Virac and Bato; light signal at Puraran Beach and Binurong Point.",
+      cashAndAtms:
+        "ATMs are concentrated in Virac—bring PHP cash out to Puraran and Maribina Falls.",
+      medicalAndSafety:
+        "Eastern Bicol Medical Center is in Virac. Cliff paths at Binurong can get slippery in wind or rain—stay back from sheer ledges and hire the required local barangay guide.",
+      localTip:
+        "Pair Catanduanes with Legazpi's Mayon Volcano (or August's Ibalong Festival) for a complete Bicol overland-and-island loop.",
+    },
+    soloFitSummary:
+      "Dramatic scenery with zero pretension—fantastic for solo road-trippers, surfers, and waterfall lovers.",
+    budgetNote:
+      "Affordable island living—comfortable stays, fresh seafood, and scooter loops average £24–£42/day.",
+  },
+
+  caramoan: {
+    idealStay: "3 – 4 days",
+    bestMonths: "Dec – May (Sep for Peñafrancia via Naga)",
+    entryHub: "Naga Airport (WNP) + Sabang Port Ferry",
+    pace: "Scenic · Raw karst islands & quiet lagoons",
+    overviewHeadline:
+      "Jagged dark limestone cliffs and hidden white-sand coves—El Nido drama with a fraction of the crowds.",
+    overviewParagraphs: [
+      "Perched at the eastern tip of Camarines Sur in Bicol, the Caramoan Peninsula hides dozens of towering karst islands, secret tide-dependent beaches, and clear emerald lagoons made famous by international Survivor seasons.",
+      "Getting here takes an extra ferry or overland leg from Naga City, which keeps mass tour groups away. For solo travellers, teaming up with 3–5 fellow guests at Paniman Beach lets you split private island-hopping boats across Matukad, Lahos, and Cotivas Islands for a fraction of Palawan prices.",
+    ],
+    landmarks: [
+      {
+        name: "Matukad Island",
+        area: "Short Loop (Off Paniman)",
+        category: "Karst Beach & Hidden Lagoon",
+        summary:
+          "Powdery white sand walled in by razor-sharp limestone peaks, concealing an emerald inland lagoon visible from a short guided rock climb.",
+        tip: "Wear water shoes for the quick cliff scramble overlooking the secret lagoon.",
+      },
+      {
+        name: "Lahos Island",
+        area: "Short Loop",
+        category: "Vanishing Sand Beach",
+        summary:
+          "A dramatic strip of white sand squeezed tightly between two dark vertical rock clusters that disappears completely at high tide.",
+        tip: "Ask your boatman to time Lahos around low-to-mid tide so you can walk across the full sandbar.",
+      },
+      {
+        name: "Cotivas & Manlawi Sandbars",
+        area: "Long Island Loop",
+        category: "Sandbar & Floating Cottages",
+        summary:
+          "Long ribbons of luminous sand surrounded by knee-deep turquoise water and floating bamboo lunch huts.",
+        tip: "Add Cotivas and Sabitang Laya on Day 2 when sea conditions are calm.",
+      },
+      {
+        name: "Cagbalinad & Tayak Lagoon",
+        area: "Outer Caramoan",
+        category: "Reefs & Karst Lagoon",
+        summary:
+          "Quiet snorkelling reefs and a secluded mountain-ringed lagoon on Caramoan's dramatic Pacific edge.",
+        tip: "Bring your own mask and snorkel if you prefer a snug fit—rental gear at Paniman is basic.",
+      },
+    ],
+    activities: [
+      {
+        title: "Short Island Loop (Matukad, Lahos & Cagbalinad)",
+        format: "Better with a Crew",
+        duration: "Full day",
+        description:
+          "Split a licensed bangka boat (~PHP 1,800–2,500 total) directly from Paniman Beach to explore Caramoan's most dramatic karst coves.",
+      },
+      {
+        title: "Long Island Loop (Cotivas, Manlawi & Sabitang Laya)",
+        format: "Better with a Crew",
+        duration: "Full day",
+        description:
+          "Venture further north to open sandbars, clear coral patches, and uncrowded fishing islets.",
+      },
+      {
+        title: "Our Lady of Peace Grotto Sunset & Town Walk",
+        format: "Great Solo",
+        duration: "2 hours",
+        description:
+          "Climb 524 shaded steps above Caramoan town for wide views over the peninsula's limestone hills and coastline.",
+      },
+    ],
+    whereToStay: [
+      {
+        name: "Paniman Beach",
+        vibe: "Beachfront & boat-ready",
+        bestFor: "Direct island-hopping launches & sunsets",
+        description:
+          "20 minutes from town proper—step straight out of laid-back beachfront lodges onto morning bangka boats.",
+      },
+      {
+        name: "Caramoan Town Proper",
+        vibe: "Local & budget-friendly",
+        bestFor: "Eateries, bakeries & market snacks",
+        description:
+          "Affordable homestays and easy tricycle rides out to Paniman and Guijalo Port.",
+      },
+    ],
+    localFood: [
+      {
+        dish: "Sinantol & Pinangat",
+        note: "Tangy minced santol fruit and spiced taro-leaf parcels cooked slowly in rich Bicolano coconut cream.",
+      },
+      {
+        dish: "Boat-Side Grilled Seafood",
+        note: "Pick fresh snapper, squid, and crabs at Caramoan market in the morning for your boat crew to grill over coals on the sandbar.",
+      },
+      {
+        dish: "Kinalas (Naga Transit Stop)",
+        note: "Rich slow-simmered beef noodle soup topped with savoury gravy—a must-try passing through Naga City.",
+      },
+    ],
+    sampleFlow: [
+      {
+        day: "Day 1",
+        title: "Naga to Caramoan & Paniman Sunset",
+        plan: "Take the van to Sabang Port and ferry to Guijalo (or direct coastal van), settle into Paniman Beach, and arrange tomorrow's shared boat.",
+      },
+      {
+        day: "Day 2",
+        title: "Short Island Loop (Matukad & Lahos)",
+        plan: "Full day hopping between limestone peaks, secret lagoons, and tide-shifting beaches.",
+      },
+      {
+        day: "Day 3",
+        title: "Long Island Loop (Manlawi & Cotivas)",
+        plan: "Float over shallow sandbars and snorkel quiet reefs before a sunset seafood dinner back at Paniman.",
+      },
+    ],
+    logistics: {
+      gettingThere:
+        "Fly Manila → Naga Airport (WNP) (~1 hr), take a van to Sabang Port (~1.5 hrs), and board a 2-hour ferry to Guijalo Port, Caramoan (or take a ~4 hr scenic overland van from Naga).",
+      gettingAround:
+        "Tricycles shuttle between Guijalo Port, Town Proper, and Paniman Beach; island-hopping boats launch directly from Paniman shoreline.",
+      bestTime:
+        "December to May brings calm turquoise bays; mid-September pairs cleanly with Naga City's grand Peñafrancia Fluvial Festival.",
+      connectivity:
+        "4G works in Town Proper and parts of Paniman; offline out among the limestone islands.",
+      cashAndAtms:
+        "Limited ATMs in Caramoan town—withdraw all needed PHP cash in Naga City before boarding the ferry.",
+      medicalAndSafety:
+        "Caramoan Municipal Hospital handles basic care; always follow Coast Guard sea advisories and confirm lifejackets are aboard before departing Paniman.",
+      localTip:
+        "Pack dry bags, reef-safe sunscreen, and snacks before leaving Naga—island stops have minimal shops.",
+    },
+    soloFitSummary:
+      "Unmatched karst beauty for budget-minded solo travellers—especially rewarding when you split boats with 3–5 fellow guests at Paniman.",
+    budgetNote:
+      "Noticeably cheaper than Palawan—average £25–£45/day when sharing island-hopping boats.",
+  },
 };
 
 export function getDestinationFieldGuide(id: string): DestinationFieldGuide | undefined {
-  return DESTINATION_GUIDES[id];
+  const guide = DESTINATION_GUIDES[id];
+  if (!guide) return undefined;
+  return {
+    ...guide,
+    festivals: getFestivalsForDestination(id),
+  };
+}
+
+export function destinationHasWaterfalls(id: string): boolean {
+  const guide = DESTINATION_GUIDES[id];
+  if (!guide) return false;
+  const textParts = [
+    ...guide.landmarks.flatMap((l) => [l.name, l.category, l.summary]),
+    ...guide.activities.flatMap((a) => [a.title, a.description]),
+    ...guide.sampleFlow.flatMap((s) => [s.title, s.plan]),
+  ];
+  return textParts.some((text) => /waterfall|\bfalls\b/i.test(text));
+}
+
+export function getDestinationWaterfallNames(id: string): string[] {
+  const guide = DESTINATION_GUIDES[id];
+  if (!guide) return [];
+  const names: string[] = [];
+  const addClean = (raw: string) => {
+    const cleaned = raw
+      .replace(/^(?:Pair|Visit|Add|See|Near|At|To|From|For|With|And|The|Beneath|Below)\s+/i, "")
+      .trim();
+    if (!cleaned || /^(?:Niagara|Big|Mother|Iconic Twin|Coastal)\s+Falls$/i.test(cleaned)) {
+      return;
+    }
+    const lower = cleaned.toLowerCase();
+    const isDuplicate = names.some(
+      (existing) =>
+        existing.toLowerCase() === lower ||
+        existing.toLowerCase().includes(lower)
+    );
+    if (!isDuplicate) {
+      names.push(cleaned);
+    }
+  };
+
+  for (const l of guide.landmarks) {
+    if (/waterfall|\bfalls\b/i.test(l.name) || /waterfall|\bfalls\b/i.test(l.category)) {
+      addClean(l.name);
+    }
+  }
+  const allText = [
+    ...guide.landmarks.map((l) => l.summary),
+    ...guide.activities.map((a) => `${a.title} ${a.description}`),
+    ...guide.sampleFlow.map((s) => `${s.title} ${s.plan}`),
+  ].join(" ");
+  const regex = /\b([A-Z][a-zA-Z'-]+(?:\s+[A-Z][a-zA-Z'-]+){0,2}\s+Falls)\b/g;
+  for (const match of Array.from(allText.matchAll(regex))) {
+    addClean(match[1]);
+  }
+  return names;
 }
 
 export type SpendTier = "Budget-friendly" | "Moderate" | "Higher-end";

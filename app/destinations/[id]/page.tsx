@@ -37,6 +37,7 @@ import {
   SPEND_TIER_DESCRIPTIONS,
   type DestinationFieldGuide,
 } from "@/lib/data/destinationGuides";
+import { getFestivalsForDestination } from "@/lib/data/festivals";
 import { cn } from "@/lib/utils";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -225,6 +226,13 @@ export default function DestinationDetail() {
   const spendTier = useMemo(() => {
     if (!destination || !guide) return null;
     return getDestinationSpendTier(destination.id, guide.budgetNote);
+  }, [destination, guide]);
+
+  const destinationFestivals = useMemo(() => {
+    if (!destination) return [];
+    return guide?.festivals && guide.festivals.length > 0
+      ? guide.festivals
+      : getFestivalsForDestination(destination.id);
   }, [destination, guide]);
 
   const similarDestinations = useMemo(() => {
@@ -537,6 +545,11 @@ export default function DestinationDetail() {
                     Sample Flow
                   </a>
                 )}
+                {destinationFestivals.length > 0 && (
+                  <a href="#festivals" className="hover:text-sunset transition-colors whitespace-nowrap">
+                    Festivals &amp; Events
+                  </a>
+                )}
               </nav>
             ) : (
               <p className="text-sm text-slate/65 font-medium">
@@ -629,6 +642,47 @@ export default function DestinationDetail() {
                   </div>
                 </div>
               </div>
+
+              {destinationFestivals.length > 0 && (
+                <div className="p-6 sm:p-7 bg-white border border-slate/10 rounded-2xl space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-sunset">
+                        Seasonal Booking &amp; Crowd Advisory
+                      </p>
+                      <h3 className="text-lg font-bold text-slate">
+                        Major Events Affecting {destination.title}
+                      </h3>
+                    </div>
+                    <Link
+                      href="/guides#festivals"
+                      className="text-xs font-semibold text-ocean hover:underline whitespace-nowrap"
+                    >
+                      View full 12-month calendar →
+                    </Link>
+                  </div>
+                  <div className="divide-y divide-slate/10 border-t border-slate/10">
+                    {destinationFestivals.map((event) => (
+                      <div key={event.id} className="py-4 grid md:grid-cols-12 gap-3 text-sm">
+                        <div className="md:col-span-4 space-y-0.5">
+                          <p className="font-bold text-slate">{event.name}</p>
+                          <p className="text-xs text-slate/60">
+                            {event.monthLabel} · {event.crowdLevel}
+                          </p>
+                        </div>
+                        <div className="md:col-span-8 space-y-1">
+                          <p className="text-xs font-semibold text-sunset">
+                            {event.bookingLeadTime}
+                          </p>
+                          <p className="text-slate/75 leading-relaxed">
+                            {event.soloSafetyTip}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="p-7 sm:p-8 bg-slate text-white rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2 max-w-2xl">
@@ -885,6 +939,89 @@ export default function DestinationDetail() {
                         </div>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {/* 06. Festivals & Seasonal Events */}
+                {destinationFestivals.length > 0 && (
+                  <div
+                    id="festivals"
+                    className="space-y-8 pt-10 border-t border-slate/10 scroll-mt-28"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                      <div className="space-y-2">
+                        <p className="text-sm font-semibold text-ocean">
+                          06. When to Time Your Trip
+                        </p>
+                        <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate">
+                          Festivals &amp; Seasonal Events
+                        </h3>
+                      </div>
+                      <Link
+                        href="/guides#festivals"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-sunset hover:underline whitespace-nowrap shrink-0"
+                      >
+                        <span>Full Philippine Calendar</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+
+                    <div className="divide-y divide-slate/10 border-t border-b border-slate/10">
+                      {destinationFestivals.map((event) => (
+                        <div key={event.id} className="py-6 sm:py-7 space-y-3">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                            <h4 className="text-lg sm:text-xl font-bold text-slate">
+                              {event.name}
+                            </h4>
+                            <p className="text-xs font-semibold text-slate/65">
+                              <span>{event.monthLabel}</span>
+                              <span className="mx-1.5" aria-hidden="true">·</span>
+                              <span>{event.category}</span>
+                              <span className="mx-1.5" aria-hidden="true">·</span>
+                              <span
+                                className={
+                                  event.crowdLevel === "Mega Crowd"
+                                    ? "text-sunset"
+                                    : "text-ocean"
+                                }
+                              >
+                                {event.crowdLevel}
+                              </span>
+                            </p>
+                          </div>
+
+                          <p className="text-xs font-medium text-slate/60">
+                            {event.typicalTiming} · {event.location} ·{" "}
+                            <span className="text-slate/85 font-semibold">
+                              {event.bookingLeadTime}
+                            </span>
+                          </p>
+
+                          <p className="text-sm sm:text-base text-slate/80 leading-relaxed">
+                            {event.summary}
+                          </p>
+
+                          <div className="grid sm:grid-cols-2 gap-4 pt-2">
+                            <div className="p-4 rounded-xl bg-white border border-slate/10 space-y-1">
+                              <p className="text-xs font-semibold text-sunset">
+                                Solo Safety &amp; Crowd Note
+                              </p>
+                              <p className="text-xs sm:text-sm text-slate/75 leading-relaxed">
+                                {event.soloSafetyTip}
+                              </p>
+                            </div>
+                            <div className="p-4 rounded-xl bg-white border border-slate/10 space-y-1">
+                              <p className="text-xs font-semibold text-ocean">
+                                Crew &amp; Cost-Split Tip
+                              </p>
+                              <p className="text-xs sm:text-sm text-slate/75 leading-relaxed">
+                                {event.crewTip}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 

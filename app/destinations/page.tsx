@@ -15,6 +15,8 @@ import {
   TreePine,
   Sparkles,
   Star,
+  Droplets,
+  Calendar,
   X
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,11 +25,14 @@ import { MobileMenu } from "@/components/MobileMenu";
 import { Footer } from "@/components/Footer";
 import { destinations as fallbackDestinations, DESTINATION_HERO_IMAGES } from "@/lib/data";
 import {
+  destinationHasWaterfalls,
   getDestinationFieldGuide,
   getDestinationSpendTier,
+  getDestinationWaterfallNames,
   SPEND_TIER_OPTIONS,
   type SpendTier,
 } from "@/lib/data/destinationGuides";
+import { getFestivalsForDestination } from "@/lib/data/festivals";
 import { cn } from "@/lib/utils";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -42,6 +47,8 @@ import {
 const CATEGORIES = [
   { id: "all", label: "All Vibes", icon: Globe },
   { id: "islands", label: "Beaches & Islands", icon: Waves },
+  { id: "waterfalls", label: "Waterfalls", icon: Droplets },
+  { id: "festivals", label: "Festival Hubs", icon: Calendar },
   { id: "mountains", label: "Mountains", icon: Mountain },
   { id: "jungles", label: "Jungles & Rivers", icon: TreePine },
   { id: "cities", label: "Cities & Heritage", icon: MapPin },
@@ -75,17 +82,24 @@ const CURATED_SHELVES: CuratedShelfConfig[] = [
     action: { label: "Browse all", region: "all", category: "all" },
   },
   {
+    id: "waterfalls-and-cascades",
+    title: "Waterfalls & Rainforest Cascades",
+    subtitle: "Emerald canyons, tiered jungle pools, and refreshing overland swims.",
+    ids: ["iligan", "biliran", "cebu", "siquijor", "samar", "hinatuan", "siargao", "camiguin"],
+    action: { label: "All waterfalls", category: "waterfalls" },
+  },
+  {
     id: "surf-reefs-sandbars",
     title: "Surf, Reefs & Sandbars",
     subtitle: "Mellow breaks, clear turtle reefs, and quiet white-sand bays.",
-    ids: ["la-union", "baler", "malapascua", "bantayan", "port-barton", "balabac"],
+    ids: ["la-union", "baler", "romblon", "caramoan", "malapascua", "bantayan", "port-barton", "balabac"],
     action: { label: "All islands", category: "islands" },
   },
   {
     id: "cool-highlands-volcanoes",
-    title: "Cool Highlands & Volcanoes",
-    subtitle: "Misty rice terraces, pine ridges, and iconic volcanic lookouts.",
-    ids: ["banaue", "sagada", "baguio", "batanes", "legazpi", "tagaytay", "pinatubo", "bukidnon"],
+    title: "Cool Highlands, Cliffs & Volcanoes",
+    subtitle: "Misty rice terraces, green Pacific headlands, and volcanic lookouts.",
+    ids: ["banaue", "sagada", "baguio", "batanes", "catanduanes", "legazpi", "tagaytay", "bukidnon"],
     action: { label: "All mountains", category: "mountains" },
   },
   {
@@ -236,6 +250,14 @@ export default function DestinationsPage() {
   const getDestinationSearchableFields = (dest: any): (string | undefined)[] => {
     const categoryLabel =
       CATEGORIES.find((c) => c.id === (dest.tag || "").toLowerCase())?.label ?? "";
+    const guide = getDestinationFieldGuide(dest.id);
+    const waterfallNames = getDestinationWaterfallNames(dest.id);
+    const festivalNames = getFestivalsForDestination(dest.id).flatMap((f) => [
+      f.name,
+      f.monthLabel,
+      f.category,
+    ]);
+    const landmarkNames = guide?.landmarks.map((l) => `${l.name} ${l.category}`) ?? [];
     return [
       dest.title,
       dest.id?.replace(/-/g, " "),
@@ -246,6 +268,10 @@ export default function DestinationsPage() {
       categoryLabel,
       dest.region,
       dest.vibe,
+      destinationHasWaterfalls(dest.id) ? "waterfall waterfalls falls" : "",
+      ...waterfallNames,
+      ...festivalNames,
+      ...landmarkNames,
     ];
   };
 
@@ -270,7 +296,11 @@ export default function DestinationsPage() {
 
   const filteredDestinations = allQueryMatches
     .filter((dest) => {
-      const matchesCategory = activeCategory === "all" || (dest.tag && dest.tag.toLowerCase() === activeCategory.toLowerCase());
+      const matchesCategory =
+        activeCategory === "all" ||
+        (activeCategory === "waterfalls" && destinationHasWaterfalls(dest.id)) ||
+        (activeCategory === "festivals" && getFestivalsForDestination(dest.id).length > 0) ||
+        (dest.tag && dest.tag.toLowerCase() === activeCategory.toLowerCase());
       const matchesRegion = activeRegion === "all" || getMacroRegion(dest.region) === activeRegion;
       const matchesVibe = activeVibe === "all" || (dest.vibe && dest.vibe.toLowerCase().includes(activeVibe.toLowerCase()));
       const matchesTier = activeSpendTier === "all" || getDestinationSpendTier(dest.id) === activeSpendTier;
@@ -376,17 +406,13 @@ export default function DestinationsPage() {
           </div>
 
           <div className="relative z-30 max-w-5xl mx-auto px-6 text-center pt-28 sm:pt-32 pb-20">
-            <motion.span
+            <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-lagoon-light/15 border border-lagoon-light/30 text-lagoon-light text-xs sm:text-sm font-bold tracking-widest uppercase mb-6 sm:mb-8 backdrop-blur-md"
+              className="text-lagoon-light text-xs sm:text-sm font-semibold tracking-widest uppercase mb-5 sm:mb-7"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lagoon-light opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-lagoon-light"></span>
-              </span>
-              Exploration Awaits
-            </motion.span>
+              Philippines Solo Explorer · Waterfalls, Islands &amp; Festivals
+            </motion.p>
 
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -431,8 +457,8 @@ export default function DestinationsPage() {
                     setSearchQuery(e.target.value);
                     setSearchFocused(true);
                   }}
-                  placeholder="Search island, region, or vibe..."
-                  aria-label="Search destinations by island, mountain, region, or vibe"
+                  placeholder="Search island, waterfall, festival, or region..."
+                  aria-label="Search destinations by island, waterfall, festival, region, or vibe"
                   className="w-full bg-white/10 backdrop-blur-md border border-white/25 rounded-full py-4 sm:py-5 pl-11 sm:pl-14 pr-28 sm:pr-44 text-white placeholder:text-white/70 focus:outline-none focus:ring-4 focus:ring-sunset/25 focus:border-sunset/50 transition-all text-sm sm:text-lg font-medium"
                 />
                 <div className="absolute inset-y-1.5 sm:inset-y-2 right-1.5 sm:right-2 flex items-center gap-1 sm:gap-1.5">
@@ -765,7 +791,9 @@ export default function DestinationsPage() {
                     <Filter className="w-3.5 h-3.5" />
                     <span>More Filters</span>
                     {(activeVibe !== "all" || activeSpendTier !== "all") && (
-                      <span className="w-2 h-2 rounded-full bg-sunset animate-pulse" />
+                      <span className="text-[11px] font-bold text-sunset tabular-nums">
+                        ({[activeVibe !== "all", activeSpendTier !== "all"].filter(Boolean).length})
+                      </span>
                     )}
                   </button>
 
