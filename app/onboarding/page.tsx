@@ -486,7 +486,7 @@ function SafetyForm({ onPersist }: { onPersist: () => void }) {
         <div className="flex-1">
           <h4 className="text-xl text-slate font-bold mb-2 tracking-tight">Verify Your ID to Unlock Full Access</h4>
           <p className="text-slate/65 text-sm font-medium leading-relaxed max-w-md mb-6">
-            Verified Kins can join shared boat trips, edit group plans, share exact meet-up locations, and use live emergency SOS alerts.
+            You can share local tips, day ideas, photos, and use SOS right away. Verify your ID to create or join crew splits, host hangouts, drop Live Spots, and send 1:1 messages.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link

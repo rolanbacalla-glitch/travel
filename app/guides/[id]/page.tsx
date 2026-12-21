@@ -56,12 +56,32 @@ export default function GuideDetailPage() {
 
   if (!guide) {
     return (
-      <div className="min-h-screen bg-sand flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-4xl font-bold text-slate mb-4">Guide not found</h1>
-        <Link href="/guides" className="text-sunset font-bold hover:underline">
-          Return to Guides
-        </Link>
-      </div>
+      <main className="min-h-screen bg-sand flex flex-col">
+        <Navbar
+          isScrolled={true}
+          navLinks={navLinks}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        />
+        <MobileMenu
+          isOpen={mobileMenuOpen}
+          onClose={() => setMobileMenuOpen(false)}
+          navLinks={navLinks}
+        />
+        <div className="flex-1 flex flex-col items-center justify-center px-6 pt-32 pb-20 text-center space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate">Guide not found</h1>
+          <p className="text-sm text-slate/65 max-w-md">
+            We couldn&apos;t find a travel guide matching that link. Browse all curated Philippine field guides below.
+          </p>
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-sm font-bold transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Return to Guides
+          </Link>
+        </div>
+        <Footer />
+      </main>
     );
   }
 

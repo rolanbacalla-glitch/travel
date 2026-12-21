@@ -146,7 +146,7 @@ export default function DestinationsPage() {
   useEffect(() => {
     const fetchDestinations = async () => {
       try {
-        if (!db || !db.collection) throw new Error("DB not ready");
+        if (!db) throw new Error("DB not ready");
         const querySnapshot = await getDocs(collection(db, "destinations"));
         const data: any[] = [];
         const staleImageSignatures = [
@@ -819,8 +819,9 @@ export default function DestinationsPage() {
                                   key={vibe}
                                   type="button"
                                   onClick={() => {
-                                    setActiveVibe(vibe);
-                                    trackEvent("destination_filter", { filter_type: "vibe", value: vibe });
+                                    const nextVibe = activeVibe === vibe ? "all" : vibe;
+                                    setActiveVibe(nextVibe);
+                                    trackEvent("destination_filter", { filter_type: "vibe", value: nextVibe });
                                   }}
                                   className={cn(
                                     "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all",
@@ -848,8 +849,9 @@ export default function DestinationsPage() {
                                   key={tier}
                                   type="button"
                                   onClick={() => {
-                                    setActiveSpendTier(tier);
-                                    trackEvent("destination_filter", { filter_type: "spend_tier", value: tier });
+                                    const nextTier = activeSpendTier === tier ? "all" : tier;
+                                    setActiveSpendTier(nextTier);
+                                    trackEvent("destination_filter", { filter_type: "spend_tier", value: nextTier });
                                   }}
                                   className={cn(
                                     "px-3 py-1.5 rounded-full text-xs font-bold tracking-wide transition-all",
@@ -887,7 +889,7 @@ export default function DestinationsPage() {
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute top-full right-0 mt-2 w-52 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden z-50"
+                        className="absolute top-full left-0 md:left-auto md:right-0 mt-2 w-52 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl border border-slate/10 overflow-hidden z-50"
                       >
                         {SORT_OPTIONS.map((opt) => (
                           <button

@@ -10,6 +10,7 @@ import { db } from "@/lib/firebase";
 export default function DestinationForm({ initialData = null, isEdit = false }: { initialData?: any, isEdit?: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
     subtitle: initialData?.subtitle || "",
@@ -40,6 +41,7 @@ export default function DestinationForm({ initialData = null, isEdit = false }: 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
 
     try {
       const payload = {
@@ -74,7 +76,7 @@ export default function DestinationForm({ initialData = null, isEdit = false }: 
       router.refresh();
     } catch (error) {
       console.error("Error saving destination:", error);
-      alert("Error saving destination");
+      setErrorMsg("Could not save destination. Check your connection and admin permissions.");
     } finally {
       setLoading(false);
     }
@@ -82,24 +84,30 @@ export default function DestinationForm({ initialData = null, isEdit = false }: 
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl mx-auto pb-20">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link href="/admin/destinations" className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors">
+          <Link href="/admin/destinations" className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors shrink-0">
             <ArrowLeft className="w-5 h-5 text-slate-600" />
           </Link>
-          <h1 className="text-3xl font-extrabold text-slate tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate tracking-tight">
             {isEdit ? "Edit Destination" : "Create Destination"}
           </h1>
         </div>
         <button 
           type="submit" 
           disabled={loading}
-          className="flex items-center gap-2 px-6 py-3 bg-sunset text-white font-bold rounded-full text-sm uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg shadow-sunset/20 disabled:opacity-50 disabled:pointer-events-none"
+          className="flex items-center justify-center gap-2 px-6 py-3 bg-sunset text-white font-bold rounded-full text-xs sm:text-sm uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-lg shadow-sunset/20 disabled:opacity-50 disabled:pointer-events-none"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {isEdit ? "Save Changes" : "Create Destination"}
         </button>
       </div>
+
+      {errorMsg && (
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">
+          {errorMsg}
+        </div>
+      )}
 
       <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 space-y-8">
         <div>

@@ -133,7 +133,7 @@ export default function DestinationDetail() {
         const fallback = fallbackDestinations.find((d) => d.id === destId);
         const guide = getDestinationFieldGuide(destId);
 
-        if (!db || !db.doc) {
+        if (!db) {
           if (fallback) setDestination({ ...fallback, fieldGuide: guide });
           else setDestination(null);
           return;
@@ -805,35 +805,50 @@ export default function DestinationDetail() {
                       </div>
                     </div>
 
-                    <div className="grid sm:grid-cols-2 gap-5">
-                      {filteredActivities.map((activity) => (
-                        <div
-                          key={activity.title}
-                          className="p-6 bg-white border border-slate/10 rounded-2xl flex flex-col justify-between space-y-3"
+                    {filteredActivities.length === 0 ? (
+                      <div className="p-8 bg-white border border-slate/10 rounded-2xl text-center space-y-3">
+                        <p className="text-sm font-medium text-slate/70">
+                          No experiences listed under &ldquo;{activityFilter}&rdquo; for {destination.title} yet.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setActivityFilter("all")}
+                          className="text-xs font-bold text-sunset hover:underline"
                         >
-                          <div className="space-y-2">
-                            <p className="text-xs font-semibold text-slate/60">
-                              <span
-                                className={
-                                  activity.format === "Better with a Crew"
-                                    ? "text-sunset"
-                                    : "text-ocean"
-                                }
-                              >
-                                {activity.format}
-                              </span>{" "}
-                              · {activity.duration}
-                            </p>
-                            <h4 className="text-lg font-bold text-slate leading-snug">
-                              {activity.title}
-                            </h4>
-                            <p className="text-sm text-slate/75 leading-relaxed">
-                              {activity.description}
-                            </p>
+                          Show all experiences
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid sm:grid-cols-2 gap-5">
+                        {filteredActivities.map((activity) => (
+                          <div
+                            key={activity.title}
+                            className="p-6 bg-white border border-slate/10 rounded-2xl flex flex-col justify-between space-y-3"
+                          >
+                            <div className="space-y-2">
+                              <p className="text-xs font-semibold text-slate/60">
+                                <span
+                                  className={
+                                    activity.format === "Better with a Crew"
+                                      ? "text-sunset"
+                                      : "text-ocean"
+                                  }
+                                >
+                                  {activity.format}
+                                </span>{" "}
+                                · {activity.duration}
+                              </p>
+                              <h4 className="text-lg font-bold text-slate leading-snug">
+                                {activity.title}
+                              </h4>
+                              <p className="text-sm text-slate/75 leading-relaxed">
+                                {activity.description}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

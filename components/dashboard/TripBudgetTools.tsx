@@ -123,11 +123,23 @@ export function TripBudgetTools() {
 
   const handleAddMember = () => {
     const clean = newMemberName.trim();
-    if (!clean || members.includes(clean)) return;
+    if (!clean || members.some((m) => m.toLowerCase() === clean.toLowerCase())) return;
     const nextMembers = [...members, clean];
     persist(expenses, nextMembers);
     setSelectedSplit((prev) => [...prev, clean]);
     setNewMemberName("");
+  };
+
+  const handleRemoveMember = (name: string) => {
+    if (name === "You") return;
+    const isReferenced = expenses.some(
+      (exp) => exp.paidBy === name || exp.splitBetween.includes(name)
+    );
+    if (isReferenced) return;
+    const nextMembers = members.filter((m) => m !== name);
+    persist(expenses, nextMembers);
+    setSelectedSplit((prev) => prev.filter((m) => m !== name));
+    if (paidBy === name) setPaidBy("You");
   };
 
   const toggleSplitMember = (name: string) => {
@@ -530,9 +542,31 @@ export function TripBudgetTools() {
                 Add
               </button>
             </div>
-            <p className="text-xs text-slate/65 font-medium leading-relaxed">
-              {members.join(" · ")}
-            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {members.map((m) => {
+                const canRemove =
+                  m !== "You" &&
+                  !expenses.some((exp) => exp.paidBy === m || exp.splitBetween.includes(m));
+                return (
+                  <span
+                    key={m}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-slate/10 text-xs font-semibold text-slate"
+                  >
+                    <span>{m}</span>
+                    {canRemove && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMember(m)}
+                        aria-label={`Remove ${m}`}
+                        className="text-slate/45 hover:text-red-600 transition-colors leading-none font-bold"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
           </section>
 
           <section className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">

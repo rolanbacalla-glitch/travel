@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useMessagesStore } from "@/lib/stores/useMessages";
@@ -54,6 +55,7 @@ type PlansSubTab = "schedule" | "budget" | "memories";
 const FEATURED_HUB_IDS = ["siargao", "el-nido", "cebu", "coron"] as const;
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { user, isAdmin: authIsAdmin } = useAuthContext();
   const isGuestAccount = !user;
 
@@ -199,11 +201,10 @@ export default function DashboardPage() {
 
   const displayedKins: Kin[] = useMemo(() => {
     if (!user) return KINS;
-    const allowedHubs: Kin["hubId"][] = ["siargao", "el-nido", "cebu", "coron"];
     return liveProfiles.map((p): Kin => {
-      const normalizedHub: Kin["hubId"] =
-        p.hubId && allowedHubs.includes(p.hubId as Kin["hubId"])
-          ? (p.hubId as Kin["hubId"])
+      const normalizedHub =
+        typeof p.hubId === "string" && p.hubId.trim()
+          ? p.hubId.trim()
           : "siargao";
       return {
         id: p.userId,
@@ -463,8 +464,8 @@ export default function DashboardPage() {
                   ))}
                 </div>
                 <span className="hidden xl:inline text-slate/60">
-                  {previewTier === "guest" && "Browse freely. Sign up to message or vote."}
-                  {previewTier === "member" && "Can chat & vote. Verify ID for boat splits, editing & SOS."}
+                  {previewTier === "guest" && "Browse freely. Sign up to share tips, photos & day ideas."}
+                  {previewTier === "member" && "Share tips, day ideas, photos & SOS free. Verify ID for crews, Live Spots & 1:1 chat."}
                   {previewTier === "verified" && "Full ID-verified access unlocked."}
                   {previewTier === "host" && "Approved Local Guide hosting unlocked."}
                 </span>
@@ -494,7 +495,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
                   <span>
-                    <strong>Standard Member:</strong> Verify your ID to unlock group plan editing, shared boat splits, exact meet-up pins, and emergency SOS alerts.
+                    <strong>Standard Member:</strong> Share local tips, day ideas, photos &amp; use SOS free. Verify your ID to create or join crew splits, host hangouts, drop Live Spots, and send 1:1 messages.
                   </span>
                 </div>
                 <Link
@@ -944,7 +945,7 @@ export default function DashboardPage() {
                 transition={{ duration: 0.2 }}
               >
                 <MessagesView
-                  onVerify={() => handleTabChange("safety")}
+                  onVerify={() => router.push("/verify?reason=direct_message")}
                   tier={effectiveTier}
                   currentUserId={user?.uid ?? null}
                   currentUserName={

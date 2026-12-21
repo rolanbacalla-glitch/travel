@@ -224,7 +224,7 @@ export function TravelCrewHub({
         showPrompt(
           `Verified-Only safety rule: complete ID & live selfie verification to message ${kin.name}.`,
           "Verify ID",
-          "/verify"
+          "/verify?reason=direct_message"
         );
       }
       return;

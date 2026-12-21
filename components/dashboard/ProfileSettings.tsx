@@ -274,13 +274,23 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 <button
                   type="button"
                   onClick={() => setShowAvatarSelector(!showAvatarSelector)}
-                  className="absolute inset-0 bg-black/45 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute inset-0 bg-black/45 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                   aria-label="Change profile photo"
                 >
                   <Camera className="w-6 h-6" />
                 </button>
               )}
             </div>
+            {perms.canEditProfile && (
+              <button
+                type="button"
+                onClick={() => setShowAvatarSelector(!showAvatarSelector)}
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate/5 hover:bg-slate/10 text-xs font-semibold text-slate/80 transition-colors"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Change photo</span>
+              </button>
+            )}
 
             <div className="mt-4 text-center">
               <div className="flex items-center justify-center gap-1.5">
@@ -367,10 +377,10 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 </div>
               </div>
               <ul className="text-xs text-slate/70 space-y-1.5 pt-2 border-t border-slate/10 font-medium">
-                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Edit &amp; create shared group plans</li>
-                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Join &amp; split boat or van trips</li>
-                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Share exact 2-hour meet-up location</li>
-                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Live emergency SOS alerts</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Create &amp; join crew trips and boat splits</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Host in-person hangouts &amp; Live Spots</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Direct 1:1 messaging with verified travellers</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Verified Trust Passport badge</li>
               </ul>
               {isAdminTier && (
                 <Link
@@ -395,7 +405,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 </div>
               </div>
               <p className="text-xs text-slate/65 leading-relaxed font-medium">
-                Verify your ID to unlock group trip editing, shared boat splits, exact meet-up pins, and emergency SOS alerts.
+                Share local tips, day ideas, photos, and use SOS anytime. Verify your ID to create or join crew splits, host hangouts, drop Live Spots, and send 1:1 messages.
               </p>
               <Link
                 href={tier === "guest" ? "/onboarding" : "/verify"}

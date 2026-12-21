@@ -105,8 +105,32 @@ export default function GuidesPage() {
     "Reef-safe sunscreen & mosquito repellent",
   ];
 
+  const PACKING_STORAGE_KEY = "travelkin_packing_checklist_v1";
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(PACKING_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          setCheckedItems(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const toggleChecklist = (item: string) => {
-    setCheckedItems((prev) => ({ ...prev, [item]: !prev[item] }));
+    setCheckedItems((prev) => {
+      const next = { ...prev, [item]: !prev[item] };
+      try {
+        window.localStorage.setItem(PACKING_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   };
 
   const totalChecklistItems =
@@ -528,10 +552,20 @@ export default function GuidesPage() {
             <input
               type="text"
               placeholder="Search island, waterfall (e.g. Tinago, Kawasan, Taktak), or festival (e.g. Sinulog)..."
-              className="w-full pl-11 pr-4 py-3 bg-sand rounded-xl border border-slate/10 focus:outline-none focus:ring-2 focus:ring-sunset text-sm text-slate font-medium"
+              className="w-full pl-11 pr-10 py-3 bg-sand rounded-xl border border-slate/10 focus:outline-none focus:ring-2 focus:ring-sunset text-sm text-slate font-medium"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate/45 hover:text-slate hover:bg-slate/10 transition-colors"
+              >
+                <span aria-hidden="true" className="text-base leading-none font-bold">×</span>
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {GUIDE_TABS.map((tab) => (

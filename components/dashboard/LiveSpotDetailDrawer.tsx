@@ -348,7 +348,7 @@ export function LiveSpotDetailDrawer({
 
               {!expired && !canInteractVerified && (
                 <Link
-                  href={currentUserId ? "/verify" : "/onboarding"}
+                  href={currentUserId ? "/verify?reason=live_spot" : "/onboarding"}
                   className="w-full py-3 rounded-xl bg-slate text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate/90 transition-colors"
                 >
                   <Lock className="w-3.5 h-3.5 text-lagoon-light" />

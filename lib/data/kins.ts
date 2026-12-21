@@ -22,7 +22,7 @@ export interface Kin {
   id: string;
   name: string;
   location: string;
-  hubId: "siargao" | "el-nido" | "cebu" | "coron";
+  hubId: string;
   vibe: string;
   status: "online" | "away" | "offline";
   image: string;
