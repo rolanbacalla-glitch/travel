@@ -97,7 +97,8 @@ function formatAuthError(err: unknown): FormattedAuthError {
     case "auth/wrong-password":
     case "auth/user-not-found":
       return {
-        message: "Email address or password is incorrect. Please check your details and try again.",
+        message:
+          "Email or password didn't match an account. If you used Google, click Sign in with Google below — or switch to Create Account to sign up.",
       };
     case "auth/email-already-in-use":
       return {
@@ -581,14 +582,52 @@ function LoginFormContent() {
           </h1>
           <p className="text-slate/70 text-sm font-medium">
             {mode === "signup"
-              ? "Create your account to meet verified solo travellers and local kin."
+              ? "Create your free account with email & password or Google."
               : mode === "forgot"
               ? "Enter your email and we'll send instructions to reset your password."
               : mode === "verify-email"
               ? "For everyone's safety, please confirm your email address before continuing."
-              : "Sign in to your Travel Kin account."}
+              : "Sign in with the email & password you created, or continue with Google."}
           </p>
         </div>
+
+        {/* Mode Switcher Tabs (Sign In / Create Account) */}
+        {(mode === "signin" || mode === "signup") && (
+          <div
+            role="tablist"
+            aria-label="Choose sign in or create account"
+            className="grid grid-cols-2 gap-1 p-1 mb-6 rounded-xl bg-slate/5 border border-slate/10"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "signin"}
+              onClick={() => switchMode("signin")}
+              disabled={isBusy}
+              className={`py-2.5 rounded-lg text-sm font-bold transition-all disabled:opacity-60 ${
+                mode === "signin"
+                  ? "bg-white text-slate shadow-sm border border-slate/10"
+                  : "text-slate/65 hover:text-slate"
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "signup"}
+              onClick={() => switchMode("signup")}
+              disabled={isBusy}
+              className={`py-2.5 rounded-lg text-sm font-bold transition-all disabled:opacity-60 ${
+                mode === "signup"
+                  ? "bg-white text-slate shadow-sm border border-slate/10"
+                  : "text-slate/65 hover:text-slate"
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+        )}
 
         {/* Accessible Error & Notice Banners */}
         {error && (
@@ -627,11 +666,14 @@ function LoginFormContent() {
         {/* VERIFY EMAIL VIEW */}
         {mode === "verify-email" && (
           <div className="space-y-5">
-            <div className="rounded-xl border border-slate/10 bg-white/70 px-4 py-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate/65 mb-1">
+            <div className="rounded-xl border border-slate/10 bg-white/70 px-4 py-4 text-center space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate/65">
                 Verification link sent to
               </p>
               <p className="text-sm font-bold text-slate break-all">{displayEmail}</p>
+              <p className="text-xs text-slate/65 font-medium">
+                To sign in later, use this email and the password you just chose.
+              </p>
             </div>
 
             <button
@@ -969,6 +1011,12 @@ function LoginFormContent() {
                 </div>
               </button>
             </div>
+
+            {mode === "signin" && (
+              <p className="mt-3 text-center text-xs font-medium text-slate/65">
+                Signed up with Google? Just click <span className="font-bold text-slate">Sign in with Google</span> — no password needed.
+              </p>
+            )}
 
             <p className="mt-7 text-center text-sm font-medium text-slate/70">
               {mode === "signup" ? "Already have an account?" : "New to Travel Kin?"}{" "}
