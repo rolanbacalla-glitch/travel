@@ -1103,6 +1103,11 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function hasSharedTripDetails(data) {
+      return ('meetingPoint' in data && data.meetingPoint is string && data.meetingPoint.size() > 0)
+        || ('splitCost' in data && data.splitCost is string && data.splitCost.size() > 0);
+    }
+
     match /trip_plans/{itemId} {
       allow get, list: if isSignedIn();
       allow delete: if isAdmin() || (isValidId(itemId) && isSignedIn() && resource.data.createdById == request.auth.uid);
@@ -1111,6 +1116,7 @@ service cloud.firestore {
         isValidId(itemId)
         && isSignedIn()
         && isValidTripPlanItem(request.resource.data, itemId)
+        && (!hasSharedTripDetails(request.resource.data) || callerIsVerified())
         && request.resource.data.createdById == request.auth.uid
         && request.resource.data.votes == 1
         && request.resource.data.isDone == false
@@ -1130,6 +1136,7 @@ service cloud.firestore {
           (
             isOwner(resource.data.createdById)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'location', 'meetingPoint', 'duration', 'description', 'notes', 'hub', 'time', 'category', 'splitCost', 'isDone', 'updatedAt'])
+            && (!hasSharedTripDetails(request.resource.data) || callerIsVerified())
           )
           ||
           (

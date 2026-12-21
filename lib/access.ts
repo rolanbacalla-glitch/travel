@@ -3,6 +3,7 @@ export type UserTier = "guest" | "member" | "verified" | "host" | "admin";
 export type VerifyReason =
   | "create_crew_trip"
   | "join_crew_trip"
+  | "shared_plan_details"
   | "host_hangout"
   | "live_spot"
   | "direct_message"
@@ -23,13 +24,12 @@ export interface TierPermissions {
   canEditItinerary: boolean; // Suggesting Day Plan ideas
   canUploadMemories: boolean; // Sharing trip photos
   canTriggerSOS: boolean; // Personal emergency tools must never be KYC-gated
-  // ID-verified safety capabilities (physical meetups, money splits, private 1:1 DMs)
+  // ID-verified safety capabilities (physical meetups, money splits, hosting, private 1:1 DMs)
   canHostHangouts: boolean; // Posting in-person Hangouts ("ping")
-  canJoinTripSplits: boolean; // Creating or reserving seats on Crew Events ("drop")
+  canJoinTripSplits: boolean; // Creating or reserving seats on Crew Events ("drop") & adding meetup/split details
   canShareExactLocation: boolean; // Hosting or RSVPing to Live Spots
   canMessage: boolean; // Initiating / sending 1:1 Direct Messages
-  // Approved Local Guide capability
-  canHostTrips: boolean;
+  canHostTrips: boolean; // Hosting organized tours & experiences (unlocked by ID check)
   // Creator / Admin unrestricted capability
   isAdmin: boolean;
 }
@@ -50,11 +50,17 @@ export const VERIFY_REASON_COPY: Record<
     summary:
       "Only ID-verified travellers can reserve seats on shared trips so every group member knows who is joining them.",
   },
+  shared_plan_details: {
+    badge: "Shared Plan · Meetup / Cost Split",
+    title: "Verify your ID to add a meeting point or cost split",
+    summary:
+      "Saving personal stop ideas is open to every member. Publishing a meeting point or shared cost invites others to meet in person and requires one quick ID + selfie check.",
+  },
   host_hangout: {
     badge: "In-Person Hangout",
     title: "Verify your ID to host an in-person hangout",
     summary:
-      "Sharing local tips and day plan ideas stays open to every member. Hosting a real-world meetup requires a quick ID + selfie check for physical safety.",
+      "Sharing local tips and personal day plan ideas stays open to every member. Hosting a real-world meetup requires a quick ID + selfie check for physical safety.",
   },
   live_spot: {
     badge: "Live Venue Invite",
@@ -69,16 +75,16 @@ export const VERIFY_REASON_COPY: Record<
       "Travel Kin enforces Verify Before Chat so solo travellers never receive unsolicited 1:1 messages from unverified accounts.",
   },
   local_guide: {
-    badge: "Local Guide Application",
-    title: "Verify your ID before applying as a Local Guide",
+    badge: "ID Verified · Hosting",
+    title: "Verify your ID to host tours & experiences",
     summary:
-      "Local Guides lead small-group meetups and experiences. Complete ID verification first, then submit your guide profile for admin review.",
+      "No separate admin approval needed — one strict government ID + live selfie check immediately unlocks hosting organized tours, meetups, and crew trips.",
   },
   general: {
-    badge: "Verified Member",
-    title: "Unlock meetups, crew splits, and private chat",
+    badge: "ID Verified",
+    title: "Unlock crews, hosting, shared splits & private chat",
     summary:
-      "One 2-minute government ID + live selfie check unlocks creating crew trips, hosting hangouts, Live Spots, and 1:1 messaging. Travel Kin never stores your raw ID photo.",
+      "One strict government ID + live selfie check unlocks creating/joining crew trips, adding meeting points & cost splits, hosting hangouts and tours, Live Spots, and 1:1 messages. Travel Kin never stores your raw ID photo.",
   },
 };
 
@@ -106,30 +112,7 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
     };
   }
 
-  if (tier === "host") {
-    return {
-      tier: "host",
-      label: "Local Guide",
-      shortLabel: "Local Guide",
-      verificationLevel: "id_liveness",
-      canViewTrustPassport: true,
-      canBookmark: true,
-      canUpvote: true,
-      canPostUpdate: true,
-      canEditProfile: true,
-      canEditItinerary: true,
-      canUploadMemories: true,
-      canTriggerSOS: true,
-      canHostHangouts: true,
-      canJoinTripSplits: true,
-      canShareExactLocation: true,
-      canMessage: true,
-      canHostTrips: true,
-      isAdmin: false,
-    };
-  }
-
-  if (tier === "verified") {
+  if (tier === "host" || tier === "verified") {
     return {
       tier: "verified",
       label: "ID Verified",
@@ -147,7 +130,7 @@ export function getTierPermissions(tier: UserTier): TierPermissions {
       canJoinTripSplits: true,
       canShareExactLocation: true,
       canMessage: true,
-      canHostTrips: false,
+      canHostTrips: true,
       isAdmin: false,
     };
   }

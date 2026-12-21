@@ -322,18 +322,17 @@ export default function BecomeAGuidePage() {
             </div>
           </section>
 
-          {/* 5-Step Trust Overview */}
+          {/* Trust Overview */}
           <section className="border-t border-b border-slate/10 py-8">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate/60 mb-5">
-              How Approval Works
+              How Hosting Works
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-5 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-5 text-sm">
               {[
-                { num: "01", title: "Apply", desc: "Share your local area and languages." },
-                { num: "02", title: "Verify ID", desc: "Complete your ID + live selfie check." },
-                { num: "03", title: "Quick Intro", desc: "1–2 min video or short review call." },
-                { num: "04", title: "Draft Meetup", desc: "Public meeting point and clear safety note." },
-                { num: "05", title: "Go Live", desc: "Approved badge unlocked after admin review." },
+                { num: "01", title: "Create Account", desc: "Sign in with Google or verified email." },
+                { num: "02", title: "Verify ID", desc: "One strict gov ID + live selfie check." },
+                { num: "03", title: "Post Your Trip", desc: "Add public meetup point, cap & safety note." },
+                { num: "04", title: "Go Live", desc: "Unlocked immediately — no separate admin approval." },
               ].map((item) => (
                 <div key={item.num} className="space-y-1">
                   <p className="text-xs font-bold text-sunset-dark tabular-nums">{item.num}</p>

@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { UserTier, getTierPermissions } from "@/lib/access";
+import { UserTier, getTierPermissions, type VerifyReason } from "@/lib/access";
+import { VerifyPromptModal } from "@/components/safety/VerifyPromptModal";
 import { cn } from "@/lib/utils";
 import {
   subscribeTripPlanItems,
@@ -53,6 +54,7 @@ export function ItineraryView({
   const [isAdding, setIsAdding] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [verifyPromptReason, setVerifyPromptReason] = useState<VerifyReason | null>(null);
   const [newItem, setNewItem] = useState({
     title: "",
     location: "",
@@ -96,10 +98,17 @@ export function ItineraryView({
       return;
     }
     if (!newItem.title.trim() || !newItem.location.trim() || !newItem.time.trim()) return;
+    const hasSharedDetails = Boolean(newItem.meetingPoint.trim() || newItem.splitCost.trim());
+    if (hasSharedDetails && !perms.canJoinTripSplits) {
+      setVerifyPromptReason("shared_plan_details");
+      return;
+    }
     setSaving(true);
     try {
       await createTripPlanItem({
         ...newItem,
+        meetingPoint: perms.canJoinTripSplits ? newItem.meetingPoint : "",
+        splitCost: perms.canJoinTripSplits ? newItem.splitCost : "",
         hub: selectedHub !== "all" ? selectedHub : "siargao",
         createdById: currentUserId,
         suggestedBy: currentUserName,
@@ -195,7 +204,7 @@ export function ItineraryView({
           </div>
           <h2 className="text-2xl sm:text-3xl text-slate font-bold">Group Itinerary</h2>
           <p className="text-slate/65 text-sm font-medium">
-            Propose stops, vote on what sounds best, and plan your day together in real time.
+            Propose personal stop ideas freely. Verify your ID to publish meeting points or cost splits.
           </p>
         </div>
 
@@ -249,6 +258,8 @@ export function ItineraryView({
         <div className="space-y-3.5">
           {visibleItems.map((item) => {
             const canManage = isAdmin || item.createdById === currentUserId;
+            const hasSharedDetails = Boolean(item.meetingPoint || item.splitCost);
+            const canViewSharedDetails = perms.canJoinTripSplits || canManage;
             return (
               <div
                 key={item.id}
@@ -269,6 +280,16 @@ export function ItineraryView({
                       <span className="px-2 py-0.5 rounded-full bg-slate/5 text-slate/65 text-[11px] font-bold capitalize">
                         {item.category}
                       </span>
+                      <span
+                        className={cn(
+                          "px-2 py-0.5 rounded-full text-[11px] font-bold",
+                          hasSharedDetails
+                            ? "bg-ocean/10 text-ocean"
+                            : "bg-emerald-50 text-emerald-700"
+                        )}
+                      >
+                        {hasSharedDetails ? "Shared Meetup / Split" : "Personal Idea"}
+                      </span>
                       {item.isDone && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[11px] font-bold">
                           <Check className="w-3 h-3" /> Done
@@ -284,17 +305,29 @@ export function ItineraryView({
                         <MapPin className="w-3.5 h-3.5" />
                         {item.location}
                       </span>
-                      {item.splitCost && (
+                      {item.splitCost && canViewSharedDetails && (
                         <span className="font-bold text-terra">{item.splitCost}</span>
                       )}
                     </div>
                     {item.description && (
                       <p className="text-xs text-slate/75 leading-relaxed">{item.description}</p>
                     )}
-                    <p className="text-[11px] text-slate/50 font-medium">
-                      Suggested by {item.suggestedBy}
-                      {item.meetingPoint ? ` · Meet at ${item.meetingPoint}` : ""}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate/50 font-medium">
+                      <span>Suggested by {item.suggestedBy}</span>
+                      {hasSharedDetails &&
+                        (canViewSharedDetails ? (
+                          item.meetingPoint ? <span>· Meet at {item.meetingPoint}</span> : null
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setVerifyPromptReason("shared_plan_details")}
+                            className="inline-flex items-center gap-1 text-ocean font-bold hover:underline"
+                          >
+                            <Lock className="w-3 h-3" />
+                            Verify ID to view meetup point &amp; cost split
+                          </button>
+                        ))}
+                    </div>
                   </div>
                 </div>
 
@@ -381,20 +414,39 @@ export function ItineraryView({
                     className="px-4 py-3 bg-[#F9F8F6] rounded-xl border border-slate/10 text-sm text-slate"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    placeholder="Meeting point (optional)"
-                    value={newItem.meetingPoint}
-                    onChange={(e) => setNewItem({ ...newItem, meetingPoint: e.target.value })}
-                    className="px-4 py-3 bg-[#F9F8F6] rounded-xl border border-slate/10 text-sm text-slate"
-                  />
-                  <input
-                    placeholder="Est. cost (e.g. £10 / person)"
-                    value={newItem.splitCost}
-                    onChange={(e) => setNewItem({ ...newItem, splitCost: e.target.value })}
-                    className="px-4 py-3 bg-[#F9F8F6] rounded-xl border border-slate/10 text-sm text-slate"
-                  />
-                </div>
+                {perms.canJoinTripSplits ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      placeholder="Meeting point (optional)"
+                      value={newItem.meetingPoint}
+                      onChange={(e) => setNewItem({ ...newItem, meetingPoint: e.target.value })}
+                      className="px-4 py-3 bg-[#F9F8F6] rounded-xl border border-slate/10 text-sm text-slate"
+                    />
+                    <input
+                      placeholder="Est. cost (e.g. £10 / person)"
+                      value={newItem.splitCost}
+                      onChange={(e) => setNewItem({ ...newItem, splitCost: e.target.value })}
+                      className="px-4 py-3 bg-[#F9F8F6] rounded-xl border border-slate/10 text-sm text-slate"
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setVerifyPromptReason("shared_plan_details")}
+                    className="w-full p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-left flex items-center justify-between gap-3 hover:bg-amber-100/70 transition-colors"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                        Meeting point &amp; cost split require ID check
+                      </p>
+                      <p className="text-[11px] text-amber-800/85">
+                        You can still save this as a personal stop idea, or verify your ID to add meetup/split details.
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-bold text-sunset-dark shrink-0 underline">Verify</span>
+                  </button>
+                )}
                 <textarea
                   rows={3}
                   placeholder="Notes or what to bring..."
@@ -430,6 +482,12 @@ export function ItineraryView({
           </div>
         )}
       </AnimatePresence>
+      <VerifyPromptModal
+        isOpen={Boolean(verifyPromptReason)}
+        reason={verifyPromptReason ?? "shared_plan_details"}
+        isSignedIn={Boolean(currentUserId)}
+        onClose={() => setVerifyPromptReason(null)}
+      />
     </div>
   );
 }

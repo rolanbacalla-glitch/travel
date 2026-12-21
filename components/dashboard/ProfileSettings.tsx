@@ -365,22 +365,20 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate">
-                    {isAdminTier ? "Creator · Admin" : tier === "host" ? "Local Guide" : "ID Verified"}
+                    {isAdminTier ? "Creator · Admin" : "ID Verified"}
                   </h4>
                   <p className="text-xs text-green-700 font-semibold">
                     {isAdminTier
                       ? "Unrestricted Creator & Admin Access"
-                      : tier === "host"
-                      ? "ID Confirmed · Approved Host"
                       : "ID Confirmed · Full Access"}
                   </p>
                 </div>
               </div>
               <ul className="text-xs text-slate/70 space-y-1.5 pt-2 border-t border-slate/10 font-medium">
                 <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Create &amp; join crew trips and boat splits</li>
-                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Host in-person hangouts &amp; Live Spots</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Add meeting points &amp; cost splits on plans</li>
+                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Host tours, experiences, hangouts &amp; Live Spots</li>
                 <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Direct 1:1 messaging with verified travellers</li>
-                <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-green-600" /> Verified Trust Passport badge</li>
               </ul>
               {isAdminTier && (
                 <Link
@@ -405,7 +403,7 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
                 </div>
               </div>
               <p className="text-xs text-slate/65 leading-relaxed font-medium">
-                Share local tips, day ideas, photos, and use SOS anytime. Verify your ID to create or join crew splits, host hangouts, drop Live Spots, and send 1:1 messages.
+                Share local tips, personal stop ideas, photos, and use SOS anytime. Verify your ID to create/join crew trips, add meetup points or cost splits, host tours &amp; hangouts, unlock Live Spots, and send 1:1 messages.
               </p>
               <Link
                 href={tier === "guest" ? "/onboarding" : "/verify"}
@@ -416,25 +414,25 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
             </div>
           )}
 
-          {/* Local Guide Pathway Card */}
+          {/* Host Tours & Experiences Card */}
           <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
-            <h4 className="text-sm font-bold text-slate">Local Guide Programme</h4>
+            <h4 className="text-sm font-bold text-slate">Host Tours &amp; Experiences</h4>
             <p className="text-xs text-slate/65 leading-relaxed font-medium">
               {isAdminTier
-                ? "You have full Local Guide hosting and reviewer rights as Creator & Admin."
-                : profile.isLocalGuide
-                ? "You are approved to host small-group meetups and local trips."
-                : "Know a destination well? Apply to host small-group meetups or licensed local tours."}
+                ? "You have full hosting and admin rights as Creator & Admin."
+                : perms.canHostTrips
+                ? "Your strict ID check unlocks hosting organized tours, meetups, and crew trips directly — no extra approval required."
+                : "No separate admin approval required. Complete your strict ID check once to unlock hosting organized tours, meetups, and crew trips."}
             </p>
             <Link
-              href={isAdminTier ? "/admin/guides" : "/become-a-guide"}
+              href={isAdminTier ? "/admin/guides" : perms.canHostTrips ? "/dashboard?tab=pulse" : "/verify?reason=local_guide"}
               className="block w-full py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
             >
               {isAdminTier
-                ? "Open Guide Review Queue"
-                : profile.isLocalGuide
-                ? "Manage Guide Profile"
-                : "Become a Local Guide"}
+                ? "View Legacy Guide Queue"
+                : perms.canHostTrips
+                ? "Post a Trip or Tour"
+                : "Verify ID to Host"}
             </Link>
           </div>
         </div>

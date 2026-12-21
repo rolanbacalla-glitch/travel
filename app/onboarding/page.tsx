@@ -930,7 +930,7 @@ function SafetyForm({ onPersist }: { onPersist: () => void }) {
         <div className="flex-1">
           <h4 className="text-xl text-slate font-bold mb-2 tracking-tight">Verify Your ID to Unlock Full Access</h4>
           <p className="text-slate/65 text-sm font-medium leading-relaxed max-w-md mb-6">
-            You can share local tips, day ideas, photos, and use SOS right away. Verify your ID to create or join crew splits, host hangouts, drop Live Spots, and send 1:1 messages.
+            You can share local tips, personal stop ideas, photos, and use SOS right away. One strict ID check unlocks creating/joining crew trips, adding meeting points &amp; cost splits, hosting tours &amp; hangouts, Live Spots, and 1:1 messages — no extra admin approval needed.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link

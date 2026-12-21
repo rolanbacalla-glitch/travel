@@ -81,9 +81,7 @@ export default function DashboardPage() {
     ? previewTier
     : isAdmin
     ? "admin"
-    : profile.isLocalGuide
-    ? "host"
-    : profile.isVerified
+    : profile.isVerified || profile.isLocalGuide
     ? "verified"
     : "member";
 
@@ -445,7 +443,6 @@ export default function DashboardPage() {
                       { id: "guest", label: "Guest" },
                       { id: "member", label: "Member" },
                       { id: "verified", label: "ID Verified" },
-                      { id: "host", label: "Local Guide" },
                     ] as const
                   ).map((role) => (
                     <button
@@ -464,10 +461,9 @@ export default function DashboardPage() {
                   ))}
                 </div>
                 <span className="hidden xl:inline text-slate/60">
-                  {previewTier === "guest" && "Browse freely. Sign up to share tips, photos & day ideas."}
-                  {previewTier === "member" && "Share tips, day ideas, photos & SOS free. Verify ID for crews, Live Spots & 1:1 chat."}
-                  {previewTier === "verified" && "Full ID-verified access unlocked."}
-                  {previewTier === "host" && "Approved Local Guide hosting unlocked."}
+                  {previewTier === "guest" && "Browse freely. Create an account to share tips, personal stop ideas & photos."}
+                  {previewTier === "member" && "Tips, personal stop ideas, photos & SOS free. Verify ID for crews, hosting, splits & 1:1 chat."}
+                  {previewTier === "verified" && "Full access: Crew Trips, meetup/cost splits, hosting tours, Live Spots & 1:1 DMs."}
                 </span>
               </div>
 
@@ -495,7 +491,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
                   <span>
-                    <strong>Standard Member:</strong> Share local tips, day ideas, photos &amp; use SOS free. Verify your ID to create or join crew splits, host hangouts, drop Live Spots, and send 1:1 messages.
+                    <strong>Standard Member:</strong> Share local tips, personal stop ideas, photos &amp; use SOS free. Verify your ID to create/join crew trips, add meetup points or cost splits, host tours &amp; hangouts, unlock Live Spots, and send 1:1 messages.
                   </span>
                 </div>
                 <Link

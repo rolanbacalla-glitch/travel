@@ -45,6 +45,7 @@ const DOC_TYPES: { id: VerificationDocType; label: string; desc: string }[] = [
 const VALID_REASONS = new Set<VerifyReason>([
   "create_crew_trip",
   "join_crew_trip",
+  "shared_plan_details",
   "host_hangout",
   "live_spot",
   "direct_message",
@@ -394,9 +395,9 @@ function VerificationPageContent() {
                 Sign in to Verify Your Profile
               </h1>
               <p className="text-sm text-slate/65 font-medium max-w-md mx-auto">
-                Sharing local tips, day plan ideas, and photos is free once you sign in.
-                Verify your ID when you are ready to host meetups, join crew splits, or
-                send 1:1 messages.
+                Sharing local tips, personal stop ideas, and photos is free once you sign
+                in. One strict ID check immediately unlocks crew trips, meeting points,
+                cost splits, hosting tours &amp; hangouts, Live Spots, and 1:1 messages.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -576,18 +577,20 @@ function VerificationPageContent() {
                     Always open (no ID needed)
                   </p>
                   <p className="text-emerald-950/75 font-medium leading-relaxed">
-                    Share Local Tips, suggest Day Plan stops, upload trip photos, vote,
-                    bookmark hubs, and use Emergency SOS tools.
+                    Share Local Tips, save personal stop ideas (without meetup pins or
+                    splits), upload trip photos, vote, bookmark hubs, and use Emergency
+                    SOS tools.
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-[#F9F8F6] border border-slate/10 space-y-1.5">
                   <p className="font-bold text-slate flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 text-ocean" />
-                    Unlocked after ID check
+                    Unlocked immediately after ID check
                   </p>
                   <p className="text-slate/70 font-medium leading-relaxed">
-                    Create or join Shared Crew Trips &amp; splits, host in-person
-                    Hangouts, drop Live Spots, and send 1:1 Direct Messages.
+                    Create or join Crew Trips, add meeting points &amp; cost splits on
+                    shared plans, host tours &amp; Hangouts, unlock Live Spots, and send
+                    1:1 Direct Messages.
                   </p>
                 </div>
               </div>

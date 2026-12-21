@@ -70,7 +70,7 @@ export function VerifyPromptModal({
               <div className="flex items-start gap-2 text-slate/75 font-medium">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-slate">Already free with your account:</strong> Local tips, day plan ideas, trip photos, voting, and personal SOS tools.
+                  <strong className="text-slate">Already free with your account:</strong> Local tips, personal stop ideas (no meetup point or cost split), trip photos, voting, and personal SOS tools.
                 </span>
               </div>
               <div className="flex items-start gap-2 text-slate/75 font-medium">
