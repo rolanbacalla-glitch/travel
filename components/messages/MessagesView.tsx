@@ -174,6 +174,10 @@ export default function MessagesView({
 
   const handleStartChat = async (target: PublicProfileRecord) => {
     if (!currentUserId) return;
+    if (!perms.canMessage) {
+      onVerify?.();
+      return;
+    }
     setErrorMsg(null);
     try {
       const convId = await getOrCreateConversation({
@@ -499,10 +503,10 @@ export default function MessagesView({
               {!perms.canMessage ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#F9F8F6] border border-slate/10 text-xs">
                   <span className="font-semibold text-slate/75">
-                    Verify your ID to send messages to {otherActive.name}.
+                    Verify your ID to send private 1:1 messages to {otherActive.name}.
                   </span>
                   <Link
-                    href="/verify"
+                    href="/verify?reason=direct_message"
                     className="px-4 py-2 rounded-lg bg-sunset text-white font-bold hover:bg-sunset-dark"
                   >
                     Verify ID

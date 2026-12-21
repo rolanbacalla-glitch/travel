@@ -19,7 +19,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { UserTier, getTierPermissions } from "@/lib/access";
+import { UserTier, getTierPermissions, type VerifyReason } from "@/lib/access";
+import { VerifyPromptModal } from "@/components/safety/VerifyPromptModal";
 import {
   subscribeCommunityPosts,
   createCommunityPost,
@@ -53,7 +54,10 @@ export function CommunityFeed({
   const [items, setItems] = useState<CommunityPostRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPosting, setIsPosting] = useState(false);
-  const [postType, setPostType] = useState<"ping" | "drop" | "intel">("ping");
+  const [postType, setPostType] = useState<"ping" | "drop" | "intel">(
+    perms.canHostHangouts ? "ping" : "intel"
+  );
+  const [verifyPromptReason, setVerifyPromptReason] = useState<VerifyReason | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
   const [newLocation, setNewLocation] = useState("General Luna, Siargao");
   const [newSplitCost, setNewSplitCost] = useState("£15 / person");
@@ -104,8 +108,12 @@ export function CommunityFeed({
       showNotice("Sign in to post on the group board.");
       return;
     }
+    if (postType === "ping" && !perms.canHostHangouts) {
+      setVerifyPromptReason("host_hangout");
+      return;
+    }
     if (postType === "drop" && !perms.canJoinTripSplits) {
-      showNotice("Verify your ID to host shared boat or van trips.");
+      setVerifyPromptReason("create_crew_trip");
       return;
     }
     if (!newPostContent.trim() || submitting) return;
@@ -147,8 +155,12 @@ export function CommunityFeed({
   };
 
   const handleToggleJoin = async (postId: string) => {
-    if (!currentUserId || !perms.canJoinTripSplits) {
-      showNotice("Verify your ID to reserve seats on shared trips.");
+    if (!currentUserId) {
+      showNotice("Sign in to reserve seats on shared trips.");
+      return;
+    }
+    if (!perms.canJoinTripSplits) {
+      setVerifyPromptReason("join_crew_trip");
       return;
     }
     try {
@@ -206,6 +218,9 @@ export function CommunityFeed({
             if (!currentUserId || !perms.canPostUpdate) {
               showNotice("Sign in to write a post on the group board.");
               return;
+            }
+            if (!perms.canHostHangouts && postType !== "intel") {
+              setPostType("intel");
             }
             setIsPosting(true);
           }}
@@ -417,24 +432,51 @@ export function CommunityFeed({
               <div className="grid grid-cols-3 gap-2 p-1 bg-slate/5 rounded-xl">
                 {(
                   [
-                    { id: "ping", label: "Hangout" },
-                    { id: "drop", label: "Shared Trip" },
-                    { id: "intel", label: "Local Tip" },
+                    { id: "intel", label: "Local Tip", locked: false },
+                    { id: "ping", label: "Hangout", locked: !perms.canHostHangouts },
+                    { id: "drop", label: "Shared Trip", locked: !perms.canJoinTripSplits },
                   ] as const
                 ).map((t) => (
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setPostType(t.id)}
+                    onClick={() => {
+                      if (t.locked) {
+                        setVerifyPromptReason(
+                          t.id === "drop" ? "create_crew_trip" : "host_hangout"
+                        );
+                        return;
+                      }
+                      setPostType(t.id);
+                    }}
                     className={cn(
-                      "py-2.5 rounded-lg text-xs font-bold transition-all",
-                      postType === t.id ? "bg-white text-slate shadow-sm" : "text-slate/65"
+                      "py-2.5 px-2 rounded-lg text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5",
+                      postType === t.id
+                        ? "bg-white text-slate shadow-sm"
+                        : t.locked
+                        ? "text-slate/45 hover:text-slate/70"
+                        : "text-slate/65 hover:text-slate"
                     )}
                   >
-                    {t.label}
+                    {t.locked && <Lock className="w-3 h-3 text-sunset shrink-0" />}
+                    <span>{t.label}</span>
                   </button>
                 ))}
               </div>
+
+              {!perms.canHostHangouts && (
+                <div className="p-3 rounded-xl bg-ocean/5 border border-ocean/15 text-[11px] font-medium text-slate/75 flex items-center justify-between gap-2">
+                  <span>
+                    <strong className="text-slate">Local Tips</strong> are open to every member. Hosting a Hangout or Shared Crew Trip requires a quick ID check.
+                  </span>
+                  <Link
+                    href="/verify?reason=create_crew_trip"
+                    className="text-ocean font-bold hover:underline shrink-0"
+                  >
+                    Verify ID
+                  </Link>
+                </div>
+              )}
 
               <div className="space-y-3.5">
                 <input
@@ -448,7 +490,13 @@ export function CommunityFeed({
                   value={newPostContent}
                   onChange={(e) => setNewPostContent(e.target.value)}
                   maxLength={600}
-                  placeholder="Share a local tip, coffee invite, or boat/van split..."
+                  placeholder={
+                    postType === "intel"
+                      ? "Share a restaurant tip, ferry update, hidden waterfall, or travel advice..."
+                      : postType === "drop"
+                      ? "Share your boat/van route, departure time, and cost split details..."
+                      : "Invite verified travellers to coffee, sunset drinks, or a surf session..."
+                  }
                   className="w-full h-28 p-4 bg-[#F9F8F6] rounded-xl border border-slate/10 focus:bg-white outline-none text-slate font-medium resize-none text-sm"
                 />
                 {postType === "drop" && (
@@ -483,6 +531,13 @@ export function CommunityFeed({
           </div>
         )}
       </AnimatePresence>
+
+      <VerifyPromptModal
+        isOpen={Boolean(verifyPromptReason)}
+        onClose={() => setVerifyPromptReason(null)}
+        reason={verifyPromptReason || "general"}
+        isSignedIn={Boolean(currentUserId)}
+      />
     </div>
   );
 }

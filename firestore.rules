@@ -451,6 +451,13 @@ service cloud.firestore {
       );
     }
 
+    function callerIsVerified() {
+      return isAdmin() || (
+        exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isVerified == true
+      );
+    }
+
     // Live Spots: real-time expiring venue hangout invites with unguessable capability-URL tokens
     match /live_spots/{spotId} {
       allow get: if isAdmin() || isValidBeaconToken(spotId);
@@ -460,6 +467,7 @@ service cloud.firestore {
       allow create: if isAdmin() || (
         isValidBeaconToken(spotId)
         && isSignedIn()
+        && callerIsVerified()
         && isValidLiveSpot(request.resource.data, spotId)
         && request.resource.data.hostId == request.auth.uid
         && request.resource.data.rsvpCount == 1
@@ -519,6 +527,7 @@ service cloud.firestore {
           isValidBeaconToken(spotId)
           && isValidId(userId)
           && isOwner(userId)
+          && callerIsVerified()
           && isValidLiveSpotRsvp(request.resource.data, spotId, userId)
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time
@@ -843,7 +852,7 @@ service cloud.firestore {
     // ── Identity Verification Requests (zero raw ID images stored) ──
     function isValidVerificationRequest(data, requestId) {
       return data.keys().hasAll(['userId', 'displayName', 'phoneE164', 'docType', 'issuingCountry', 'consentAccepted', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'displayName', 'phoneE164', 'docType', 'issuingCountry', 'note', 'consentAccepted', 'status', 'reviewerNotes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'phoneE164', 'docType', 'issuingCountry', 'note', 'consentAccepted', 'provider', 'providerSessionId', 'providerStatus', 'status', 'reviewerNotes', 'createdAt', 'updatedAt'])
         && isValidId(data.userId)
         && data.userId == requestId
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
@@ -852,6 +861,9 @@ service cloud.firestore {
         && data.issuingCountry is string && data.issuingCountry.size() >= 2 && data.issuingCountry.size() <= 80
         && (!('note' in data) || (data.note is string && data.note.size() <= 400))
         && data.consentAccepted == true
+        && (!('provider' in data) || data.provider in ['manual', 'stripe_identity'])
+        && (!('providerSessionId' in data) || (data.providerSessionId is string && data.providerSessionId.size() >= 4 && data.providerSessionId.size() <= 128 && data.providerSessionId.matches('^vs_[a-zA-Z0-9_]+$')))
+        && (!('providerStatus' in data) || data.providerStatus in ['created', 'processing', 'requires_input', 'verified', 'canceled'])
         && data.status in ['pending', 'needs_changes', 'approved', 'rejected']
         && (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 600))
         && data.createdAt is timestamp
@@ -874,13 +886,13 @@ service cloud.firestore {
 
       allow update: if isValidId(requestId)
         && isOwner(requestId)
-        && resource.data.status == 'needs_changes'
+        && resource.data.status in ['pending', 'needs_changes']
         && isValidVerificationRequest(request.resource.data, requestId)
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phoneE164', 'docType', 'issuingCountry', 'note', 'consentAccepted', 'status', 'updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phoneE164', 'docType', 'issuingCountry', 'note', 'consentAccepted', 'provider', 'providerSessionId', 'providerStatus', 'status', 'updatedAt']);
 
       allow delete: if isValidId(requestId) && isOwner(requestId);
     }
@@ -913,37 +925,46 @@ service cloud.firestore {
       allow list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participantIds);
       allow delete: if isAdmin();
 
-      allow create: if isValidId(convId)
+      allow create: if isAdmin() || (
+        isValidId(convId)
         && isSignedIn()
+        && callerIsVerified()
         && isValidConversation(request.resource.data, convId)
         && request.auth.uid in request.resource.data.participantIds
         && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && request.resource.data.updatedAt == request.time
+      );
 
-      allow update: if isValidId(convId)
+      allow update: if isAdmin() || (
+        isValidId(convId)
         && isSignedIn()
+        && callerIsVerified()
         && request.auth.uid in resource.data.participantIds
         && isValidConversation(request.resource.data, convId)
         && request.resource.data.id == resource.data.id
         && request.resource.data.participantIds == resource.data.participantIds
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantNames', 'participantAvatars', 'lastMessageText', 'lastMessageSenderId', 'updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantNames', 'participantAvatars', 'lastMessageText', 'lastMessageSenderId', 'updatedAt'])
+      );
 
       match /messages/{msgId} {
         allow get, list: if isAdmin() || (isValidId(convId) && isConversationParticipant(convId));
         allow delete: if isAdmin();
         allow update: if false;
 
-        allow create: if isValidId(convId)
+        allow create: if isAdmin() || (
+          isValidId(convId)
           && isValidId(msgId)
+          && callerIsVerified()
           && isConversationParticipant(convId)
           && request.resource.data.keys().hasAll(['senderId', 'senderName', 'text', 'createdAt'])
           && request.resource.data.keys().hasOnly(['senderId', 'senderName', 'text', 'createdAt'])
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.senderName is string && request.resource.data.senderName.size() >= 1 && request.resource.data.senderName.size() <= 60
           && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt == request.time
+        );
       }
     }
 
@@ -978,6 +999,7 @@ service cloud.firestore {
         isValidId(postId)
         && isSignedIn()
         && isValidCommunityPost(request.resource.data, postId)
+        && (request.resource.data.type == 'intel' || callerIsVerified())
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.likeCount == 0
         && (!('seatsFilled' in request.resource.data) || request.resource.data.seatsFilled == 1)
@@ -1011,6 +1033,7 @@ service cloud.firestore {
           ||
           (
             resource.data.type == 'drop'
+            && callerIsVerified()
             && !exists(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
             && existsAfter(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
             && request.resource.data.seatsFilled == resource.data.seatsFilled + 1
@@ -1020,6 +1043,7 @@ service cloud.firestore {
           ||
           (
             resource.data.type == 'drop'
+            && callerIsVerified()
             && resource.data.authorId != request.auth.uid
             && exists(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
             && !existsAfter(/databases/$(database)/documents/community_posts/$(postId)/joins/$(request.auth.uid))
@@ -1042,13 +1066,16 @@ service cloud.firestore {
 
       match /joins/{userId} {
         allow get, list: if isSignedIn();
-        allow create: if isValidId(postId) && isValidId(userId) && isOwner(userId)
+        allow create: if isAdmin() || (
+          isValidId(postId) && isValidId(userId) && isOwner(userId)
+          && callerIsVerified()
           && request.resource.data.keys().hasAll(['userId', 'displayName', 'createdAt'])
           && request.resource.data.keys().hasOnly(['userId', 'displayName', 'createdAt'])
           && request.resource.data.userId == userId
           && request.resource.data.displayName is string && request.resource.data.displayName.size() >= 1 && request.resource.data.displayName.size() <= 60
-          && request.resource.data.createdAt == request.time;
-        allow delete: if isValidId(postId) && isValidId(userId) && isOwner(userId);
+          && request.resource.data.createdAt == request.time
+        );
+        allow delete: if isAdmin() || (isValidId(postId) && isValidId(userId) && isOwner(userId));
       }
     }
 

@@ -43,6 +43,7 @@ import {
 import { subscribeBlockedTargets, type BlockedTargetRecord } from "@/lib/safety/moderation";
 import { CreateLiveSpotModal } from "@/components/dashboard/CreateLiveSpotModal";
 import { LiveSpotDetailDrawer } from "@/components/dashboard/LiveSpotDetailDrawer";
+import { VerifyPromptModal } from "@/components/safety/VerifyPromptModal";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_ICONS: Record<LiveSpotCategory, React.ElementType> = {
@@ -112,6 +113,7 @@ export function LiveSpotsView({
 
   // Modals / Drawers
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [showVerifyPrompt, setShowVerifyPrompt] = useState(false);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -275,7 +277,7 @@ export function LiveSpotsView({
       return;
     }
     if (!perms.canShareExactLocation) {
-      showTempNotice("Verify your ID to host live venue invites and share exact map pins.");
+      setShowVerifyPrompt(true);
       return;
     }
     setIsCreateOpen(true);
@@ -771,6 +773,13 @@ export function LiveSpotsView({
         canInteractVerified={perms.canShareExactLocation}
         isAdmin={isAdmin}
         nowMs={nowMs}
+      />
+
+      <VerifyPromptModal
+        isOpen={showVerifyPrompt}
+        onClose={() => setShowVerifyPrompt(false)}
+        reason="live_spot"
+        isSignedIn={Boolean(userId)}
       />
     </div>
   );

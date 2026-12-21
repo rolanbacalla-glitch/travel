@@ -403,12 +403,7 @@ export function MemoriesView({ tier = "verified" }: { tier?: UserTier }) {
 
   const handleOpenUpload = () => {
     if (!perms.canUploadMemories) {
-      showToast(
-        tier === "guest"
-          ? "Sign up and verify your ID to upload and share trip photos."
-          : "Verify your ID to upload photos to shared trip albums.",
-        true
-      );
+      showToast("Sign in for free to upload and share trip photos.", true);
       return;
     }
     setUploadError(null);

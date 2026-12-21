@@ -92,7 +92,7 @@ export function ItineraryView({
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUserId || !perms.canEditItinerary) {
-      showNotice("Verify your ID to add stops to the shared day plan.");
+      showNotice("Sign in for free to suggest stops on the shared day plan.");
       return;
     }
     if (!newItem.title.trim() || !newItem.location.trim() || !newItem.time.trim()) return;
@@ -203,7 +203,7 @@ export function ItineraryView({
           type="button"
           onClick={() => {
             if (!currentUserId || !perms.canEditItinerary) {
-              showNotice("Verify your ID to add stops to the shared day plan.");
+              showNotice("Sign in for free to suggest stops on the shared day plan.");
               return;
             }
             setIsAdding(true);
