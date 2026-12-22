@@ -22,7 +22,8 @@ import {
   Wallet,
   MapPin,
   Radio,
-  X
+  X,
+  Home,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -507,7 +508,14 @@ export default function DashboardPage() {
 
         {/* Header: single non-wrapping row */}
         <header className="h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 bg-white/95 backdrop-blur-md border-b border-slate/10 sticky top-0 z-20">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <Link
+              href="/"
+              aria-label="Back to Travel Kin homepage"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate/5 hover:bg-slate/10 border border-slate/10 text-slate transition-colors shrink-0"
+            >
+              <Home className="w-4 h-4" strokeWidth={2} />
+            </Link>
             <h1 className="text-lg sm:text-xl font-sans tracking-tight text-slate font-extrabold whitespace-nowrap shrink-0">
               {pageTitle}
             </h1>
@@ -624,6 +632,14 @@ export default function DashboardPage() {
                         {tierInfo.label}
                       </p>
                     </div>
+                    <Link
+                      href="/"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate/70 hover:bg-slate/5 hover:text-slate transition-colors"
+                    >
+                      <Home className="w-4 h-4" strokeWidth={1.75} />
+                      Back to Home
+                    </Link>
                     <button
                       type="button"
                       onClick={() => handleTabChange("profile")}
@@ -744,44 +760,44 @@ export default function DashboardPage() {
               >
                 {/* Community Sub-navigation: Activity-first (Live Now default) */}
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm max-w-full overflow-x-auto scrollbar-hide">
+                  <div className="inline-flex items-center p-1 bg-white border border-slate/10 rounded-xl shadow-sm max-w-full w-full sm:w-auto overflow-x-auto scrollbar-hide">
                     <button
                       type="button"
                       onClick={() => handleTabChange("explore", "live")}
                       className={cn(
-                        "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                        "flex-1 sm:flex-none justify-center px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                         exploreSubTab === "live"
                           ? "bg-slate text-white"
                           : "text-slate/65 hover:text-slate"
                       )}
                     >
-                      <Radio className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
                       Live Now
                     </button>
                     <button
                       type="button"
                       onClick={() => handleTabChange("explore", "crew")}
                       className={cn(
-                        "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                        "flex-1 sm:flex-none justify-center px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                         exploreSubTab === "crew"
                           ? "bg-slate text-white"
                           : "text-slate/65 hover:text-slate"
                       )}
                     >
-                      <Users className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
                       Travellers
                     </button>
                     <button
                       type="button"
                       onClick={() => handleTabChange("explore", "pulse")}
                       className={cn(
-                        "px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
+                        "flex-1 sm:flex-none justify-center px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0",
                         exploreSubTab === "pulse"
                           ? "bg-slate text-white"
                           : "text-slate/65 hover:text-slate"
                       )}
                     >
-                      <Zap className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.75} />
                       Group Board
                     </button>
                   </div>
