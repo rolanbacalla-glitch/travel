@@ -48,6 +48,11 @@ import { TripBudgetTools } from "@/components/dashboard/TripBudgetTools";
 import { KINS, type Kin } from "@/lib/data/kins";
 import { destinations } from "@/lib/data";
 import { subscribePublicProfiles, type PublicProfileRecord } from "@/lib/profiles/publicProfiles";
+import {
+  buildReputationMap,
+  subscribePeerVouches,
+  type PeerVouchRecord,
+} from "@/lib/profiles/reputation";
 
 type DashboardView = "explore" | "plans" | "messages" | "safety" | "profile";
 type ExploreSubTab = "live" | "crew" | "pulse";
@@ -72,6 +77,7 @@ export default function DashboardPage() {
   const profile = useProfileStore();
   const [firestoreIsAdmin, setFirestoreIsAdmin] = useState(false);
   const [liveProfiles, setLiveProfiles] = useState<PublicProfileRecord[]>([]);
+  const [peerVouches, setPeerVouches] = useState<PeerVouchRecord[]>([]);
   const [chatTargetUid, setChatTargetUid] = useState<string | null>(null);
   const [chatTargetName, setChatTargetName] = useState<string | null>(null);
 
@@ -189,14 +195,27 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!user?.uid) {
       setLiveProfiles([]);
+      setPeerVouches([]);
       return;
     }
-    const unsub = subscribePublicProfiles(
+    const unsubProfiles = subscribePublicProfiles(
       (rows) => setLiveProfiles(rows.filter((p) => p.userId !== user.uid)),
       () => setLiveProfiles([])
     );
-    return () => unsub();
+    const unsubVouches = subscribePeerVouches(
+      (rows) => setPeerVouches(rows),
+      () => setPeerVouches([])
+    );
+    return () => {
+      unsubProfiles();
+      unsubVouches();
+    };
   }, [user?.uid]);
+
+  const reputationMap = useMemo(
+    () => buildReputationMap({ vouches: peerVouches }),
+    [peerVouches]
+  );
 
   const displayedKins: Kin[] = useMemo(() => {
     if (!user) return KINS;
@@ -205,6 +224,7 @@ export default function DashboardPage() {
         typeof p.hubId === "string" && p.hubId.trim()
           ? p.hubId.trim()
           : "siargao";
+      const rep = reputationMap[p.userId];
       return {
         id: p.userId,
         name: p.displayName,
@@ -223,22 +243,22 @@ export default function DashboardPage() {
           profileFaceMatched: p.isVerified,
           phoneVerified: p.isVerified,
           emergencyContactOnFile: false,
-          completedTrips: 0,
+          completedTrips: rep?.hostedTotal ?? 0,
           mutualKins: [],
-          safetyRating: 0,
+          safetyRating: rep && rep.vouchCount > 0 ? 5.0 : 0,
           videoIntroAvailable: false,
           ...(p.isVerified ? { verifiedDate: "Approved" } : {}),
         },
         vibeStats: {
           id: p.userId,
-          rating: 0,
-          reviews: 0,
+          rating: rep && rep.vouchCount > 0 ? 5.0 : 0,
+          reviews: rep?.vouchCount ?? 0,
           tags: [],
           lastDiscovery: "",
         },
       };
     });
-  }, [user, liveProfiles]);
+  }, [user, liveProfiles, reputationMap]);
 
   const handleTabChange = (
     tab: DashboardView,
@@ -834,6 +854,8 @@ export default function DashboardPage() {
                     onHubChange={handleHubChange}
                     searchQuery={searchQuery}
                     onClearSearch={() => setSearchQuery("")}
+                    reputationMap={reputationMap}
+                    peerVouches={peerVouches}
                   />
                 ) : exploreSubTab === "crew" ? (
                   <TravelCrewHub
@@ -852,6 +874,8 @@ export default function DashboardPage() {
                     searchQuery={searchQuery}
                     onClearSearch={() => setSearchQuery("")}
                     onSwitchToLive={() => handleTabChange("explore", "live")}
+                    reputationMap={reputationMap}
+                    peerVouches={peerVouches}
                   />
                 ) : (
                   <CommunityFeed
@@ -866,6 +890,7 @@ export default function DashboardPage() {
                     currentUserAvatar={profile.avatar || user?.photoURL || ""}
                     selectedHub={selectedHub}
                     isAdmin={isAdmin}
+                    reputationMap={reputationMap}
                   />
                 )}
               </motion.div>
@@ -992,7 +1017,10 @@ export default function DashboardPage() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <ProfileSettings tier={effectiveTier} />
+                <ProfileSettings
+                  tier={effectiveTier}
+                  reputation={user?.uid ? reputationMap[user.uid] ?? null : null}
+                />
               </motion.div>
             )}
           </AnimatePresence>

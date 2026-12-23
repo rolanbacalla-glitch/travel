@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { UserTier, getTierPermissions } from "@/lib/access";
+import type { MemberReputation } from "@/lib/profiles/reputation";
 
 const AVATAR_PRESETS = [
   "/images/community/mia.png",
@@ -62,7 +63,13 @@ const DESTINATIONS_LIST = [
   { name: "Philippines", Flag: PH }
 ];
 
-export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
+export function ProfileSettings({
+  tier = "verified",
+  reputation = null,
+}: {
+  tier?: UserTier;
+  reputation?: MemberReputation | null;
+}) {
   const profile = useProfileStore();
   const perms = getTierPermissions(tier);
 
@@ -411,6 +418,38 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
               >
                 {tier === "guest" ? "Sign Up & Verify ID" : "Verify My ID"}
               </Link>
+            </div>
+          )}
+
+          {/* Earned Reputation Summary (ID ≠ Behaviour) */}
+          {tier !== "guest" && (
+            <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
+              <div className="space-y-0.5">
+                <h4 className="text-sm font-bold text-slate">Earned Reputation</h4>
+                <p className="text-xs text-slate/60 font-medium">
+                  Shown beside your ID badge so crews can see your track record.
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                <div className="p-2.5 rounded-xl bg-[#F9F8F6] border border-slate/10">
+                  <p className="text-base font-extrabold text-slate tabular-nums">
+                    {reputation?.hostedTotal ?? 0}
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate/60">Hosted</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#F9F8F6] border border-slate/10">
+                  <p className="text-base font-extrabold text-slate tabular-nums">
+                    {reputation?.vouchCount ?? 0}
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate/60">Vouches</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-[#F9F8F6] border border-slate/10">
+                  <p className="text-base font-extrabold text-slate tabular-nums">
+                    {reputation?.showUpCount ?? 0}
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate/60">Show-Ups</p>
+                </div>
+              </div>
             </div>
           )}
 

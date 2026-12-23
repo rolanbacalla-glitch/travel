@@ -25,11 +25,11 @@ export interface TierPermissions {
   canUploadMemories: boolean; // Sharing trip photos
   canTriggerSOS: boolean; // Personal emergency tools must never be KYC-gated
   // ID-verified safety capabilities (physical meetups, money splits, hosting, private 1:1 DMs)
-  canHostHangouts: boolean; // Posting in-person Hangouts ("ping")
-  canJoinTripSplits: boolean; // Creating or reserving seats on Crew Events ("drop") & adding meetup/split details
+  canHostHangouts: boolean; // Posting in-person free Hangouts ("ping")
+  canJoinTripSplits: boolean; // Creating or reserving seats on peer-led Crew Trips ("drop") & adding meetup/at-cost split details
   canShareExactLocation: boolean; // Hosting or RSVPing to Live Spots
   canMessage: boolean; // Initiating / sending 1:1 Direct Messages
-  canHostTrips: boolean; // Hosting organized tours & experiences (unlocked by ID check)
+  canHostTrips: boolean; // Hosting peer-led crew trips, at-cost splits & free meetups (unlocked by ID check)
   // Creator / Admin unrestricted capability
   isAdmin: boolean;
 }
@@ -39,10 +39,10 @@ export const VERIFY_REASON_COPY: Record<
   { title: string; summary: string; badge: string }
 > = {
   create_crew_trip: {
-    badge: "Crew Event · Cost Split",
+    badge: "Crew Event · At-Cost Peer Split",
     title: "Verify your ID to create a crew trip",
     summary:
-      "Creating a shared boat, van, or island-hopping crew involves meeting in person and splitting costs. One quick government ID + selfie check keeps every traveller protected.",
+      "Creating a peer-led boat, van, or island-hopping crew involves meeting in person and splitting costs at face value. One ~2-minute government ID + live selfie check keeps every traveller protected.",
   },
   join_crew_trip: {
     badge: "Crew Event · Reserve Seat",
@@ -54,7 +54,7 @@ export const VERIFY_REASON_COPY: Record<
     badge: "Shared Plan · Meetup / Cost Split",
     title: "Verify your ID to add a meeting point or cost split",
     summary:
-      "Saving personal stop ideas is open to every member. Publishing a meeting point or shared cost invites others to meet in person and requires one quick ID + selfie check.",
+      "Saving personal stop ideas is open to every member. Publishing a meeting point or at-cost split invites others to meet in person and requires one ~2-minute ID + selfie check.",
   },
   host_hangout: {
     badge: "In-Person Hangout",
@@ -66,7 +66,7 @@ export const VERIFY_REASON_COPY: Record<
     badge: "Live Venue Invite",
     title: "Verify your ID to host or join Live Spots",
     summary:
-      "Live Spots unlock exact venue names and real-time map pins. We require ID verification before sharing or unlocking exact meetup locations.",
+      "Live Spots unlock exact venue names and real-time map pins. One ~2-minute ID + live selfie check unlocks every active venue invite immediately.",
   },
   direct_message: {
     badge: "Verify Before Chat",
@@ -75,16 +75,16 @@ export const VERIFY_REASON_COPY: Record<
       "Travel Kin enforces Verify Before Chat so solo travellers never receive unsolicited 1:1 messages from unverified accounts.",
   },
   local_guide: {
-    badge: "ID Verified · Hosting",
-    title: "Verify your ID to host tours & experiences",
+    badge: "ID Verified · Peer Hosting",
+    title: "Verify your ID to host peer meetups & crew trips",
     summary:
-      "No separate admin approval needed — one strict government ID + live selfie check immediately unlocks hosting organized tours, meetups, and crew trips.",
+      "No separate approval queue — one ~2-minute government ID + live selfie check immediately unlocks peer-led Crew Trips, at-cost boat/van splits, free Hangouts, Live Spots, and peer vouches. Commercial for-profit tours will use a separate operator add-on.",
   },
   general: {
     badge: "ID Verified",
-    title: "Unlock crews, hosting, shared splits & private chat",
+    title: "Unlock crews, peer hosting, at-cost splits & private chat",
     summary:
-      "One strict government ID + live selfie check unlocks creating/joining crew trips, adding meeting points & cost splits, hosting hangouts and tours, Live Spots, and 1:1 messages. Travel Kin never stores your raw ID photo.",
+      "One ~2-minute government ID + live selfie check unlocks creating/joining peer Crew Trips, adding meeting points & at-cost splits, hosting free Hangouts and Live Spots, sending 1:1 messages, and earning peer vouches. Travel Kin never stores your raw ID photo.",
   },
 };
 

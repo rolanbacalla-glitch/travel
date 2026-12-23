@@ -1191,5 +1191,53 @@ service cloud.firestore {
       allow delete: if isAdmin();
       allow create, update: if isAdmin() && isValidId(pinId) && isValidSafetyPin(request.resource.data, pinId);
     }
+
+    // ── Verified Peer Vouches (earned reputation, strictly 1 per verified pair, zero PII) ──
+    function isValidPeerVouch(data, vouchId) {
+      return data.keys().hasAll(['id', 'fromUserId', 'fromName', 'toUserId', 'contextType', 'showedUp', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'fromUserId', 'fromName', 'toUserId', 'contextType', 'note', 'showedUp', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == vouchId
+        && isValidId(data.fromUserId)
+        && isValidId(data.toUserId)
+        && data.fromUserId != data.toUserId
+        && vouchId == data.fromUserId + '__' + data.toUserId
+        && data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 60
+        && data.contextType in ['live_spot', 'crew_trip', 'hangout']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 180))
+        && data.showedUp is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /peer_vouches/{vouchId} {
+      allow get: if isAdmin() || (isValidId(vouchId) && isSignedIn());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.showedUp is bool);
+      allow delete: if isAdmin() || (isValidId(vouchId) && isSignedIn() && resource.data.fromUserId == request.auth.uid);
+
+      allow create: if isAdmin() || (
+        isValidId(vouchId)
+        && isSignedIn()
+        && isValidPeerVouch(request.resource.data, vouchId)
+        && request.resource.data.fromUserId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && callerIsVerified()
+      );
+
+      allow update: if isAdmin() || (
+        isValidId(vouchId)
+        && isSignedIn()
+        && isValidPeerVouch(request.resource.data, vouchId)
+        && resource.data.fromUserId == request.auth.uid
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.fromUserId == resource.data.fromUserId
+        && request.resource.data.toUserId == resource.data.toUserId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fromName', 'contextType', 'note', 'showedUp', 'updatedAt'])
+        && callerIsVerified()
+      );
+    }
   }
 }

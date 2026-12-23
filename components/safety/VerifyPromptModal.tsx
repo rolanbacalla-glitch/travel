@@ -11,6 +11,7 @@ interface VerifyPromptModalProps {
   onClose: () => void;
   reason?: VerifyReason;
   isSignedIn?: boolean;
+  previewContext?: string;
 }
 
 export function VerifyPromptModal({
@@ -18,6 +19,7 @@ export function VerifyPromptModal({
   onClose,
   reason = "general",
   isSignedIn = true,
+  previewContext,
 }: VerifyPromptModalProps) {
   const copy = VERIFY_REASON_COPY[reason] || VERIFY_REASON_COPY.general;
 
@@ -51,20 +53,25 @@ export function VerifyPromptModal({
             </button>
 
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean/10 text-ocean text-[11px] font-bold uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5" />
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-ocean">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>{copy.badge}</span>
-              </div>
+              </p>
               <h3 id="verify-prompt-title" className="text-xl font-bold text-slate leading-snug pr-6">
                 {copy.title}
               </h3>
               <p className="text-sm text-slate/70 leading-relaxed font-medium">
                 {copy.summary}
               </p>
+              {previewContext && (
+                <p className="text-xs font-semibold text-slate bg-ocean/5 border border-ocean/15 rounded-xl px-3.5 py-2.5 tabular-nums">
+                  {previewContext}
+                </p>
+              )}
             </div>
 
             <div className="p-4 rounded-xl bg-[#F9F8F6] border border-slate/10 space-y-2.5 text-xs">
-              <p className="font-bold text-slate uppercase tracking-wider text-[11px]">
+              <p className="font-bold text-slate text-xs">
                 How Travel Kin keeps verification fair
               </p>
               <div className="flex items-start gap-2 text-slate/75 font-medium">

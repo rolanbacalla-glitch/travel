@@ -21,6 +21,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { UserTier, getTierPermissions, type VerifyReason } from "@/lib/access";
 import { VerifyPromptModal } from "@/components/safety/VerifyPromptModal";
+import { ReputationLine } from "@/components/safety/ReputationLine";
+import type { MemberReputation } from "@/lib/profiles/reputation";
 import {
   subscribeCommunityPosts,
   createCommunityPost,
@@ -39,6 +41,7 @@ interface CommunityFeedProps {
   currentUserAvatar?: string;
   selectedHub?: string;
   isAdmin?: boolean;
+  reputationMap?: Record<string, MemberReputation>;
 }
 
 export function CommunityFeed({
@@ -48,6 +51,7 @@ export function CommunityFeed({
   currentUserAvatar = "",
   selectedHub = "all",
   isAdmin = false,
+  reputationMap,
 }: CommunityFeedProps) {
   const perms = getTierPermissions(tier);
 
@@ -102,6 +106,52 @@ export function CommunityFeed({
       return true;
     });
   }, [items, filter, selectedHub]);
+
+  const effectiveReputationMap = useMemo(() => {
+    const tripCounts: Record<string, number> = {};
+    for (const post of items) {
+      if (post.type === "drop" || post.type === "ping") {
+        tripCounts[post.authorId] = (tripCounts[post.authorId] || 0) + 1;
+      }
+    }
+    const merged: Record<string, MemberReputation> = reputationMap ? { ...reputationMap } : {};
+    for (const [authorId, count] of Object.entries(tripCounts)) {
+      const prev = merged[authorId];
+      if (!prev) {
+        merged[authorId] = {
+          userId: authorId,
+          hostedSpots: 0,
+          hostedTrips: count,
+          hostedTotal: count,
+          vouchCount: 0,
+          showUpCount: 0,
+          vouches: [],
+        };
+      } else if (count > prev.hostedTrips) {
+        const diff = count - prev.hostedTrips;
+        merged[authorId] = {
+          ...prev,
+          hostedTrips: count,
+          hostedTotal: prev.hostedTotal + diff,
+        };
+      }
+    }
+    return merged;
+  }, [items, reputationMap]);
+
+  const crewDemand = useMemo(() => {
+    const activeDrops = filteredItems.filter((i) => i.type === "drop");
+    const activePings = filteredItems.filter((i) => i.type === "ping");
+    const openSeats = activeDrops.reduce(
+      (sum, d) => sum + Math.max(0, (d.seatsTotal ?? 4) - (d.seatsFilled ?? 1)),
+      0
+    );
+    return {
+      tripCount: activeDrops.length,
+      hangoutCount: activePings.length,
+      openSeats,
+    };
+  }, [filteredItems]);
 
   const handleCreatePost = async () => {
     if (!currentUserId || !perms.canPostUpdate) {
@@ -247,6 +297,28 @@ export function CommunityFeed({
         ))}
       </div>
 
+      {/* Live Crew Demand Preview Strip for Standard Members */}
+      {currentUserId && !perms.canJoinTripSplits && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-ocean/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-bold text-ocean tabular-nums">
+              {crewDemand.tripCount > 0 || crewDemand.hangoutCount > 0
+                ? `${crewDemand.tripCount} shared ${crewDemand.tripCount === 1 ? "trip" : "trips"} · ${crewDemand.openSeats} open ${crewDemand.openSeats === 1 ? "seat" : "seats"}${crewDemand.hangoutCount > 0 ? ` · ${crewDemand.hangoutCount} ${crewDemand.hangoutCount === 1 ? "hangout" : "hangouts"}` : ""}`
+                : "Local Tips are open · Crew Trips & Hangouts require ID"}
+            </p>
+            <p className="text-xs text-slate/70 leading-relaxed">
+              Post Local Tips anytime as a Standard Member. Verify your ID once (~2 mins) to reserve seats on at-cost boat/van splits or host a Hangout.
+            </p>
+          </div>
+          <Link
+            href="/verify?reason=create_crew_trip"
+            className="px-4 py-2.5 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 text-center"
+          >
+            Verify ID
+          </Link>
+        </div>
+      )}
+
       {!currentUserId ? (
         <div className="p-10 bg-white border border-slate/10 rounded-2xl text-center space-y-4">
           <Lock className="w-8 h-8 text-slate/40 mx-auto" />
@@ -305,13 +377,19 @@ export function CommunityFeed({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-bold text-slate truncate">{item.authorName}</h3>
-                        {item.authorVibe && (
-                          <span className="px-2 py-0.5 bg-slate/5 text-slate/70 rounded-md text-[11px] font-semibold">
-                            {item.authorVibe}
+                        {item.type !== "intel" ? (
+                          <ReputationLine
+                            isVerified
+                            reputation={effectiveReputationMap[item.authorId]}
+                            context="host"
+                          />
+                        ) : item.authorVibe ? (
+                          <span className="text-xs font-medium text-slate/55">
+                            · {item.authorVibe}
                           </span>
-                        )}
+                        ) : null}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate/60 mt-0.5">
                         <span className="inline-flex items-center gap-1">
@@ -500,21 +578,26 @@ export function CommunityFeed({
                   className="w-full h-28 p-4 bg-[#F9F8F6] rounded-xl border border-slate/10 focus:bg-white outline-none text-slate font-medium resize-none text-sm"
                 />
                 {postType === "drop" && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      value={newSplitCost}
-                      onChange={(e) => setNewSplitCost(e.target.value)}
-                      placeholder="£15 / person"
-                      className="px-3.5 py-2.5 bg-[#F9F8F6] border border-slate/10 rounded-xl text-xs font-bold text-slate"
-                    />
-                    <input
-                      type="number"
-                      min={2}
-                      max={12}
-                      value={newMaxSeats}
-                      onChange={(e) => setNewMaxSeats(Number(e.target.value) || 4)}
-                      className="px-3.5 py-2.5 bg-[#F9F8F6] border border-slate/10 rounded-xl text-xs font-bold text-slate"
-                    />
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        value={newSplitCost}
+                        onChange={(e) => setNewSplitCost(e.target.value)}
+                        placeholder="£15 / person (at-cost split)"
+                        className="px-3.5 py-2.5 bg-[#F9F8F6] border border-slate/10 rounded-xl text-xs font-bold text-slate"
+                      />
+                      <input
+                        type="number"
+                        min={2}
+                        max={12}
+                        value={newMaxSeats}
+                        onChange={(e) => setNewMaxSeats(Number(e.target.value) || 4)}
+                        className="px-3.5 py-2.5 bg-[#F9F8F6] border border-slate/10 rounded-xl text-xs font-bold text-slate"
+                      />
+                    </div>
+                    <p className="text-[11px] font-medium text-slate/60">
+                      Peer crew trips are at-cost splits (boats, vans, shared charters) — not for-profit commercial tours.
+                    </p>
                   </div>
                 )}
                 <button
@@ -537,6 +620,11 @@ export function CommunityFeed({
         onClose={() => setVerifyPromptReason(null)}
         reason={verifyPromptReason || "general"}
         isSignedIn={Boolean(currentUserId)}
+        previewContext={
+          crewDemand.tripCount > 0 || crewDemand.hangoutCount > 0
+            ? `${crewDemand.tripCount} shared ${crewDemand.tripCount === 1 ? "trip" : "trips"} (${crewDemand.openSeats} open seats) and ${crewDemand.hangoutCount} ${crewDemand.hangoutCount === 1 ? "hangout" : "hangouts"} active on the Group Board.`
+            : undefined
+        }
       />
     </div>
   );

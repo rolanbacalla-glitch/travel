@@ -35,6 +35,13 @@ import {
 } from "@/lib/stores/useMemories";
 import { trackEvent } from "@/lib/analytics";
 import { ReportBlockModal } from "@/components/safety/ReportBlockModal";
+import { PeerVouchForm } from "@/components/safety/PeerVouchForm";
+import {
+  getPeerVouchId,
+  VOUCH_CONTEXT_LABELS,
+  type MemberReputation,
+  type PeerVouchRecord,
+} from "@/lib/profiles/reputation";
 import {
   subscribeBlockedTargets,
   unblockTarget,
@@ -69,6 +76,8 @@ export function TravelCrewHub({
   searchQuery = "",
   onClearSearch,
   onSwitchToLive,
+  reputationMap = {},
+  peerVouches = [],
 }: {
   kins: Kin[];
   onChat: (id: string) => void;
@@ -80,6 +89,8 @@ export function TravelCrewHub({
   searchQuery?: string;
   onClearSearch?: () => void;
   onSwitchToLive?: () => void;
+  reputationMap?: Record<string, MemberReputation>;
+  peerVouches?: PeerVouchRecord[];
 }) {
   const perms = getTierPermissions(tier);
   const { memories, untagKinFromMemory } = useMemoriesStore();
@@ -333,6 +344,31 @@ export function TravelCrewHub({
           animate={{ opacity: 1 }}
           className="space-y-6"
         >
+          {/* Destination Hub Demand Preview Strip for Standard Members */}
+          {userId && !perms.canMessage && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-ocean/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-ocean tabular-nums">
+                  {(() => {
+                    const verifiedInHub = filteredKins.filter((k) => k.verified).length;
+                    return verifiedInHub > 0
+                      ? `${verifiedInHub} ID-verified ${verifiedInHub === 1 ? "traveller" : "travellers"} active in ${activeHubLabel}`
+                      : `Browsing ${activeHubLabel} as Standard Member`;
+                  })()}
+                </p>
+                <p className="text-xs text-slate/70 leading-relaxed">
+                  Inspect any traveller&apos;s Trust Passport and peer vouches freely. Complete one ~2-min ID check to unlock 1:1 Direct Messages and crew trips.
+                </p>
+              </div>
+              <Link
+                href="/verify?reason=direct_message"
+                className="px-4 py-2.5 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 text-center"
+              >
+                Verify ID to Message
+              </Link>
+            </div>
+          )}
+
           {/* Single Compact Toolbar Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate/10">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -1048,26 +1084,86 @@ export function TravelCrewHub({
                 </div>
 
                 {/* Behavioural Proof (ID ≠ Behaviour) */}
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-white border border-slate/10 text-center">
-                    <p className="text-lg font-extrabold text-slate tabular-nums">
-                      {activeTrustKin.trustCheck.completedTrips}
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate/60">Completed Trips</p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white border border-slate/10 text-center">
-                    <p className="text-lg font-extrabold text-slate tabular-nums">
-                      {activeTrustKin.trustCheck.safetyRating.toFixed(1)} / 5
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate/60">Peer Safety Score</p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white border border-slate/10 text-center">
-                    <p className="text-lg font-extrabold text-slate tabular-nums">
-                      {activeTrustKin.vibeStats.reviews}
-                    </p>
-                    <p className="text-[11px] font-semibold text-slate/60">Trip Reviews</p>
-                  </div>
-                </div>
+                {(() => {
+                  const liveRep = reputationMap[activeTrustKin.id];
+                  const hostedCount = liveRep?.hostedTotal ?? activeTrustKin.trustCheck.completedTrips;
+                  const vouchCount = liveRep?.vouchCount ?? activeTrustKin.vibeStats.reviews;
+                  const showUpCount = liveRep?.showUpCount ?? 0;
+                  const liveVouches = liveRep?.vouches ?? [];
+                  const myExistingVouch = userId
+                    ? peerVouches.find((v) => v.id === getPeerVouchId(userId, activeTrustKin.id)) ?? null
+                    : null;
+
+                  return (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="p-3.5 rounded-xl bg-white border border-slate/10 text-center">
+                          <p className="text-lg font-extrabold text-slate tabular-nums">
+                            {hostedCount}
+                          </p>
+                          <p className="text-[11px] font-semibold text-slate/60">
+                            {liveRep ? "Hosted Meetups" : "Completed Trips"}
+                          </p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-white border border-slate/10 text-center">
+                          <p className="text-lg font-extrabold text-slate tabular-nums">
+                            {vouchCount}
+                          </p>
+                          <p className="text-[11px] font-semibold text-slate/60">Peer Vouches</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-white border border-slate/10 text-center">
+                          <p className="text-lg font-extrabold text-slate tabular-nums">
+                            {liveRep
+                              ? showUpCount
+                              : activeTrustKin.trustCheck.safetyRating > 0
+                              ? `${activeTrustKin.trustCheck.safetyRating.toFixed(1)} / 5`
+                              : "—"}
+                          </p>
+                          <p className="text-[11px] font-semibold text-slate/60">
+                            {liveRep ? "Show-Up Checks" : "Peer Safety"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {liveVouches.length > 0 && (
+                        <div className="space-y-2">
+                          <p className="text-xs font-bold text-slate/70">Recent Verified Vouches</p>
+                          <div className="space-y-2">
+                            {liveVouches.slice(0, 3).map((v) => (
+                              <div
+                                key={v.id}
+                                className="p-3 rounded-xl bg-[#F9F8F6] border border-slate/10 text-xs space-y-1"
+                              >
+                                <div className="flex items-center justify-between gap-2 text-slate/70 font-semibold">
+                                  <span className="text-slate font-bold">{v.fromName}</span>
+                                  <span>
+                                    {VOUCH_CONTEXT_LABELS[v.contextType]}
+                                    {v.showedUp ? " · Showed up" : ""}
+                                  </span>
+                                </div>
+                                {v.note && (
+                                  <p className="text-slate/75 leading-relaxed">&ldquo;{v.note}&rdquo;</p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {userId && (
+                        <PeerVouchForm
+                          currentUserId={userId}
+                          currentUserName={displayName}
+                          canVouchVerified={perms.canMessage}
+                          targetUserId={activeTrustKin.id}
+                          targetName={activeTrustKin.name}
+                          defaultContext="crew_trip"
+                          existingVouch={myExistingVouch}
+                        />
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {activeTrustKin.trustCheck.mutualKins.length > 0 && (
                   <div className="p-3.5 rounded-xl bg-[#F9F8F6] border border-slate/10 flex items-center gap-2.5 text-xs font-medium text-slate/75">

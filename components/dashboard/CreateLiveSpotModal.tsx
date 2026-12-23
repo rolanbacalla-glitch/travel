@@ -400,6 +400,9 @@ export function CreateLiveSpotModal({
                     ))}
                   </select>
                 </div>
+                <p className="sm:col-span-2 text-[11px] font-medium text-slate/55">
+                  Peer-hosted public meetup only—pay your own tab or split at cost, never commercial ticketed tours.
+                </p>
               </div>
 
               {/* Optional Map Link / GPS pin */}

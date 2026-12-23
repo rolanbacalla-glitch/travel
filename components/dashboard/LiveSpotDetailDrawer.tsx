@@ -43,6 +43,9 @@ import {
 } from "@/lib/live/liveSpots";
 import { saveTimerPrefill } from "@/lib/safety/offlineQueue";
 import { ReportBlockModal } from "@/components/safety/ReportBlockModal";
+import { ReputationLine } from "@/components/safety/ReputationLine";
+import { PeerVouchForm } from "@/components/safety/PeerVouchForm";
+import type { MemberReputation, PeerVouchRecord } from "@/lib/profiles/reputation";
 import { cn } from "@/lib/utils";
 
 interface LiveSpotDetailDrawerProps {
@@ -53,6 +56,8 @@ interface LiveSpotDetailDrawerProps {
   canInteractVerified: boolean;
   isAdmin: boolean;
   nowMs: number;
+  hostReputation?: MemberReputation | null;
+  existingHostVouch?: PeerVouchRecord | null;
 }
 
 export function LiveSpotDetailDrawer({
@@ -63,6 +68,8 @@ export function LiveSpotDetailDrawer({
   canInteractVerified,
   isAdmin,
   nowMs,
+  hostReputation = null,
+  existingHostVouch = null,
 }: LiveSpotDetailDrawerProps) {
   const [rsvps, setRsvps] = useState<LiveSpotRsvpRecord[]>([]);
   const [updates, setUpdates] = useState<LiveSpotUpdateRecord[]>([]);
@@ -289,16 +296,21 @@ export function LiveSpotDetailDrawer({
                     : `${formatTimeLeft(spot.expiresAtMs, nowMs)} · ${BILL_STYLE_LABELS[spot.billStyle]}`}
                 </span>
               </p>
-              <p className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-ocean shrink-0" />
-                <span className="tabular-nums font-semibold text-slate">
-                  {spot.rsvpCount}/{spot.maxSeats} people
-                </span>
-                <span className="text-slate/60">· Hosted by {spot.hostName}</span>
-                {spot.hostIsLocalGuide && (
-                  <BadgeCheck className="w-4 h-4 text-ocean shrink-0" aria-label="ID Verified Host" />
-                )}
-              </p>
+              <div className="space-y-1">
+                <p className="flex items-center gap-2 flex-wrap">
+                  <Users className="w-4 h-4 text-ocean shrink-0" />
+                  <span className="tabular-nums font-semibold text-slate">
+                    {spot.rsvpCount}/{spot.maxSeats} people
+                  </span>
+                  <span className="text-slate/60">· Hosted by {spot.hostName}</span>
+                  {spot.hostIsLocalGuide && (
+                    <BadgeCheck className="w-4 h-4 text-ocean shrink-0" aria-label="ID Verified Host" />
+                  )}
+                </p>
+                <div className="pl-6">
+                  <ReputationLine isVerified reputation={hostReputation} context="host" />
+                </div>
+              </div>
             </div>
 
             {spot.note && (
@@ -347,17 +359,40 @@ export function LiveSpotDetailDrawer({
               )}
 
               {!expired && !canInteractVerified && (
-                <Link
-                  href={currentUserId ? "/verify?reason=live_spot" : "/onboarding"}
-                  className="w-full py-3 rounded-xl bg-slate text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate/90 transition-colors"
-                >
-                  <Lock className="w-3.5 h-3.5 text-lagoon-light" />
-                  <span>
-                    {currentUserId
-                      ? "Verify ID to join & unlock exact map pin"
-                      : "Sign up to join live spots"}
-                  </span>
-                </Link>
+                <div className="space-y-2.5">
+                  <div className="p-3.5 rounded-xl bg-ocean/5 border border-ocean/15 text-xs text-slate/80 space-y-1">
+                    <p className="font-bold text-slate tabular-nums">
+                      {spot.rsvpCount} verified {spot.rsvpCount === 1 ? "traveller" : "travellers"} in · {Math.max(0, spot.maxSeats - spot.rsvpCount)} {spot.maxSeats - spot.rsvpCount === 1 ? "seat" : "seats"} open
+                    </p>
+                    <p className="text-slate/65 leading-relaxed">
+                      General area: {areaLabel}
+                      {spot.spendTier ? ` · ${spot.spendTier}` : ""} · {BILL_STYLE_LABELS[spot.billStyle]}. Exact venue name and map pin stay hidden until you verify and RSVP.
+                    </p>
+                  </div>
+                  <Link
+                    href={currentUserId ? "/verify?reason=live_spot" : "/onboarding"}
+                    className="w-full py-3 rounded-xl bg-slate text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate/90 transition-colors"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-lagoon-light" />
+                    <span>
+                      {currentUserId
+                        ? "Verify ID (~2 mins) to join & unlock map pin"
+                        : "Sign up to join live spots"}
+                    </span>
+                  </Link>
+                </div>
+              )}
+
+              {!isHost && currentUserId && myRsvp && (
+                <PeerVouchForm
+                  currentUserId={currentUserId}
+                  currentUserName={currentUserName}
+                  canVouchVerified={canInteractVerified}
+                  targetUserId={spot.hostId}
+                  targetName={spot.hostName}
+                  defaultContext="live_spot"
+                  existingVouch={existingHostVouch}
+                />
               )}
 
               <div className="grid grid-cols-2 gap-2.5">

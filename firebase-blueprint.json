@@ -432,6 +432,21 @@
         "updatedBy": { "type": "string", "maxLength": 60 }
       },
       "required": ["id", "type", "lat", "lng", "name", "desc", "radius"]
+    },
+    "PeerVouch": {
+      "title": "PeerVouch",
+      "description": "Verified peer vouch confirming another traveller showed up safely on a crew trip, hangout, or live spot",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "toUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contextType": { "type": "string", "enum": ["live_spot", "crew_trip", "hangout"] },
+        "note": { "type": "string", "maxLength": 180 },
+        "showedUp": { "type": "boolean" }
+      },
+      "required": ["id", "fromUserId", "fromName", "toUserId", "contextType", "showedUp"]
     }
   },
   "firestore": {
@@ -446,6 +461,10 @@
     "/public_profiles/{userId}": {
       "schema": { "$ref": "#/entities/PublicProfile" },
       "description": "PII-isolated public traveller cards readable by signed-in members"
+    },
+    "/peer_vouches/{vouchId}": {
+      "schema": { "$ref": "#/entities/PeerVouch" },
+      "description": "One-per-pair verified peer vouches and show-up confirmations readable by signed-in members"
     },
     "/verification_requests/{requestId}": {
       "schema": { "$ref": "#/entities/VerificationRequest" },

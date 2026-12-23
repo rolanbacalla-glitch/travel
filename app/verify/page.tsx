@@ -396,8 +396,9 @@ function VerificationPageContent() {
               </h1>
               <p className="text-sm text-slate/65 font-medium max-w-md mx-auto">
                 Sharing local tips, personal stop ideas, and photos is free once you sign
-                in. One strict ID check immediately unlocks crew trips, meeting points,
-                cost splits, hosting tours &amp; hangouts, Live Spots, and 1:1 messages.
+                in. One ~2-minute ID + live selfie check immediately unlocks peer Crew Trips,
+                meeting points, at-cost splits, free Hangouts, Live Spots, 1:1 messages, and
+                peer vouches.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -558,10 +559,10 @@ function VerificationPageContent() {
             {/* Contextual Reason + Fair Tier Transparency Card */}
             <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-lg border border-slate/10 space-y-5">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean/10 text-ocean text-[11px] font-bold uppercase tracking-wider">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ocean">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>{reasonCopy.badge}</span>
-                </div>
+                </p>
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate">
                   {reasonCopy.title}
                 </h1>
@@ -588,35 +589,31 @@ function VerificationPageContent() {
                     Unlocked immediately after ID check
                   </p>
                   <p className="text-slate/70 font-medium leading-relaxed">
-                    Create or join Crew Trips, add meeting points &amp; cost splits on
-                    shared plans, host tours &amp; Hangouts, unlock Live Spots, and send
-                    1:1 Direct Messages.
+                    Create or join peer Crew Trips &amp; at-cost splits, add meeting
+                    points, host free Hangouts &amp; Live Spots, send 1:1 DMs, and earn
+                    verified peer vouches. Commercial paid tours will require a separate
+                    operator add-on.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Option 1: Hosted Automated ID + Liveness (Stripe Identity) */}
-            <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-lg border border-ocean/25 space-y-4">
+            <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-lg border-2 border-ocean/30 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-ocean text-white text-[10px] font-bold uppercase tracking-wider">
-                      Recommended · ~2 mins
-                    </span>
-                    {stripeEnabled === false && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">
-                        Awaiting Stripe Key
-                      </span>
-                    )}
-                  </div>
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-ocean">
+                    Fastest Path · Instant Automated Check (~2 mins)
+                    {stripeEnabled === false ? " · Awaiting Stripe Key" : ""}
+                  </p>
                   <h2 className="text-lg font-bold text-slate">
                     Automated ID + Live Selfie via Stripe Identity
                   </h2>
                   <p className="text-xs text-slate/65 font-medium leading-relaxed max-w-lg">
-                    Scan your UK or international passport, driving licence, or national
-                    ID with a quick live selfie inside Stripe&apos;s encrypted vault.
-                    Travel Kin never touches or stores your raw ID photo.
+                    Built for spontaneous Live Spots and same-day island splits: scan your
+                    UK or international passport, driving licence, or national ID with a
+                    quick live selfie inside Stripe&apos;s encrypted vault. Travel Kin
+                    never touches or stores your raw ID photo.
                   </p>
                 </div>
               </div>
@@ -637,8 +634,8 @@ function VerificationPageContent() {
                   {startingStripe
                     ? "Starting Stripe Identity..."
                     : stripeEnabled
-                    ? "Start Instant ID Verification"
-                    : "Stripe Identity Ready (Configure STRIPE_SECRET_KEY)"}
+                    ? "Start Instant ID Verification (~2 mins)"
+                    : "Automated Stripe Check Ready (Admin: Add STRIPE_SECRET_KEY)"}
                 </span>
                 {stripeEnabled && <ExternalLink className="w-4 h-4" />}
               </button>

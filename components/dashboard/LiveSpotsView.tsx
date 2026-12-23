@@ -46,6 +46,14 @@ import { LiveSpotDetailDrawer } from "@/components/dashboard/LiveSpotDetailDrawe
 import { VerifyPromptModal } from "@/components/safety/VerifyPromptModal";
 import { cn } from "@/lib/utils";
 
+import { ReputationLine } from "@/components/safety/ReputationLine";
+import {
+  buildReputationMap,
+  getPeerVouchId,
+  type MemberReputation,
+  type PeerVouchRecord,
+} from "@/lib/profiles/reputation";
+
 const CATEGORY_ICONS: Record<LiveSpotCategory, React.ElementType> = {
   eat: Utensils,
   cafe: Coffee,
@@ -65,6 +73,8 @@ interface LiveSpotsViewProps {
   onHubChange?: (hub: string) => void;
   searchQuery?: string;
   onClearSearch?: () => void;
+  reputationMap?: Record<string, MemberReputation>;
+  peerVouches?: PeerVouchRecord[];
 }
 
 export function LiveSpotsView({
@@ -77,6 +87,8 @@ export function LiveSpotsView({
   onHubChange,
   searchQuery = "",
   onClearSearch,
+  reputationMap,
+  peerVouches = [],
 }: LiveSpotsViewProps) {
   const perms = getTierPermissions(tier);
   const hubOptions = useMemo(
@@ -200,6 +212,40 @@ export function LiveSpotsView({
     [selectedSpotId, spots]
   );
 
+  // Merge active spot host counts with parent reputationMap so host history is always fresh
+  const effectiveReputationMap = useMemo(() => {
+    const spotCounts: Record<string, number> = {};
+    for (const s of spots) {
+      spotCounts[s.hostId] = (spotCounts[s.hostId] || 0) + 1;
+    }
+    const base = reputationMap
+      ? { ...reputationMap }
+      : buildReputationMap({ vouches: peerVouches, spotHostIds: spots.map((s) => s.hostId) });
+
+    for (const [hostId, count] of Object.entries(spotCounts)) {
+      const prev = base[hostId];
+      if (!prev) {
+        base[hostId] = {
+          userId: hostId,
+          hostedSpots: count,
+          hostedTrips: 0,
+          hostedTotal: count,
+          vouchCount: 0,
+          showUpCount: 0,
+          vouches: [],
+        };
+      } else if (count > prev.hostedSpots) {
+        const diff = count - prev.hostedSpots;
+        base[hostId] = {
+          ...prev,
+          hostedSpots: count,
+          hostedTotal: prev.hostedTotal + diff,
+        };
+      }
+    }
+    return base;
+  }, [spots, reputationMap, peerVouches]);
+
   const secondaryFilterCount =
     (spendTierFilter !== "all" ? 1 : 0) +
     (openSeatsOnly ? 1 : 0);
@@ -251,6 +297,21 @@ export function LiveSpotsView({
     userId,
     isAdmin,
   ]);
+
+  const demandSummary = useMemo(() => {
+    const openSeats = filteredSpots.reduce(
+      (sum, s) => sum + Math.max(0, s.maxSeats - s.rsvpCount),
+      0
+    );
+    const areaSet = new Set(
+      filteredSpots.map((s) => s.destinationName || s.area).filter(Boolean)
+    );
+    return {
+      spotCount: filteredSpots.length,
+      openSeats,
+      areaCount: areaSet.size,
+    };
+  }, [filteredSpots]);
 
   const clearAllFilters = () => {
     setHubFilter("all");
@@ -395,6 +456,28 @@ export function LiveSpotsView({
         </div>
       ) : (
         <>
+          {/* Live Demand Preview Strip for Standard Members (before ID check) */}
+          {!perms.canShareExactLocation && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-ocean/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-ocean tabular-nums">
+                  {demandSummary.spotCount > 0
+                    ? `${demandSummary.spotCount} active ${demandSummary.spotCount === 1 ? "spot" : "spots"} · ${demandSummary.openSeats} open ${demandSummary.openSeats === 1 ? "seat" : "seats"}${demandSummary.areaCount > 0 ? ` across ${demandSummary.areaCount} ${demandSummary.areaCount === 1 ? "hub" : "hubs"}` : ""}`
+                    : "Previewing Live Spots as Standard Member"}
+                </p>
+                <p className="text-xs text-slate/70 leading-relaxed">
+                  Browse neighbourhoods, spend tiers, and open seats freely. Complete one quick ID check (~2 mins) to unlock exact venue names, map pins, and RSVPs.
+                </p>
+              </div>
+              <Link
+                href="/verify?reason=live_spot"
+                className="px-4 py-2.5 rounded-xl bg-sunset hover:bg-sunset-dark text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0 text-center"
+              >
+                Verify ID to Join
+              </Link>
+            </div>
+          )}
+
           {/* Priority Filter Bar */}
           <div className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -699,24 +782,31 @@ export function LiveSpotsView({
                       )}
                     </div>
 
-                    <div className="pt-3.5 border-t border-slate/10 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-xs min-w-0">
-                        <span className="font-bold text-slate inline-flex items-center gap-1 truncate">
-                          {spot.hostName}
-                          {spot.hostIsLocalGuide && (
-                            <BadgeCheck className="w-3.5 h-3.5 text-ocean shrink-0" aria-label="ID Verified Host" />
-                          )}
-                        </span>
-                        <span className="text-slate/30" aria-hidden="true">·</span>
-                        <span className={cn("inline-flex items-center gap-1 font-semibold tabular-nums shrink-0", isFull ? "text-amber-700" : "text-slate/70")}>
-                          <Users className="w-3.5 h-3.5" />
-                          {spot.rsvpCount}/{spot.maxSeats}
+                    <div className="pt-3.5 border-t border-slate/10 space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 text-xs min-w-0">
+                          <span className="font-bold text-slate inline-flex items-center gap-1 truncate">
+                            {spot.hostName}
+                            {spot.hostIsLocalGuide && (
+                              <BadgeCheck className="w-3.5 h-3.5 text-ocean shrink-0" aria-label="ID Verified Host" />
+                            )}
+                          </span>
+                          <span className="text-slate/30" aria-hidden="true">·</span>
+                          <span className={cn("inline-flex items-center gap-1 font-semibold tabular-nums shrink-0", isFull ? "text-amber-700" : "text-slate/70")}>
+                            <Users className="w-3.5 h-3.5" />
+                            {spot.rsvpCount}/{spot.maxSeats}
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-ocean inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                          {BILL_STYLE_LABELS[spot.billStyle]}
+                          <ChevronRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
-                      <span className="text-xs font-bold text-ocean inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                        {BILL_STYLE_LABELS[spot.billStyle]}
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </span>
+                      <ReputationLine
+                        isVerified
+                        reputation={effectiveReputationMap[spot.hostId]}
+                        context="host"
+                      />
                     </div>
                   </div>
                 );
@@ -756,6 +846,14 @@ export function LiveSpotsView({
         canInteractVerified={perms.canShareExactLocation}
         isAdmin={isAdmin}
         nowMs={nowMs}
+        hostReputation={
+          selectedSpot ? effectiveReputationMap[selectedSpot.hostId] ?? null : null
+        }
+        existingHostVouch={
+          selectedSpot && userId
+            ? peerVouches.find((v) => v.id === getPeerVouchId(userId, selectedSpot.hostId)) ?? null
+            : null
+        }
       />
 
       <VerifyPromptModal
@@ -763,6 +861,11 @@ export function LiveSpotsView({
         onClose={() => setShowVerifyPrompt(false)}
         reason="live_spot"
         isSignedIn={Boolean(userId)}
+        previewContext={
+          demandSummary.spotCount > 0
+            ? `${demandSummary.spotCount} live ${demandSummary.spotCount === 1 ? "spot" : "spots"} active right now · ${demandSummary.openSeats} open ${demandSummary.openSeats === 1 ? "seat" : "seats"} waiting for verified travellers.`
+            : undefined
+        }
       />
     </div>
   );
