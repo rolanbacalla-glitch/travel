@@ -60,7 +60,7 @@ export default function DashboardPage() {
   const { user, isAdmin: authIsAdmin } = useAuthContext();
   const isGuestAccount = !user;
 
-  // For guests exploring the demo, allow switching between Guest, Member, ID Verified, and Local Guide
+  // For guests exploring the demo, allow switching between Guest, Member, and ID Verified
   const [previewTier, setPreviewTier] = useState<UserTier>("guest");
   const [activeTab, setActiveTab] = useState<DashboardView>("explore");
   const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTab>("live");
@@ -381,15 +381,22 @@ export default function DashboardPage() {
               <ShieldCheck className="w-5 h-5 text-sunset" strokeWidth={1.75} />
               <span className="text-sm tracking-tight">Admin</span>
             </Link>
-          ) : (
-            <Link
-              href="/become-a-guide"
+          ) : effectiveTier === "verified" ? (
+            <button
+              type="button"
+              onClick={() => handleTabChange("explore", "live")}
               className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all"
             >
-              <MapPin className="w-5 h-5 text-slate/65" strokeWidth={1.75} />
-              <span className="text-sm tracking-tight">
-                {profile.isLocalGuide ? "Local Guide Hub" : "Become a Guide"}
-              </span>
+              <Radio className="w-5 h-5 text-ocean" strokeWidth={1.75} />
+              <span className="text-sm tracking-tight">Host a Trip</span>
+            </button>
+          ) : (
+            <Link
+              href="/verify?reason=local_guide"
+              className="w-full px-4 py-3 rounded-xl flex items-center gap-3 font-bold text-slate/70 hover:bg-slate/5 hover:text-slate transition-all"
+            >
+              <ShieldCheck className="w-5 h-5 text-sunset" strokeWidth={1.75} />
+              <span className="text-sm tracking-tight">Verify ID to Host</span>
             </Link>
           )}
           <SidebarItem
@@ -885,7 +892,7 @@ export default function DashboardPage() {
                     )}
                   >
                     <Calendar className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                    Day Plan
+                    Trip Plan
                   </button>
                   <button
                     type="button"

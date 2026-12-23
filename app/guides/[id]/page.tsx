@@ -257,7 +257,7 @@ export default function GuideDetailPage() {
                   Travelling to {guide.title}?
                 </h3>
                 <p className="text-sm text-slate/65">
-                  Explore the full destination hub or coordinate shared day plans in your dashboard.
+                  Explore the full destination hub or build your Trip Plan in your dashboard.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto">
@@ -266,7 +266,7 @@ export default function GuideDetailPage() {
                   className="w-full sm:w-auto justify-center px-5 py-3 bg-sunset text-white font-semibold rounded-xl text-xs uppercase tracking-wider hover:bg-sunset-dark transition-colors inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <Calendar className="w-4 h-4 shrink-0" />
-                  <span>Open Day Plan</span>
+                  <span>Open Trip Plan</span>
                 </Link>
                 <Link
                   href={`/dashboard?tab=hub&hub=${guide.id}`}

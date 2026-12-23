@@ -298,9 +298,8 @@ export function Hero() {
             </h1>
 
             <p className="text-base sm:text-lg md:text-xl text-white/90 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
-              Travel on your own schedule, and join a small group when you want company.
-              Meet verified travellers on the same dates, connect with trusted local hosts,
-              and get 24/7 safety support.
+              Explore solo with free guides, tips, and personal stop ideas. Verify your ID when
+              you&apos;re ready to join Crew Trips, host tours or Hangouts, split costs, and chat 1:1.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">

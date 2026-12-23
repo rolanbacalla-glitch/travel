@@ -451,7 +451,7 @@ export function DraftDestinationModal({
                               </p>
                               <p className="text-[11px] text-slate/65 truncate">
                                 {spot.area ? `${spot.area}, ${spot.destinationName}` : spot.destinationName}
-                                {spot.hostIsLocalGuide ? " · Local Guide" : ""}
+                                {spot.hostIsLocalGuide ? " · ID-Verified" : ""}
                                 {" · Venue after RSVP"}
                               </p>
                             </div>
@@ -473,7 +473,7 @@ export function DraftDestinationModal({
                       {isLocalGuide && (
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-ocean">
                           <BadgeCheck className="w-4 h-4" />
-                          Kin Local Guide contribution
+                          Verified traveller contribution
                         </span>
                       )}
                     </div>
@@ -515,7 +515,7 @@ export function DraftDestinationModal({
                     <div className="space-y-1.5">
                       <label htmlFor="local-insight" className="text-xs font-bold text-slate/70">
                         {isLocalGuide
-                          ? "Add Local Guide insight (tips, best areas, transport & safety notes)"
+                          ? "Add ID-verified insight (tips, best areas, transport & safety notes)"
                           : "Why should we add this place? (optional local tip)"}
                       </label>
                       <textarea

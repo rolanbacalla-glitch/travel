@@ -42,7 +42,7 @@ export default function SafetyCommitmentPage() {
     {
       icon: ShieldCheck,
       title: "Verified Before Contact",
-      desc: "Anyone can browse destinations. To message another traveller or join a trip, every member verifies their phone number, government ID, and a quick live selfie.",
+      desc: "Anyone can browse destinations, share tips, save personal stop ideas, and use SOS with a free account. To join Crew Trips, add meeting points or cost splits, host tours, or send 1:1 messages, members pass a government ID and live selfie check.",
       color: "bg-blue-500",
       image: "/images/safety/community.png"
     },
@@ -55,8 +55,8 @@ export default function SafetyCommitmentPage() {
     },
     {
       icon: MapPin,
-      title: "Safe Places & Local Guides",
-      desc: "We highlight trusted public meeting spots and work with licensed local guides who know each area well and put solo traveller safety first.",
+      title: "Safe Places & ID-Verified Hosts",
+      desc: "We highlight trusted public meeting spots and require every host organizing Crew Trips, Hangouts, tours, or Live Spots to pass our strict ID check first.",
       color: "bg-green-500",
       image: "/images/safety/guides.png"
     }
@@ -65,14 +65,14 @@ export default function SafetyCommitmentPage() {
   const protocols = [
     {
       title: "ID & Live Selfie Check",
-      status: "Demo Flow",
-      detail: "Our trusted ID partner checks your passport or driving licence and compares it with a live selfie to confirm you are a real person.",
+      status: "Stripe Ready",
+      detail: "Our hosted ID verification flow checks your passport or driving licence and compares it with a live selfie to confirm you are a real person—no raw ID images stored by us.",
       icon: Lock
     },
     {
       title: "Safety Profile Before You Meet",
-      status: "Preview Only",
-      detail: "See a member's completed checks, past trips, mutual connections, and safety reviews before meeting. You can also ask for a short video call first.",
+      status: "Live",
+      detail: "See a member's verification status, shared trips, and profile details before meeting. You can also ask for a short video call first.",
       icon: ShieldCheck
     },
     {
@@ -83,8 +83,8 @@ export default function SafetyCommitmentPage() {
     },
     {
       title: "Block, Report & Fast Review",
-      status: "Preview Only",
-      detail: "Only verified members can message you. You can block or report anyone in one tap, leave private feedback after a trip, and our team reviews reports quickly.",
+      status: "Live",
+      detail: "Only ID-verified members can message you. You can block or report anyone in one tap, and reports go straight into our moderation queue.",
       icon: Users
     }
   ];

@@ -160,7 +160,7 @@ export default function AdminDestinationQueuePage() {
             Destination Queue
           </h1>
           <p className="text-sm text-slate/65">
-            Duplicate searches are grouped by place and ranked by Kin Local Guide input and traveller demand.
+            Duplicate searches are grouped by place and ranked by ID-Verified Member input and traveller demand.
             {totalPendingRequests > 0
               ? ` ${totalPendingRequests} pending ${totalPendingRequests === 1 ? "submission" : "submissions"} across ${tabCounts.pending} ${tabCounts.pending === 1 ? "place" : "places"}.`
               : ""}
@@ -230,7 +230,7 @@ export default function AdminDestinationQueuePage() {
             No {filter === "all" ? "" : filter} places right now
           </h2>
           <p className="text-xs sm:text-sm text-slate/60">
-            When travellers or Local Guides search for an unlisted place and submit it, grouped requests will appear here.
+            When travellers or ID-verified members search for an unlisted place and submit it, grouped requests will appear here.
           </p>
         </div>
       ) : (
@@ -277,8 +277,8 @@ export default function AdminDestinationQueuePage() {
                       {group.localGuideCount > 0 && (
                         <span className="inline-flex items-center gap-1 text-emerald-700">
                           <BadgeCheck className="w-3.5 h-3.5" />
-                          {group.localGuideCount} Kin Local{" "}
-                          {group.localGuideCount === 1 ? "Guide" : "Guides"}
+                          {group.localGuideCount} ID-Verified{" "}
+                          {group.localGuideCount === 1 ? "Member" : "Members"}
                         </span>
                       )}
                       {group.hasDraft && (
@@ -342,7 +342,7 @@ export default function AdminDestinationQueuePage() {
                           {insight.isLocalGuide && (
                             <BadgeCheck className="w-3.5 h-3.5 text-emerald-700" />
                           )}
-                          {insight.isLocalGuide ? "Local Guide Insight" : "Traveller Note"} from{" "}
+                          {insight.isLocalGuide ? "Verified Insight" : "Traveller Note"} from{" "}
                           {insight.authorName}
                         </p>
                         <p className="text-xs sm:text-sm text-slate/85 leading-relaxed">
@@ -390,7 +390,7 @@ export default function AdminDestinationQueuePage() {
                           <div className="min-w-0 space-y-0.5">
                             <p className="font-semibold text-slate truncate">
                               {req.submittedByName}
-                              {req.submittedByIsLocalGuide ? " · Kin Local Guide" : ""}
+                              {req.submittedByIsLocalGuide ? " · ID-Verified Member" : ""}
                               {req.hasDraft ? " · With draft" : ""}
                             </p>
                             <p className="text-slate/60 truncate">

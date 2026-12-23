@@ -91,7 +91,7 @@ const CREW_LOOPS: CrewLoopPreview[] = [
     format: "local-kin",
     formatLabel: "Local Kin Meetup",
     summary:
-      "Vetted local host walk covering heritage street snacks, transport tips for newcomers, and safe evening hangouts.",
+      "ID-verified host walk covering heritage street snacks, transport tips for newcomers, and safe evening hangouts.",
     costSplit: "Pay as you order · free host intro",
     spotsFilled: 3,
     spotsTotal: 6,
@@ -155,7 +155,7 @@ const CREW_LOOPS: CrewLoopPreview[] = [
     format: "local-kin",
     formatLabel: "Local Kin Meetup",
     summary:
-      "Practical coffee meetup with local hosts covering SIM cards, ferry terminals, ATM tips, and honest route advice.",
+      "Practical coffee meetup with ID-verified hosts covering SIM cards, ferry terminals, ATM tips, and honest route advice.",
     costSplit: "Free community session",
     spotsFilled: 3,
     spotsTotal: 5,
@@ -313,7 +313,7 @@ export default function CrewPage() {
               className="text-base sm:text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed font-medium mb-10"
             >
               Skip crowded tour buses and unverified messages. Meet other solo travellers and
-              trusted local hosts in small groups that travel the same route, share real costs,
+              ID-verified hosts in small groups that travel the same route, share real costs,
               and verify their ID before meeting.
             </motion.p>
 
@@ -401,7 +401,7 @@ export default function CrewPage() {
           <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-full rounded-2xl overflow-hidden bg-slate">
             <Image
               src="/images/safety/guides.png"
-              alt="Travellers meeting a vetted local host on a shared route"
+              alt="Travellers meeting an ID-verified host on a shared route"
               fill
               className="object-cover"
             />

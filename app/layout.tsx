@@ -33,7 +33,7 @@ const birthstoneBounce = Birthstone_Bounce({
 export const metadata: Metadata = {
   title: "Travel Kin — Solo Travel, Better Together",
   description:
-    "The modern platform for solo travellers. Discover Southeast Asia with verified companions, expert local guides, and a safety-first community of like-minded wanderers.",
+    "The modern platform for solo travellers. Explore Southeast Asia with free destination guides and solo planning tools, or verify your ID to unlock crew trips, ID-verified hosts, and 1:1 chat.",
   keywords: [
     "solo travel",
     "travel companion",

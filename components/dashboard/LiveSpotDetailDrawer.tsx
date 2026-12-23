@@ -296,7 +296,7 @@ export function LiveSpotDetailDrawer({
                 </span>
                 <span className="text-slate/60">· Hosted by {spot.hostName}</span>
                 {spot.hostIsLocalGuide && (
-                  <BadgeCheck className="w-4 h-4 text-ocean shrink-0" aria-label="Verified Local Guide" />
+                  <BadgeCheck className="w-4 h-4 text-ocean shrink-0" aria-label="ID Verified Host" />
                 )}
               </p>
             </div>

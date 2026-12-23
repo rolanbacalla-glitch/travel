@@ -1207,18 +1207,17 @@ export default function DestinationDetail() {
                     </p>
                   </div>
 
-                  {/* Honest Local Hosts & Logistics Shortcut Card */}
+                  {/* ID-Verified Hosting & Logistics Shortcut Card */}
                   <div className="p-6 rounded-2xl bg-slate/[0.03] border border-slate/10 space-y-3">
                     <p className="text-xs font-semibold text-ocean">
-                      Local Hosts &amp; Safety
+                      ID-Verified Crews &amp; Safety
                     </p>
                     <h4 className="text-base font-bold text-slate">
-                      Vetted local guides for {destination.title}
+                      Explore {destination.title} with verified travellers
                     </h4>
                     <p className="text-sm text-slate/75 leading-relaxed">
-                      We onboard local hosts through a manual verification queue before
-                      listing bookable tours. Check practical entry and safety notes
-                      before you travel.
+                      Every member hosting a crew trip, hangout, tour, or shared cost split
+                      passes one strict ID check first—no separate approval queue.
                     </p>
                     <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
                       <button
@@ -1230,10 +1229,10 @@ export default function DestinationDetail() {
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                       <Link
-                        href="/become-a-guide"
+                        href="/verify?reason=local_guide"
                         className="text-slate/70 hover:text-slate"
                       >
-                        Apply as a local host
+                        Verify ID to host
                       </Link>
                     </div>
                   </div>

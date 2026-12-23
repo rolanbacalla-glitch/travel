@@ -160,9 +160,9 @@ export default function AdminGuidesPage() {
     <div className="p-8 lg:p-12 max-w-7xl mx-auto space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate tracking-tight">Local Guide Reviews</h1>
+          <h1 className="text-3xl font-extrabold text-slate tracking-tight">Legacy Guide Archive</h1>
           <p className="text-slate/60 font-medium mt-1">
-            Review solo-traveller and local resident applications before unlocking Local Guide hosting.
+            Historical Local Guide applications. Hosting is now unlocked directly through ID Verification—no separate approval queue is required.
           </p>
         </div>
         <button
@@ -170,7 +170,7 @@ export default function AdminGuidesPage() {
           onClick={loadApplications}
           className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate hover:bg-slate-50 transition-colors self-start"
         >
-          Refresh Queue
+          Refresh Archive
         </button>
       </div>
 

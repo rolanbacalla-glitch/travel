@@ -107,7 +107,6 @@ export function LiveSpotsView({
   // Secondary filters inside popover
   const [filterOpen, setFilterOpen] = useState(false);
   const [spendTierFilter, setSpendTierFilter] = useState<SpendTier | "all">("all");
-  const [localGuidesOnly, setLocalGuidesOnly] = useState(false);
   const [openSeatsOnly, setOpenSeatsOnly] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
 
@@ -203,7 +202,6 @@ export function LiveSpotsView({
 
   const secondaryFilterCount =
     (spendTierFilter !== "all" ? 1 : 0) +
-    (localGuidesOnly ? 1 : 0) +
     (openSeatsOnly ? 1 : 0);
 
   const trimmedSearch = searchQuery.trim().toLowerCase();
@@ -221,7 +219,6 @@ export function LiveSpotsView({
       if (categoryFilter !== "all" && spot.category !== categoryFilter) return false;
       if (timingFilter !== "all" && spot.timing !== timingFilter) return false;
       if (spendTierFilter !== "all" && spot.spendTier !== spendTierFilter) return false;
-      if (localGuidesOnly && !spot.hostIsLocalGuide) return false;
       if (openSeatsOnly && spot.rsvpCount >= spot.maxSeats) return false;
       if (trimmedSearch) {
         // Never match hidden spot.venue unless the viewer is already authorized to see it
@@ -249,7 +246,6 @@ export function LiveSpotsView({
     categoryFilter,
     timingFilter,
     spendTierFilter,
-    localGuidesOnly,
     openSeatsOnly,
     trimmedSearch,
     userId,
@@ -261,7 +257,6 @@ export function LiveSpotsView({
     setCategoryFilter("all");
     setTimingFilter("all");
     setSpendTierFilter("all");
-    setLocalGuidesOnly(false);
     setOpenSeatsOnly(false);
     onClearSearch?.();
   };
@@ -312,7 +307,6 @@ export function LiveSpotsView({
     const parts: string[] = [];
     if (spendTierFilter !== "all") parts.push(spendTierFilter);
     if (categoryFilter !== "all") parts.push(getCategoryMeta(categoryFilter).label.toLowerCase());
-    if (localGuidesOnly) parts.push("local guide");
     const what = parts.length > 0 ? parts.join(" ") : "live";
     const where =
       hubFilter !== "all"
@@ -447,7 +441,7 @@ export function LiveSpotsView({
                 </div>
               </div>
 
-              {/* Secondary Filters Popover (Spend Tier + Local Guides + Open Seats) */}
+              {/* Secondary Filters Popover (Spend Tier + Open Seats) */}
               <div className="relative" ref={filterRef}>
                 <button
                   type="button"
@@ -513,17 +507,6 @@ export function LiveSpotsView({
                       </div>
 
                       <div className="space-y-3 pt-3 border-t border-slate/10">
-                        <label className="flex items-center justify-between gap-3 cursor-pointer">
-                          <span className="text-xs font-bold text-slate">
-                            Local Guides Only
-                          </span>
-                          <input
-                            type="checkbox"
-                            checked={localGuidesOnly}
-                            onChange={(e) => setLocalGuidesOnly(e.target.checked)}
-                            className="w-4 h-4 accent-ocean rounded"
-                          />
-                        </label>
                         <label className="flex items-center justify-between gap-3 cursor-pointer">
                           <span className="text-xs font-bold text-slate">
                             Open Seats Only
@@ -721,7 +704,7 @@ export function LiveSpotsView({
                         <span className="font-bold text-slate inline-flex items-center gap-1 truncate">
                           {spot.hostName}
                           {spot.hostIsLocalGuide && (
-                            <BadgeCheck className="w-3.5 h-3.5 text-ocean shrink-0" aria-label="Local Guide" />
+                            <BadgeCheck className="w-3.5 h-3.5 text-ocean shrink-0" aria-label="ID Verified Host" />
                           )}
                         </span>
                         <span className="text-slate/30" aria-hidden="true">·</span>

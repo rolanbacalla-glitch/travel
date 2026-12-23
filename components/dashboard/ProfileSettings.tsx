@@ -414,26 +414,51 @@ export function ProfileSettings({ tier = "verified" }: { tier?: UserTier }) {
             </div>
           )}
 
-          {/* Host Tours & Experiences Card */}
+          {/* What Your Tier Unlocks Rights Card */}
           <div className="bg-white border border-slate/10 rounded-2xl p-6 shadow-sm space-y-3">
-            <h4 className="text-sm font-bold text-slate">Host Tours &amp; Experiences</h4>
-            <p className="text-xs text-slate/65 leading-relaxed font-medium">
-              {isAdminTier
-                ? "You have full hosting and admin rights as Creator & Admin."
-                : perms.canHostTrips
-                ? "Your strict ID check unlocks hosting organized tours, meetups, and crew trips directly — no extra approval required."
-                : "No separate admin approval required. Complete your strict ID check once to unlock hosting organized tours, meetups, and crew trips."}
-            </p>
-            <Link
-              href={isAdminTier ? "/admin/guides" : perms.canHostTrips ? "/dashboard?tab=pulse" : "/verify?reason=local_guide"}
-              className="block w-full py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
-            >
-              {isAdminTier
-                ? "View Legacy Guide Queue"
-                : perms.canHostTrips
-                ? "Post a Trip or Tour"
-                : "Verify ID to Host"}
-            </Link>
+            <h4 className="text-sm font-bold text-slate">What Your Tier Unlocks</h4>
+            <div className="space-y-2 text-xs text-slate/70 font-medium">
+              <div className="p-3 rounded-xl bg-[#F9F8F6] space-y-1">
+                <p className="font-bold text-slate">Standard Member (Free Account)</p>
+                <p>Browse hubs, Local Tips, personal stop ideas, photos, votes &amp; Emergency SOS.</p>
+              </div>
+              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/60 space-y-1">
+                <p className="font-bold text-emerald-900">ID Verified (No Extra Approval)</p>
+                <p className="text-emerald-900/80">
+                  Crew Trips, meetup points &amp; cost splits, hosted tours &amp; Hangouts, Live Spots &amp; 1:1 messages.
+                </p>
+              </div>
+            </div>
+            {isAdminTier ? (
+              <Link
+                href="/admin/guides"
+                className="block w-full py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
+              >
+                View Legacy Guide Archive
+              </Link>
+            ) : perms.canHostTrips ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/dashboard?tab=live"
+                  className="py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
+                >
+                  Live Spots
+                </Link>
+                <Link
+                  href="/dashboard?tab=pulse"
+                  className="py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
+                >
+                  Group Board
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href="/verify?reason=local_guide"
+                className="block w-full py-2.5 border border-slate/15 hover:bg-slate/5 text-slate font-bold rounded-xl text-xs transition-all text-center"
+              >
+                Verify ID to Unlock Hosting
+              </Link>
+            )}
           </div>
         </div>
 

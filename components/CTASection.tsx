@@ -40,7 +40,7 @@ export function CTASection() {
           </Link>
         </div>
         <p className="mt-10 text-white/75 text-xs font-bold uppercase tracking-wider">
-          Free to join · Everyone verifies their ID before messaging
+          Free to join &amp; plan solo · One ID check unlocks crews, hosting &amp; messaging
         </p>
       </div>
     </section>

@@ -15,12 +15,12 @@ const ADMIN_NAV_ITEMS = [
   { href: "/admin/destinations", label: "Destinations", icon: Map },
   { href: "/admin/requests", label: "Destination Queue", icon: Sparkles },
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/guides", label: "Guide Reviews", icon: BadgeCheck },
   { href: "/admin/verifications", label: "ID Verifications", icon: ShieldAlert },
   { href: "/admin/roadmap", label: "Launch Roadmap", icon: ListChecks },
   { href: "/admin/prd", label: "PRD & Drive", icon: FileText },
   { href: "/admin/safety", label: "Safety Beacons", icon: ShieldAlert },
   { href: "/admin/reports", label: "Safety Reports", icon: Flag },
+  { href: "/admin/guides", label: "Legacy Guide Archive", icon: BadgeCheck },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ] as const;
 

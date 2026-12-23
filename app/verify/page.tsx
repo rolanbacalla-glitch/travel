@@ -776,9 +776,9 @@ function VerificationPageContent() {
                     className="mt-0.5 w-4 h-4 rounded accent-[#0B6E75] shrink-0"
                   />
                   <span className="text-xs font-semibold text-slate leading-relaxed">
-                    I consent to a Travel Kin admin reviewing this request to confirm my
-                    account identity. I understand no raw ID images are uploaded or stored
-                    in this form.{" "}
+                    I consent to a Travel Kin admin reviewing this request while automated ID
+                    checks are being configured. No raw ID images are uploaded or stored in
+                    this form.{" "}
                     <Link href="/privacy-policy" className="text-sunset hover:underline">
                       Privacy Policy
                     </Link>

@@ -79,7 +79,7 @@ export function ItineraryView({
         setLoading(false);
       },
       () => {
-        setNotice("Unable to load shared day plans right now.");
+        setNotice("Unable to load trip plan stops right now.");
         setLoading(false);
       }
     );
@@ -94,7 +94,7 @@ export function ItineraryView({
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUserId || !perms.canEditItinerary) {
-      showNotice("Sign in for free to suggest stops on the shared day plan.");
+      showNotice("Sign in for free to save stop ideas to your Trip Plan.");
       return;
     }
     if (!newItem.title.trim() || !newItem.location.trim() || !newItem.time.trim()) return;
@@ -200,11 +200,11 @@ export function ItineraryView({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-slate/70 font-bold tracking-wider text-xs uppercase bg-white rounded-full px-3 py-1 border border-slate/10">
             <Calendar className="w-3.5 h-3.5" />
-            Shared Day Plan
+            Trip Plan
           </div>
-          <h2 className="text-2xl sm:text-3xl text-slate font-bold">Group Itinerary</h2>
+          <h2 className="text-2xl sm:text-3xl text-slate font-bold">Trip Plan</h2>
           <p className="text-slate/65 text-sm font-medium">
-            Propose personal stop ideas freely. Verify your ID to publish meeting points or cost splits.
+            Save personal stop ideas freely. Verify your ID to publish meeting points or cost splits.
           </p>
         </div>
 
@@ -212,7 +212,7 @@ export function ItineraryView({
           type="button"
           onClick={() => {
             if (!currentUserId || !perms.canEditItinerary) {
-              showNotice("Sign in for free to suggest stops on the shared day plan.");
+              showNotice("Sign in for free to save stop ideas to your Trip Plan.");
               return;
             }
             setIsAdding(true);
@@ -228,9 +228,9 @@ export function ItineraryView({
         <div className="p-10 bg-white border border-slate/10 rounded-2xl text-center space-y-4">
           <Calendar className="w-8 h-8 text-slate/35 mx-auto" />
           <div className="space-y-1">
-            <p className="text-base font-bold text-slate">Sign in to view &amp; build shared day plans</p>
+            <p className="text-base font-bold text-slate">Sign in to build your Trip Plan</p>
             <p className="text-xs text-slate/65">
-              Stops sync live via Firestore so everyone sees the same schedule.
+              Personal stop ideas are free for Standard Members. Verify your ID to publish meeting points or cost splits.
             </p>
           </div>
           <div className="flex justify-center gap-2.5">
@@ -244,7 +244,7 @@ export function ItineraryView({
         </div>
       ) : loading ? (
         <div className="p-10 bg-white border border-slate/10 rounded-2xl text-center text-sm text-slate/60">
-          Loading day plan stops...
+          Loading trip plan stops...
         </div>
       ) : visibleItems.length === 0 ? (
         <div className="p-10 bg-white border border-slate/10 rounded-2xl text-center space-y-2">
