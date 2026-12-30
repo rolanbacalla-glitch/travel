@@ -1,4 +1,4 @@
-const CACHE_NAME = "travelkin-safety-v1";
+const CACHE_NAME = "travelkin-safety-v2";
 const PRECACHE_URLS = ["/dashboard", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -59,6 +59,8 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icon-") ||
+    url.pathname === "/apple-touch-icon.png" ||
+    url.pathname === "/favicon.ico" ||
     url.pathname === "/manifest.json"
   ) {
     event.respondWith(

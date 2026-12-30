@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="tk-bg" cx="50%" cy="28%" r="88%" fx="50%" fy="28%">
+      <stop offset="0%" stop-color="#118A93" />
+      <stop offset="100%" stop-color="#122832" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#tk-bg)" />
+  <g transform="translate(256 256) scale(1.06)">
+    <!-- Embracing kinship arcs aligned symmetrically with the 45 deg NE-SW compass axis -->
+    <path
+      d="M 49.25 -135.32 A 144 144 0 0 0 -135.32 49.25"
+      fill="none"
+      stroke="#F7F2E4"
+      stroke-width="31"
+      stroke-linecap="round"
+    />
+    <path
+      d="M -49.25 135.32 A 144 144 0 0 0 135.32 -49.25"
+      fill="none"
+      stroke="#4FD1C5"
+      stroke-width="31"
+      stroke-linecap="round"
+    />
+    <!-- Dual-tone compass chevron needle pointing North-East (45 deg) -->
+    <g transform="rotate(45)">
+      <path
+        d="M 0 -116 L 44 -20 L 0 -37 L -44 -20 Z"
+        fill="#F7F2E4"
+        stroke="#F7F2E4"
+        stroke-width="10"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 0 116 L 44 20 L 0 37 L -44 20 Z"
+        fill="#4FD1C5"
+        stroke="#4FD1C5"
+        stroke-width="10"
+        stroke-linejoin="round"
+      />
+      <circle cx="0" cy="0" r="17" fill="#F7F2E4" />
+    </g>
+  </g>
+</svg>
